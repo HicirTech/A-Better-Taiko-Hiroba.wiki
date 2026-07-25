@@ -7,8 +7,8 @@ Two pages describe the player themselves: `mypage_top.php` (profile + score summ
 
 ## Profile — `mypage_top.php`
 
-**Captured page:** `profile.html` (~18 KB), kept as private reference · **Model:** `PlayerProfile` /
-`ScoreInfo`
+**Captured page:** `profile.html` (~18 KB), kept as private reference · **Model:** `Profile`
+(identity + summary snapshot) — see [Data model](Data-Model)
 
 The identity fields live in the `#mydon_area` block; the score summary lives in named count
 elements. The `#mydon_area` text is read line by line with keyword heuristics — it is the most

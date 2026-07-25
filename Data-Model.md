@@ -40,15 +40,17 @@ Song    (key: song_no)   title + genre(s)             ← select_song.php (catal
 |---|---|---|
 | List | `score_list.php?genre=N` | crown state only |
 | Detail | `score_detail.php?song_no=S&level=L` | everything: crown, rank, high score, hit counts, play options |
-| Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays, **with when** |
+| Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays — plus サポート譜面, which **only this page exposes** |
 
 Consequences the model must carry:
 
 - A score known only from the list is **legitimately partial** — crown present, the rest unknown.
   Partial is a normal state, not an error.
 - Sync fills detail only where the incremental decision says the chart changed; recent plays are the
-  cheapest full-fidelity delta and the only timestamped one
-  ([Reading: history](Reading-History)).
+  cheapest full-fidelity delta. Recency there is positional — the rows carry no timestamp; the only
+  dated feed Hiroba has is the titles-obtained tab ([Reading: history](Reading-History)).
+- The recent page is also the only source for the サポート譜面 option, so the model carries it as
+  unknown (`null`) wherever the source page cannot see it.
 - Each score remembers which fidelity it holds and when it was last filled, or sync cannot know what
   to fetch next.
 

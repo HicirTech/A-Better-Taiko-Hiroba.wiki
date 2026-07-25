@@ -3,7 +3,7 @@
 **Page:** `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]`
 **Captured pages:** `score-detail-played.html` (song 1178, level 4) and
 `score-detail-not-played.html` (song 1515, level 4), kept as private reference
-**Model:** `ScoreDetail`
+**Model:** `Score` at detail fidelity — see [Data model](Data-Model)
 
 One chart's full record: high score, rank, crown, note counts, and the play options that were on.
 
@@ -54,8 +54,8 @@ crown**: crown ≥ silver ⇒ `clearCnt ≥ 1`, gold ⇒ `fullComboCnt ≥ 1`, d
 
 ## Option flags
 
-Play options come from the set of `status_10_<code>_640` images. Code table in
-`OPTION_SPEED_MAP` (`constants.ts`); decoder in `parsers/options.ts`.
+Play options come from the set of `status_10_<code>_640` images. The code table below is the
+contract the decoder implements.
 
 | Option | Codes | Result |
 |---|---|---|
@@ -64,8 +64,10 @@ Play options come from the set of `status_10_<code>_640` images. Code table in
 | Abekobe (inverted) | `a2` present | `abekobe` 0/1 |
 | Random | `a6` → `"10"` (kimagure), `a7` → `"01"` (detarame), else `"00"` | `random` |
 
-Decoded into `OptionFlg { speed, doron, abekobe, random }`. Order the bookmarklet used for the raw
-array was `[speed, doron, abekobe, random]`.
+Decoded into `PlayOptions { speed, doron, abekobe, random, supportChart }` — `supportChart` is
+null here, because this page never shows サポート譜面; only the
+[recent-plays page](Reading-History) exposes it. (The old bookmarklet's raw array order was
+`[speed, doron, abekobe, random]`.)
 
 ## Not-played / login detection
 

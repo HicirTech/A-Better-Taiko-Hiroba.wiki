@@ -2,7 +2,7 @@
 
 **Page:** `score_list.php?genre=1..8[&taiko_no=T]`
 **Captured page:** `score-list-genre1.html` (genre 1, ~172 KB), kept as private reference
-**Model:** `ScoreListEntry`
+**Model:** `Score` at list fidelity — see [Data model](Data-Model)
 
 One page per genre lists **every song in that genre at every level (1–5)**. There is **no
 pagination** — the whole genre is on one page. Fetch all 8 genres to cover the catalog.
