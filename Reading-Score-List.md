@@ -35,7 +35,7 @@ Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and
 | `detailUrl` | the `<a href>` | `score_detail.php?...` |
 | `crownIconUrl` | the crown `<img>` src | the `crown_button_*` image |
 
-## Crown states (Verified against the fixture)
+## Crown states
 
 The crown class on each row encodes the clear state. Four states appear in the real genre-1 page:
 

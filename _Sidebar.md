@@ -24,5 +24,6 @@
 - [Competitions & challenges](Competitions-and-Challenges)
 
 **Operating**
+- [To be verified](To-Be-Verified)
 - [Fetch safety](Fetch-Safety)
 - [Capturing screenshots](Capturing-Screenshots)

@@ -16,17 +16,19 @@ site's own HTML or posted to its own ajax endpoints.
 
 ## How to trust this page
 
-Each fact is tagged:
+**Everything stated on these pages was confirmed** — in a live logged-in session, against a
+committed fixture, or read out of the site's own JavaScript (which is authoritative for endpoints,
+field names and result codes, but says what the site *sends*, not what the server *answers*). Where
+a page relies on the JavaScript rather than an observed call, it says so.
 
-- **Verified** — confirmed in a live logged-in session or against a committed fixture. Authoritative.
-- **To confirm** — inferred from the bookmarklet, the about page, or partial observation. Treat as
-  a lead, not a guarantee.
+**Everything not confirmed is on one page: [To be verified](To-Be-Verified).** Nothing uncertain is
+asserted here as fact. The largest open item is that **no write has ever been executed** by this
+project.
 
-The verified sessions were 2026-07-24 (the reading pages and the fixtures) and 2026-07-25 (the
-survey of every remaining page, and the screenshots), both on a maintainer's own account (region
-Hong Kong, so the JP server is confirmed to accept overseas accounts). Fixtures live in
-`packages/core/test/fixtures`; the screenshots on these pages come from the same account, with the
-identifying fields replaced — see [Capturing screenshots](Capturing-Screenshots).
+The pages were written from sessions on a maintainer's own account (region Hong Kong, which is how
+we know the JP server accepts overseas accounts). Fixtures live in
+`packages/core/test/fixtures`; the screenshots come from the same account, with the identifying
+fields replaced — see [Capturing screenshots](Capturing-Screenshots).
 
 ## Pages in this wiki
 
@@ -69,6 +71,7 @@ identifying fields replaced — see [Capturing screenshots](Capturing-Screenshot
 
 **Operating**
 
+- **[To be verified](To-Be-Verified)** — every open question, what it blocks, and how to settle it.
 - **[Fetch safety](Fetch-Safety)** — how to fetch without getting the account banned.
 - **[Capturing screenshots](Capturing-Screenshots)** — the convention for the annotated images on
   these pages, and how to add one.

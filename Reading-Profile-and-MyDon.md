@@ -28,7 +28,7 @@ mypage_top.php
 └─ profile image                 → profileImageUrl
 ```
 
-### The actual DOM (Verified 2026-07-25)
+### The actual DOM
 
 Read off the live page, which is more precise than the line heuristics above:
 
@@ -54,7 +54,7 @@ Two things to correct against the older notes:
 Whether the crown and score-rank summary reflects one difficulty or all of them depends on the
 ベストスコア表示 setting — see [settings](Writing-Settings).
 
-### Fields (Verified markers)
+### Fields
 
 | Field | Source |
 |---|---|

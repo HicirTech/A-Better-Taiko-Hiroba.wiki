@@ -7,7 +7,7 @@ Together they cover everything about how your card presents itself apart from th
 All three follow the [write pattern](Writing-Data): GET the page for `_tckt` and current values,
 POST, read back.
 
-## Pick a title — `mode=title` (Verified 2026-07-25)
+## Pick a title — `mode=title`
 
 Edit page: `mypage_title_edit.php`.
 
@@ -24,7 +24,7 @@ The `<select>` listed **229 options** on the verified account: `` (empty) = 称�
 why it doubles as the validation list. Cross-check against
 [rewards](Reading-Rewards) when you need to know how a title was earned.
 
-## Combine title parts — `mode` on `mypage_titleparts_edit_sp.php` (Verified 2026-07-25)
+## Combine title parts — `mode` on `mypage_titleparts_edit_sp.php`
 
 称号パーツ設定 — build a title out of up to three parts instead of picking a whole one. Same POST
 target, and the form adds:
@@ -39,9 +39,7 @@ target, and the form adds:
 `kana` and `exhibitors` are **search filters for the picker**, not part of the saved value. The
 composed title is what the three `newTitle1x` slots hold. Handler: `js/corner/title_parts.js`.
 
-**To confirm:** the `mode` value this form posts, and how an empty part slot must be encoded.
-
-## Rename — `mode=name` (Verified 2026-07-25)
+## Rename — `mode=name`
 
 There is no rename page: it is a dialog on [my page](Reading-Profile-and-MyDon), opened by the
 ドンだーネーム変更 button. The form is in the page's `#dialog` element.
@@ -59,9 +57,9 @@ personal information such as your real name.*
 Rename can be closed off temporarily — the dialog's JS takes a `normal_maint` flag and refuses with
 「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error.
 
-## The response (Verified 2026-07-25, read from `js/corner/dialog.js`)
+## The response
 
-JSON, shared by `mode=name` and `mode=title`:
+Read from `js/corner/dialog.js`. JSON, shared by `mode=name` and `mode=title`:
 
 ```
 { result, mode, detail: { value, value_name, _tckt }, err_message }
@@ -79,3 +77,5 @@ JSON, shared by `mode=name` and `mode=title`:
 `result: 3` is the one to respect: a naive client would call it success. `detail._tckt` is a **fresh
 token** for the next write, and `detail.value_name` is the display name of what was set — use it for
 the read-back message instead of re-deriving it.
+
+Open questions about this page are collected in [To be verified](To-Be-Verified).

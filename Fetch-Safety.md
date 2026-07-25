@@ -55,8 +55,5 @@ an automated run at all.
 - Never log the session cookie.
 - Prefer fetching pages the user actually wants over pre-fetching everything "just in case."
 
-## What we still don't know
-
-- The real rate limits — how often is safe. Treat the numbers above as cautious guesses, not
-  measured limits, until there is evidence.
-- Whether the site flags unusual header/UA combinations. Keep requests unremarkable.
+The numbers on this page are cautious guesses, not measured limits — see
+[To be verified](To-Be-Verified).

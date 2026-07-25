@@ -3,7 +3,7 @@
 How a user logs in, what the session actually is, and why one login can hold several accounts.
 This is the part a WebView-based login depends on, so it is worth getting exactly right.
 
-## The login flow (Verified 2026-07-24)
+## The login flow
 
 ```
 donderhiroba.jp (logged out)
@@ -22,18 +22,17 @@ index.php  (logged-in home)  ──▶  every feature page
 Endpoints seen in the flow: `login.php`, `login_select.php`, `login_process.php`, and the Bandai
 Namco ID hosts above (fields `login_id` / `password`, app id `nbgi_taiko`).
 
-## The session cookie (Verified)
+## The session cookie
 
 - **`_token_v2`** is the one session cookie. `_ga` and the OneTrust cookies are not session state.
 - After a WebView login sets `_token_v2`, hand that cookie to the native/CLI HTTP client and it can
   fetch every page. The client is not same-origin bound; a browser Web build is, which is the whole
   reason Web can only inject into a Hiroba page rather than fetch freely.
-- **To confirm:** cookie expiry / lifetime, and whether the site ever forces a re-login mid-session.
 
 Never log or persist `_token_v2` in plaintext. It goes through `SecureCredentials`; the database
 stores only a reference and an expiry.
 
-## One login, several accounts (Verified)
+## One login, several accounts
 
 The mental model that the schema follows:
 
@@ -52,7 +51,7 @@ Field note: Hiroba's `prefecture` field is really a **country/region** selector 
 overseas players), which is why the verified account reads "Hong Kong" rather than a Japanese
 prefecture.
 
-## Add a card (Verified endpoint)
+## Add a card
 
 `card_add.php` — fields `accessCode` + `_tckt`. Adds another card under the current BNID.
 
@@ -62,3 +61,5 @@ prefecture.
 
 *The card-select page. Taiko number, access code and nickname are replaced with placeholders of the
 same shape — see [Capturing screenshots](Capturing-Screenshots).*
+
+Open questions about this page are collected in [To be verified](To-Be-Verified).

@@ -7,9 +7,9 @@ pages. Everything else on this wiki reads whatever that last refresh produced.
 This page is why "sync" in this project means two different things, and why they must not be
 confused: *refreshing Hiroba's copy from the arcade*, and *fetching Hiroba's copy into our cache*.
 
-## The two refresh endpoints (Verified 2026-07-25, read from `js/corner/update.js`)
+## The two refresh endpoints
 
-Both are jQuery plugins bound to the ↻ anchor: `UpdatePlayer` on `#UserUpdate`, `UpdateScore` on
+Read from `js/corner/update.js`. Both are jQuery plugins bound to the ↻ anchor: `UpdatePlayer` on `#UserUpdate`, `UpdateScore` on
 `#ScoreUpdate`. Both first show a browser `confirm("更新しますか？")`, so a refresh is always a
 deliberate user action on the site.
 
@@ -48,5 +48,4 @@ to re-read.
   pointless and rude.
 - `result: 705` is the signal to re-GET the page for a fresh `_tckt`, not to retry the same POST.
 
-**To confirm:** whether Hiroba rate-limits or cools down repeated refreshes, and what it returns
-when it does. Nobody has hammered it, and nobody should just to find out.
+Open questions about this page are collected in [To be verified](To-Be-Verified).

@@ -9,7 +9,7 @@ Edit page: `mypage_other_setting.php` (GET, carries `_tckt`).
 POST target: `ajax/mypage_other.php`. Follow the [write pattern](Writing-Data) — the form posts
 **every** field, so read the current values first and change only the one you mean to.
 
-## Profile fields (Verified 2026-07-25)
+## Profile fields
 
 | Heading | Field | Values |
 |---|---|---|
@@ -25,7 +25,7 @@ The country / region setting is display-only: Hiroba says it does not affect any
 on the site. `open_status` and `disp_achievement` are what decide how much of you another player
 sees on [their view of your profile](Friends-and-Players).
 
-## Default play options (Verified 2026-07-25)
+## Default play options
 
 ◆デフォルト演奏オプション. Hiroba's own words: *what you set here is applied automatically during
 play; you can still change it in the in-game 演奏オプション menu.*
@@ -46,7 +46,7 @@ play; you can still change it in the in-game 演奏オプション menu.*
 [score detail](Reading-Score-Detail) decodes from `status_10_*` icons. One vocabulary, two
 directions: the score page says what you played with, this form says what you will play with next.
 
-## Song-list preferences (Verified 2026-07-25)
+## Song-list preferences
 
 | Heading | Fields | Values |
 |---|---|---|
@@ -67,5 +67,4 @@ writing, set **both** — mirroring what the page's own JavaScript does.
 - Store the previous values — this form is the easiest place to make a change the user did not
   intend, and the easiest to undo if you kept them.
 
-**To confirm:** the response shape of `ajax/mypage_other.php`, the `setting` hidden field's role,
-and which of these the arcade may overwrite on the next play.
+Open questions about this page are collected in [To be verified](To-Be-Verified).

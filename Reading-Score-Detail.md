@@ -7,7 +7,7 @@
 
 One chart's full record: high score, rank, crown, note counts, and the play options that were on.
 
-## The anchor example (Verified)
+## The anchor example
 
 The played fixture is **song 1178 (oni)**. Read from it:
 
@@ -28,7 +28,7 @@ score_detail.php
                                      stageCnt, clearCnt, fullComboCnt, dondafulComboCnt
 ```
 
-## Fields (Verified markers)
+## Fields
 
 | Field | Primary marker | Meaning |
 |---|---|---|
@@ -52,7 +52,7 @@ must exclude `不可`). For the four `*Cnt` stage fields, if the number is absen
 crown**: crown ≥ silver ⇒ `clearCnt ≥ 1`, gold ⇒ `fullComboCnt ≥ 1`, donderful ⇒
 `dondafulComboCnt ≥ 1`.
 
-## Option flags (Verified decoding)
+## Option flags
 
 Play options come from the set of `status_10_<code>_640` images. Code table in
 `OPTION_SPEED_MAP` (`constants.ts`); decoder in `parsers/options.ts`.

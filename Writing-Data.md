@@ -6,7 +6,7 @@ effect on a real account, so the rules here are conservative by design.
 
 This page is the pattern and the index. The field lists live on the page for each area.
 
-## The one pattern (Verified)
+## The one pattern
 
 Every write is the same shape:
 
@@ -27,10 +27,11 @@ Several forms post their **entire** field set, not just the changed field
 current values first" is not politeness, it is the difference between changing one thing and
 resetting the rest.
 
-## Every write endpoint (Verified 2026-07-25)
+## Every write endpoint
 
-Read from the site's own JavaScript and forms. No call was made for the ones marked *unexecuted* —
-the endpoint and fields are certain, the responses are as the site's code branches on them.
+Read from the site's own forms and JavaScript. **No write has ever been executed by this project** —
+the endpoints and fields are certain, the responses are what the site's own code branches on. See
+[To be verified](To-Be-Verified) for what that leaves open.
 
 | Area | POST | Body | Details |
 |---|---|---|---|
@@ -70,7 +71,7 @@ same pre-check rather than skipping to the save.
 
 Validate that a chosen costume is unlocked, against [rewards](Reading-Rewards), before posting.
 
-## Response shape and result codes (Verified 2026-07-25)
+## Response shape and result codes
 
 The profile writes reply with JSON and the site branches on `result`:
 
@@ -86,15 +87,6 @@ The profile writes reply with JSON and the site branches on `result`:
 Only `0` is a clean success. `3` is the trap: the value is in Hiroba but not in the game, so a
 read-back of the web page would agree while the arcade still disagrees. Surface it to the user as a
 partial success.
-
-## What is still unverified
-
-- **No write has been executed by this project.** Field lists come from the live forms and the
-  site's JavaScript; the exact POST body on the wire and the success response for each endpoint must
-  be captured during a user-driven write. Do that with explicit consent — the first write changes a
-  real account.
-- Which settings the arcade may overwrite on the next play.
-- The response shapes of the friend, competition and settings endpoints.
 
 ## Safety rules for writes
 

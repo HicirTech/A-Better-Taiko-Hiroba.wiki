@@ -4,7 +4,7 @@
 and all sharing one layout. This is the closest thing Hiroba has to an activity feed, and it is the
 only place that carries **when** something happened.
 
-## The three pages (Verified 2026-07-25)
+## The three pages
 
 | Tab | URL | What it lists |
 |---|---|---|
@@ -44,12 +44,11 @@ Use it to answer "what changed lately" cheaply: one page instead of eight genre 
 replace the score list — it only covers what was played recently, and it does not say which
 difficulty the numbers belong to.
 
-**To confirm:** how far back "recently" reaches, and whether the count block is per song or per the
-last-played chart of that song.
-
 ## For this project
 
 - The history pages are a **cheap change signal**. A sync could read `history_recent_score.php`
   first and only walk the genres whose songs appear there.
 - They are also the only source for "obtained at" dates, which the score pages do not carry.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
+
+Open questions about this page are collected in [To be verified](To-Be-Verified).

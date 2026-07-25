@@ -8,7 +8,7 @@ item.
 This is the largest write surface on Hiroba and the least relevant to a score browser, so it is
 documented for completeness and marked as out of scope for now.
 
-## The pages (Verified 2026-07-25)
+## The pages
 
 | URL | What it is |
 |---|---|
@@ -30,7 +30,9 @@ A song picker, an opponent search, `challenge_days` (11 options: the day it is a
 days after), and `comment` as one of five fixed radio options — free text is not allowed. Carries
 `_tckt`.
 
-## The writes (Verified 2026-07-25, read from `js/corner/battle.js`)
+## The writes
+
+Read from `js/corner/battle.js`; none of them was called.
 
 | Action | POST | Body |
 |---|---|---|
@@ -51,6 +53,4 @@ social consequences that a data client should not automate. If this is ever buil
 [write rules](Writing-Data) apply, and sending anything to another player must be an explicit,
 one-off user action.
 
-**To confirm:** every field of `ajax/compe_create.php`, the `status` values of
-`challenge_respond.php`, and the response shapes. These were read from the site's JavaScript; no
-call was made.
+Open questions about this page are collected in [To be verified](To-Be-Verified).

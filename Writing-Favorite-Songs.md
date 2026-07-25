@@ -11,8 +11,7 @@ thing.
 | Shown on | [my page](Reading-Profile-and-MyDon) header block | my page list, and the arcade's お気に入り folder |
 | POST | `ajax/mypage_song.php` | `ajax/myfavorite_song.php` |
 
-Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`
-(Verified 2026-07-25).
+Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`.
 
 ## 大好きな曲 — `ajax/mypage_song.php`
 
@@ -24,8 +23,7 @@ Both follow the [write pattern](Writing-Data), and both were read from `js/corne
 
 Set from the 設定する button on my page. When unset the page shows 未設定.
 
-**To confirm:** what `bsf` means and what values it takes. It is read from the form, so a client
-should carry through whatever the page provided rather than inventing a value.
+`bsf` is not understood yet; carry through whatever the form provided rather than inventing a value.
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 
@@ -52,3 +50,5 @@ The edit page also carries a `favorite_param` input beside each slot and a GET f
   drag-to-order and a saved preset is a real improvement over the original — one of the clearest
   cases where this project's premise pays off.
 - Store the previous 30 before writing, so an undo restores the whole folder.
+
+Open questions about this page are collected in [To be verified](To-Be-Verified).

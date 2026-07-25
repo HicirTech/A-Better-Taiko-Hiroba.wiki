@@ -4,7 +4,7 @@ Hiroba's social side: three relationship lists, a player search, other players' 
 four small writes that change a relationship. Unlike the score pages, most of this is about
 **other people's** data — the privacy rules in [fetch safety](Fetch-Safety) apply with more force.
 
-## The lists (Verified 2026-07-25)
+## The lists
 
 One page with three tabs, each its own URL:
 
@@ -25,7 +25,7 @@ A row shows 称号 (title), ドンだーネーム (name), 段位 (dan, with its 
 `九段(赤クリア)`), and links to `user_profile.php` and `challenge_form.php` for that player. Each
 row also holds a hidden form with `taiko_no`, `self_url` and `_tckt` — that is the unfollow button.
 
-## Player search — `user_search.php` (Verified 2026-07-25)
+## Player search — `user_search.php`
 
 A plain GET form; the results come back on the same URL.
 
@@ -47,11 +47,10 @@ Another card's public page. What it shows depends on that player's プロフィ�
 never opened their profile shows very little, and that is the correct, expected result, not a
 parse failure.
 
-**To confirm:** the exact parameter (`taiko_no`) and the fields a public profile exposes.
+## The relationship writes
 
-## The relationship writes (Verified 2026-07-25, read from `js/corner/friend.js`)
-
-All four take the same body and follow the [one write pattern](Writing-Data):
+Read from `js/corner/friend.js`; none of them was called. All four take the same body and follow the
+[one write pattern](Writing-Data):
 
 | Action | POST | Body |
 |---|---|---|
@@ -66,5 +65,4 @@ buttons; it reads `対象者が存在しません。` when empty).
 Each of these changes another person's experience of you, so they are the writes to be most
 conservative with: only on an explicit user action, one call per action, never as part of a sync.
 
-**To confirm:** the JSON response shape of the four endpoints. They were read from the site's
-JavaScript; no call was made.
+Open questions about this page are collected in [To be verified](To-Be-Verified).
