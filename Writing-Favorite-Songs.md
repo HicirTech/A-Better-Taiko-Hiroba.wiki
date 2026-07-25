@@ -10,6 +10,11 @@ thing.
 | Capacity | 1 | 30 |
 | Shown on | [my page](Reading-Profile-and-MyDon) header block | my page list, and the arcade's お気に入り folder |
 | POST | `ajax/mypage_song.php` | `ajax/myfavorite_song.php` |
+| Steps | one | **two: stage each slot, then save** |
+
+Both are also **written by the arcade**. A ↻ [refresh](Refreshing-Data) changed 大好きな曲 from
+未設定 to a song the player had set at the arcade, with no web write involved — so neither list is
+ours alone, and a write can be overwritten by the player's next session.
 
 Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`.
 
@@ -27,35 +32,53 @@ Set from the 設定する button on my page. When unset the page shows 未設定
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 
-Edit page: `favorite_song_select.php` — 30 numbered slots, each 未設定 or a song, with a
-曲を選ぶドン！ picker.
+This is **two steps, not one**: every slot is first *staged* on the server, and only then saved.
+Skipping the staging is the whole trap here.
+
+### Step 1 — stage each slot
+
+`favorite_song_select.php` shows 30 numbered slots and a 曲を選ぶドン！ button per slot. The button
+sets `list_type=song` and `favorite_param=song_no_<slot>`, retargets the form at `form_data.php`, and
+submits it as a GET; that lands on `select_song.php`, the song browser. Every song there links back
+as:
+
+```
+favorite_song_select.php?song_no_<slot>=<song id>&session_flg=1
+```
+
+**`session_flg=1` is the staging.** That GET tells the server "slot N holds this song" and re-renders
+the page with the slot filled. Staging accumulates: nine such GETs leave all nine slots showing.
+A client can drive this directly — it is an ordinary GET — but it must do it once per slot before
+saving.
+
+### Step 2 — save
 
 | Field | Value |
 |---|---|
 | `song_no_1` … `song_no_30` | one song id per slot; empty means the slot is unused |
 | `_tckt` | CSRF token |
 
-**All 30 slots are posted every time.** That makes this a full-list replace, not an append: read the
-current 30 values, change the one slot you mean to, and post the whole set back. Losing the other 29
-is the obvious failure mode here.
+Response: `{"result":0,"errmsg":"更新しました。"}`.
 
-### It reports success without saving
+**All 30 slots are posted every time, and the save replaces the whole folder.** A save carrying one
+song leaves the folder holding exactly that one song; the rest are gone. Read the current folder,
+stage the full intended set, then save.
 
-A captured write set `song_no_1=1178` with the other 29 slots empty — byte-for-byte the field set
-the page's own handler builds, with the page's own `_tckt`. The response was:
+### Two ways this misleads you
 
-```json
-{"result":0,"errmsg":"更新しました。"}
-```
+**A save with nothing staged returns success and does nothing.** Posting `song_no_1=1178` — the
+exact field set the page's own handler builds, with the page's own `_tckt` — answered
+`{"result":0,"errmsg":"更新しました。"}` and changed nothing, because no `session_flg=1` GET had
+staged that slot. `result: 0` means "request accepted", not "your value was written".
 
-and the folder was **still empty** on read-back: all 30 slots `未設定`. Nothing was saved and nothing
-was broken; the account came out unchanged.
+**`favorite_song_select.php` never shows the saved folder.** It is a *choose a new set* form: it
+opens with 30 empty slots no matter what the folder contains. Reading it back after a save shows
+`未設定` even when the save worked. **The saved folder is on `mypage_top.php`, under
+お気に入りの曲** — that is the only correct read-back target.
 
-So the documented field set is not sufficient on its own. The likely missing piece is state the
-site's picker establishes first — the edit page carries a `favorite_param` input beside every slot,
-and slots are normally filled by navigating through `曲を選ぶドン！` rather than by setting the
-hidden value directly. Until that is understood, treat this endpoint as **not implementable**, and
-never trust its `result: 0`.
+Both of these were learned the hard way: the first (unstaged) save looked like a failure, the second
+(staged) one looked like a failure too, and had in fact replaced a nine-song folder with one song.
+Restoring it meant staging all nine again and saving.
 
 The edit page also carries a `favorite_param` input beside each slot and a GET form to
 `mypage_top.php` (`from`, `list_type`) — that is the song picker's navigation, not the save.

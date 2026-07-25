@@ -95,13 +95,19 @@ Four writes were executed against a real account and recorded. Request bodies ar
 | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | `{"result":0,"errmsg":"更新しました。","_tckt":""}` |
 | `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
-| `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` | `{"result":0,"errmsg":"更新しました。"}` — **and nothing changed** |
+| `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` | `{"result":0,"errmsg":"更新しました。"}` |
 
-Three lessons came out of doing it, each of which would have been a bug in this project:
+Four lessons came out of doing it, each of which would have been a bug in this project:
 
-- **`result: 0` does not mean the value was written.** The favourite-folder write returned success
-  with 更新しました and the folder was still empty on read-back. Whatever that endpoint needs, the
-  documented field set is not sufficient — see [favourite songs](Writing-Favorite-Songs).
+- **`result: 0` does not mean the value was written.** The favourite-folder save returns success
+  whether or not the slots were staged first. Sent without staging, it changes nothing and still
+  answers 更新しました — see [favourite songs](Writing-Favorite-Songs).
+- **Read back on the page that shows the saved state, not the edit page.** `favorite_song_select.php`
+  always opens with 30 empty slots — it is a "choose a new set" form, not a view of the folder. Read
+  it back and every save looks like a failure. The folder lives on `mypage_top.php`. Getting this
+  wrong cost a real folder: a save that looked like a no-op had in fact replaced nine songs with one.
+- **A write can need a prior step.** That folder is saved in two moves — a `session_flg=1` GET per
+  slot, then the POST. Nothing in the POST's field list hints at it.
 - **A write can change fields you did not ask it to.** Setting `costume_1` while posting the other
   four slots unchanged came back with `costume_2…5` reset to `0`. Read back the **whole** field set
   after a write, not just the field you meant to change, and keep the whole previous set for undo.
@@ -130,8 +136,8 @@ partial success.
 
 - Validate the target is legal (owned title, unlocked costume, a value from the option list)
   **before** any POST.
-- Read back after every write; treat "not changed on read-back" as a failure, not a success, and
-  treat `result: 3` as partial.
+- Read back after every write, **on the page that displays the saved state** — which is often not the
+  edit page. Treat "not changed on read-back" as a failure, not a success, and `result: 3` as partial.
 - Store the previous value — the whole field set, where the form posts all of it — so every write is
   undoable.
 - No blind retry. One POST per intended change.

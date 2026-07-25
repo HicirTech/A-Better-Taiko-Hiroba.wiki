@@ -10,13 +10,6 @@ answer onto the page it belongs to and delete the entry.
 
 ## Writing
 
-- **Why the favourite folder does not save.** `ajax/myfavorite_song.php` answers
-  `{"result":0,"errmsg":"更新しました。"}` to exactly the field set the site's own handler builds,
-  and the folder stays empty. Something the picker flow establishes is missing — the `favorite_param`
-  inputs beside each slot are the first suspect. Until this is understood the endpoint is not
-  implementable. → Settle it by watching a **real** save in the browser: fill a slot through
-  `曲を選ぶドン！`, save, and compare that request with ours.
-  → [Favourite songs](Writing-Favorite-Songs)
 - **Why a costume write clears the other slots.** Posting `costume_1=36` with `costume_2…5`
   unchanged returned success and reset those four to `0`, even though `check_ip_kisekae` had
   answered `false`. Is that the "anything not newly chosen comes off" rule applying regardless of the
@@ -24,8 +17,13 @@ answer onto the page it belongs to and delete the entry.
   items known to combine. → [Writing data](Writing-Data)
 - **`getStatus`.** Every profile write carries `getStatus=1` and nothing says what else it could be.
 - **`bsf`** in the 大好きな曲 write: what it means and what values it takes. It is not on
-  `mypage_top.php`; it presumably appears in the picker's confirm step.
+  `mypage_top.php`; it presumably appears in the picker's confirm step. That write has not been
+  executed — the 30-slot folder was, and the two are different endpoints.
   → [Favourite songs](Writing-Favorite-Songs)
+- **Whether other writes also need staging.** The favourite folder turned out to be
+  `session_flg=1` GET per slot, then POST. Nothing in its field list said so. The title, costume and
+  settings forms look self-contained — but "looks self-contained" is exactly what the folder looked
+  like too. Verify each by executing it, not by reading it.
 - **Whether `X-Requested-With: XMLHttpRequest` is required.** Every captured write sent it. Nobody
   has tried without it.
 - **`ajax/mypage_other.php` response.** The settings write has not been executed.

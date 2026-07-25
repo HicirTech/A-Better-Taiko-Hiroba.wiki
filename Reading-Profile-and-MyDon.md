@@ -63,7 +63,7 @@ Whether the crown and score-rank summary reflects one difficulty or all of them 
 | `title` | `#mydon_area` line |
 | `region` | `#mydon_area` line (country/region) |
 | `danText` | `#mydon_area` line, dan regex |
-| `favoriteSong` | favorite-song element — note the page carries **two** lists, 大好きな曲 (one song, `#songList` under 大好きな曲) and お気に入りの曲 (up to 30). They are different features; see [favourite songs](Writing-Favorite-Songs) |
+| `favoriteSong` | the page carries **two** `div.favoriteSong` blocks: 大好きな曲 (one song) and お気に入りの曲 (up to 30). Different features, different endpoints — see [favourite songs](Writing-Favorite-Songs). This page is also the **only** place either list can be read back after a write |
 | `profileImageUrl` | profile/My Don image |
 | `scoreInfo.countLevel` | `total_score_image_<N>.png` → N |
 | `scoreInfo.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |

@@ -41,6 +41,7 @@ The single source of truth for these URLs in code is `packages/core/src/hiroba/u
 | Block list | `mypage_block_list.php` | Blocked players |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
+| Song picker | `form_data.php` → `select_song.php` | The song browser the favourite pickers hand off to; each song links back with `session_flg=1` |
 | Announcements | `message_list.php`, `message.php?id=` | Notices |
 | Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
 | FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |
@@ -63,7 +64,7 @@ that has one.
 | My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` |
 | Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` |
 | 大好きな曲 | `mypage_top.php` | `ajax/mypage_song.php` |
-| お気に入り 30 | `favorite_song_select.php` | `ajax/myfavorite_song.php` |
+| お気に入り 30 | `favorite_song_select.php` → `form_data.php` → `select_song.php` → `favorite_song_select.php?song_no_N=S&session_flg=1` per slot | `ajax/myfavorite_song.php` (only what was staged) |
 | Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` |
 | Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` |
 | Competitions | `compe_list.php` and the create form | `ajax/compe_create.php`, `ajax/compe_entry.php` |
