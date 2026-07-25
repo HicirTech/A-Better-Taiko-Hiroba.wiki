@@ -22,22 +22,53 @@ Each fact is tagged:
 - **To confirm** — inferred from the bookmarklet, the about page, or partial observation. Treat as
   a lead, not a guarantee.
 
-The primary verified session was 2026-07-24, on a maintainer's own account (region Hong Kong, so
-the JP server is confirmed to accept overseas accounts). Fixtures captured that day live in
+The verified sessions were 2026-07-24 (the reading pages and the fixtures) and 2026-07-25 (the
+survey of every remaining page, and the screenshots), both on a maintainer's own account (region
+Hong Kong, so the JP server is confirmed to accept overseas accounts). Fixtures live in
 `packages/core/test/fixtures`; the screenshots on these pages come from the same account, with the
 identifying fields replaced — see [Capturing screenshots](Capturing-Screenshots).
 
 ## Pages in this wiki
 
+**Getting in and getting around**
+
 - **[Authentication and accounts](Authentication-and-Accounts)** — the login flow, the session
   cookie, card select, and why one login can own several accounts.
 - **[Page map](Page-Map)** — every URL we know, read and write, with query parameters.
+- **[Refreshing data](Refreshing-Data)** — the ↻ button: how arcade play actually reaches Hiroba,
+  and why a read without it can be stale.
+
+**Reading**
+
 - **[Reading: score list](Reading-Score-List)** — `score_list.php`, crown states, all levels.
 - **[Reading: score detail](Reading-Score-Detail)** — `score_detail.php`, every field and its
   exact marker, option-flag decoding, not-played detection.
 - **[Reading: profile and My Don](Reading-Profile-and-MyDon)** — `mypage_top.php` and
   `mypage_kisekae.php`.
-- **[Writing data](Writing-Data)** — the GET-token → POST-ajax pattern and the three write endpoints.
+- **[Reading: history](Reading-History)** — news, titles obtained, and recently played songs.
+- **[Reading: rewards and unlocks](Reading-Rewards)** — what this card owns; the source of truth for
+  validating a write.
+- **[Reading: dan and rankings](Reading-Dan-and-Rankings)** — the dan board and the ranking tables.
+
+**Writing**
+
+- **[Writing data](Writing-Data)** — the GET-token → POST-ajax pattern, every write endpoint, and
+  the result codes.
+- **[Writing: game and profile settings](Writing-Settings)** — the ~25-field settings form,
+  including the default play options the arcade applies.
+- **[Writing: title, title parts, and Donder name](Writing-Titles-and-Name)** — the three `mode`s of
+  one endpoint.
+- **[Writing: favourite songs](Writing-Favorite-Songs)** — the two different favourite mechanisms.
+
+**People and events**
+
+- **[Friends and other players](Friends-and-Players)** — the three lists, player search, follow and
+  block.
+- **[Competitions and challenges](Competitions-and-Challenges)** — 大会 and 挑戦状; documented, out
+  of scope for now.
+
+**Operating**
+
 - **[Fetch safety](Fetch-Safety)** — how to fetch without getting the account banned.
 - **[Capturing screenshots](Capturing-Screenshots)** — the convention for the annotated images on
   these pages, and how to add one.
@@ -48,4 +79,5 @@ identifying fields replaced — see [Capturing screenshots](Capturing-Screenshot
   WebView login sets this cookie, a native or CLI HTTP client can drive every fetch. Native/CLI are
   not bound by same-origin; a Web build is, which is why Web can only ever inject into a Hiroba page.
 - **Every write is `GET the edit page for `_tckt` → POST the full field set to `ajax/*.php`.** One
-  CSRF pattern covers title, My Don, and settings. See [Writing data](Writing-Data).
+  CSRF pattern covers all ~15 write endpoints — title, name, My Don, settings, favourites, friends,
+  challenges, and the ↻ refresh itself. See [Writing data](Writing-Data).

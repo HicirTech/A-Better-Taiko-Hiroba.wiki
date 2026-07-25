@@ -32,8 +32,22 @@ For each account, fetch the genre lists first (rate-limited), compute a per-char
 (crown + score signature), and only fetch a detail page when the fingerprint changed. This is what
 keeps a routine sync down to a handful of requests instead of the whole catalog.
 
+[`history_recent_score.php`](Reading-History) is an even cheaper first look: one page saying which
+songs were played recently, instead of eight genre lists.
+
 Fingerprint tuning is a real risk: too loose and it misses genuine changes; too tight and it
 re-fetches everything. Test both directions.
+
+## The refresh button is not a read
+
+The ↻ icon posts to `ajax/update_score.php` / `ajax/update_player.php` and makes Hiroba call the
+game server — the site itself allows it 10 seconds. Call it **at most once per sync run, and only
+when the user asked for fresh data**, never per genre and never in a retry loop. See
+[Refreshing data](Refreshing-Data).
+
+Everything under [friends](Friends-and-Players) and
+[competitions](Competitions-and-Challenges) touches other people. Those endpoints are never part of
+an automated run at all.
 
 ## Request hygiene
 

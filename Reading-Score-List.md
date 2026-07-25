@@ -59,6 +59,10 @@ The crown class on each row encodes the clear state. Four states appear in the r
 - The list gives you the set of `(song_no, level)` charts; fetch each
   [score detail](Reading-Score-Detail) only when the incremental decision says it changed.
 
+The top of each genre page also links the three ranking tables for that genre — see
+[dan and rankings](Reading-Dan-and-Rankings). What the page shows for a chart you have not played
+depends on the ベストスコア表示 setting in [settings](Writing-Settings).
+
 ## Screenshots
 
 ![Score list page](images/score-list.png)

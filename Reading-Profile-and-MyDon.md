@@ -28,6 +28,32 @@ mypage_top.php
 └─ profile image                 → profileImageUrl
 ```
 
+### The actual DOM (Verified 2026-07-25)
+
+Read off the live page, which is more precise than the line heuristics above:
+
+| Field | Selector |
+|---|---|
+| Title (称号) | `#mydon_area > div:nth-of-type(1)` — the div right under the title plate image |
+| Nickname | `#mydon_area > div:nth-of-type(2) > div:nth-of-type(1)` |
+| Dan | `img[src*="imgsrc_danlabel"]` — **an image**, `imgsrc_danlabel.php?taiko_no=T` |
+| Region | `.detail p:nth-of-type(1)` — `国・地域 ：香港` |
+| Taiko number | `.detail p:nth-of-type(2)` — `太鼓番：<12 digits>` |
+| My Don art | `img.customd_mydon` |
+| Rank counts | `.best_rank_score_2` … `_8` |
+| Crown counts | `.silver_crown_count`, `.gold_crown_count`, `.donderful_crown_count` |
+| Medal | `.token_name` + `.token_count` (どんメダル<season>, and its count) |
+
+Two things to correct against the older notes:
+
+- **Dan is rendered as an image on this page**, so there is no `danText` to parse here. Either read
+  the dan from the [dan board](Reading-Dan-and-Rankings) or keep the image URL and treat the label as
+  art. The bookmarklet's dan regex expects text that this layout does not contain.
+- The どんメダル (token) block is on the page but is not in the current model.
+
+Whether the crown and score-rank summary reflects one difficulty or all of them depends on the
+ベストスコア表示 setting — see [settings](Writing-Settings).
+
 ### Fields (Verified markers)
 
 | Field | Source |
@@ -37,7 +63,7 @@ mypage_top.php
 | `title` | `#mydon_area` line |
 | `region` | `#mydon_area` line (country/region) |
 | `danText` | `#mydon_area` line, dan regex |
-| `favoriteSong` | favorite-song element |
+| `favoriteSong` | favorite-song element — note the page carries **two** lists, 大好きな曲 (one song, `#songList` under 大好きな曲) and お気に入りの曲 (up to 30). They are different features; see [favourite songs](Writing-Favorite-Songs) |
 | `profileImageUrl` | profile/My Don image |
 | `scoreInfo.countLevel` | `total_score_image_<N>.png` → N |
 | `scoreInfo.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |

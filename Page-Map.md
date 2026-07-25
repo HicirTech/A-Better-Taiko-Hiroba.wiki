@@ -1,58 +1,97 @@
 # Page map
 
-Every Hiroba endpoint we know, with what it is for. Read pages return HTML we parse; write pages
-are edit forms whose POST goes to an `ajax/*.php` endpoint (see [Writing data](Writing-Data)).
+Every Hiroba endpoint we know, with what it is for. Read pages return HTML we parse; write pages are
+edit forms whose POST goes to an `ajax/*.php` endpoint (see [Writing data](Writing-Data)).
 
 The single source of truth for these URLs in code is `packages/core/src/hiroba/urls.ts` and
 `packages/core/src/hiroba/constants.ts`. Keep this table and that code in agreement.
 
-`BASE_URL` = `https://donderhiroba.jp`.
+`BASE_URL` = `https://donderhiroba.jp`. Everything below was visited in a logged-in session on
+2026-07-25 unless marked otherwise.
 
-## Read pages (Verified unless noted)
+## Session
 
 | Page | URL | Returns |
 |---|---|---|
-| Logged-in home | `index.php` | Landing after login |
-| Card select | `login_select.php` | Cards under the BNID (also the POST target to switch) |
-| Profile / my page | `mypage_top.php` | Nickname, title, region, dan text, score summary, My Don image |
-| My Don costume | `mypage_kisekae.php` | Costume 1–5, body/limb/face colors, preview image |
-| Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination |
-| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record |
-| Rank list | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world ranking |
-| Dan top | `dan_top.php` → `dan_detail.php` | Dan (rank) status, read-only |
-| Friends | `friend_list.php`, `friend_wait_list.php`, `friend_request_list.php` | Friend lists, read-only |
-| User search | `user_search.php` | Search other players |
-| Other profile | `user_profile.php` | Another player's page |
-| Dan / history | `history_mynews.php` | Play history feed |
-| Competition | `compe_top.php` | Tournaments |
-| Announcements | `message.php?id=`, `message_list.php` | Notices |
-| Campaign | `campaign_top.php` | Events |
-| Rewards | `reward_top.php` | Rewards |
-| My Don image | `imgsrc_mydon.php` | Generated My Don art |
+| Login | `login.php` | Where every page bounces when the session is gone |
+| Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one |
+| Add a card | `card_add.php` | Only reachable from the card-select flow — opened directly it lands on `card_complete.php?result=10001` (registration failed) |
+| Logged-in home | `index.php` | Announcements, the profile block, the menus |
 | Logout | `logout.php` | Ends the session |
 
-**To confirm:** structure of the friends, competition, dan-detail, ranking, and announcement pages
-— the bookmarklet never covered them. Note: 挑戦状 (challenge letters) was under construction and
-not open.
+## Read pages
 
-## Write edit pages and their ajax targets (Verified)
+| Page | URL | Returns |
+|---|---|---|
+| Profile / my page | `mypage_top.php` | Nickname, title, region, dan label, score summary, My Don, favourite songs |
+| My Don costume | `mypage_kisekae.php` | Costume slots 1–5, colours, preview image |
+| Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination |
+| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record |
+| Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** |
+| Dan board | `dan_top.php` | 19 dan panels |
+| Dan detail | `dan_detail.php?dan=1..19` | One dan's page. **`dan` is required** |
+| History — news | `history_mynews.php` | Recent events as sentences |
+| History — titles | `history_gettitle.php` | Titles obtained, with approximate dates |
+| History — songs | `history_recent_score.php` | Recently played songs with count blocks |
+| Rewards menu | `reward_top.php` | Links to the five catalogues |
+| Rewards | `reward_kisekae.php`, `reward_title.php`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained |
+| Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers |
+| Block list | `mypage_block_list.php` | Blocked players |
+| Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
+| Other player | `user_profile.php` | Another card's public page |
+| Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
+| Announcements | `message_list.php`, `message.php?id=` | Notices |
+| Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
+| FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |
+| My Don image | `imgsrc_mydon.php`, `imgsrc_titleplate.php`, `imgsrc_danlabel.php?taiko_no=T`, `imgsrc_tokenplate.php?id=` | Generated art, keyed by the card |
+
+A missing or invalid parameter always renders the same page: heading `エラー`, body
+`パラメータが不正です。`. Recognise that shape rather than treating it as "page removed".
+
+## Write edit pages and their ajax targets
 
 | What you change | Edit page (GET, for `_tckt`) | POST target |
 |---|---|---|
-| Title (称号) | `mypage_title_edit.php` | `ajax/change_mydon_profile.php` |
-| My Don costume / colors | `mypage_kisekae.php` | `ajax/change_mydon.php` |
-| Game / Hiroba settings | `mypage_other_setting.php` | `ajax/mypage_other.php` |
-| Donder name (rename) | via `change_mydon_profile.php` family (different `mode`) | (**to confirm**) |
-| Add card | `card_add.php` | (self; `accessCode` + `_tckt`) |
+| Title | `mypage_title_edit.php` | `ajax/change_mydon_profile.php` (`mode=title`) |
+| Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` |
+| Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) |
+| My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` |
+| Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` |
+| 大好きな曲 | `mypage_top.php` | `ajax/mypage_song.php` |
+| お気に入り 30 | `favorite_song_select.php` | `ajax/myfavorite_song.php` |
+| Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` |
+| Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` |
+| Competitions | `compe_list.php` and the create form | `ajax/compe_create.php`, `ajax/compe_entry.php` |
+| Refresh from the arcade | any page with the ↻ icon | `ajax/update_player.php`, `ajax/update_score.php` |
+| Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) |
 
-Also seen: favorite-song pickers `favorite_song_select.php` /
-`portal_favorite_song_select.php`; block list `mypage_block_list.php`.
+## The site's own JavaScript
+
+Worth knowing, because it is where the endpoints and their fields are declared:
+
+| File | Covers |
+|---|---|
+| `js/corner/update.js` | The ↻ refresh — [Refreshing data](Refreshing-Data) |
+| `js/corner/mydon.js` | Costume, favourite songs, my comment |
+| `js/corner/dialog.js` | Rename and title dialogs, and the shared result codes |
+| `js/corner/title_parts.js` | The title-parts composer |
+| `js/corner/friend.js` | Follow and block |
+| `js/corner/battle.js` | Challenges and competitions |
+| `js/corner/score.js`, `js/common.js` | Score pages, shared helpers |
 
 ## Query parameters that matter
 
 - `genre` — 1–8. The 8 song genres. Fetch each list page separately.
-- `level` — 1 easy, 2 normal, 3 hard, 4 oni, 5 ura-oni. The list exposes **all five**, not only
-  the 4/5 the bookmarklet took. Ura (5) is a **separate entry**, not a variant of oni.
+- `level` — 1 easy, 2 normal, 3 hard, 4 oni, 5 ura-oni. The list exposes **all five**, not only the
+  4/5 the bookmarklet took. Ura (5) is a **separate entry**, not a variant of oni.
 - `song_no` — the song id.
-- `taiko_no` — target a specific card; omit to use the current active card.
-- `rank` (rank_list) — 1 Japan, 2 prefecture, 3 world.
+- `taiko_no` — target a specific card; omit to use the current active card. Required by `rank_list`.
+- `rank` — 1 Japan, 2 prefecture, 3 world.
+- `dan` — 1–19, 五級 through 達人.
+- `order_type` — the friend lists' sort.
+
+## Not covered here
+
+`mypage_comment.php` (マイコメント) returns 指定されたページは存在しません — the feature is gone from
+the site, though `js/corner/mydon.js` still carries its handler. 挑戦状 is **live**, despite an
+earlier note to the contrary; the 工事中 button in the menu is a different item.

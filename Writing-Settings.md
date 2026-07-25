@@ -1,0 +1,71 @@
+# Writing: game and profile settings
+
+その他設定・編集 — `mypage_other_setting.php`. One form, one POST, ~25 fields. It is the single most
+useful write on Hiroba, because it holds the **defaults the arcade applies to your next play**:
+speed, doron, abekobe, random, note position, voice, drum tone. Changing those from a phone or a CLI
+instead of the arcade menu is most of the reason this project exists.
+
+Edit page: `mypage_other_setting.php` (GET, carries `_tckt`).
+POST target: `ajax/mypage_other.php`. Follow the [write pattern](Writing-Data) — the form posts
+**every** field, so read the current values first and change only the one you mean to.
+
+## Profile fields (Verified 2026-07-25)
+
+| Heading | Field | Values |
+|---|---|---|
+| ◆国・地域 | `country_code` | 20 options: `NON` 設定しない (default), `JPN` 日本, `TWN` 台湾, `KOR` 韓国, マレーシア, 香港, マカオ, シンガポール, オーストラリア, ニュージーランド, ベトナム, インド, インドネシア, タイ, フィリピン, カンボジア, ブルネイ, スリランカ, ミャンマー, 北米 |
+| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code` |
+| ◆プロフィール公開設定 | `open_status` | `0` 設定しない (default) / `1` 設定する |
+| ◆成績表示 | `disp_achievement` | `1` 表示する (default) / `0` 表示しない |
+| ◆成績表示のむずかしさ | `disp_achievement_type` | `0` 設定しない (default), `1` かんたん, `2` ふつう, `3` むずかしい, and おに / 裏おに |
+| ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | 設定しない / 設定する, then a radio 1–4 choosing which difficulty's crown, score rank and best score are shown |
+| ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default) |
+
+The country / region setting is display-only: Hiroba says it does not affect anything in the game or
+on the site. `open_status` and `disp_achievement` are what decide how much of you another player
+sees on [their view of your profile](Friends-and-Players).
+
+## Default play options (Verified 2026-07-25)
+
+◆デフォルト演奏オプション. Hiroba's own words: *what you set here is applied automatically during
+play; you can still change it in the in-game 演奏オプション menu.*
+
+| Label | Field | Values |
+|---|---|---|
+| はやさ | `op1` | 15 speeds: `10` = 1.0× (default), `11`–`19` = 1.1×–1.9×, then 2.0×, 2.5×, 3.0×, 3.5×, 4.0× |
+| ドロン | `op2` | `0` しない (default) / `1` する |
+| あべこべ | `op3` | `0` しない (default) / `1` する |
+| ランダム | `op4` | `0` しない (default) / `1` きまぐれ / `2` でたらめ |
+| 演奏スキップ | `skip` | `0` しない (default) / `1` する |
+| 音符位置調整 | `notes_position` | 11 values, `-5` 左５ … `0` … `+5` 右５ |
+| ボイス | `voice` | `1` あり (default) / `0` なし |
+| 音色 | `default_tone_setting` | 17 tones: `0` 太鼓 (default), `1` お祭り, `2` いぬねこ, `3` 豪華な太鼓, … |
+
+**These are the same options the score pages report.** `op1`–`op4` map one-to-one onto the
+`OptionFlg` model (speed / doron / abekobe / random) that
+[score detail](Reading-Score-Detail) decodes from `status_10_*` icons. One vocabulary, two
+directions: the score page says what you played with, this form says what you will play with next.
+
+## Song-list preferences (Verified 2026-07-25)
+
+| Heading | Fields | Values |
+|---|---|---|
+| ◆双打譜面表示設定 | `double_song_disp` (hidden) + `select_double_song_disp` | `0` 表示しない (default) / `1` 表示する |
+| ◆「むずかしさからえらぶ」フォルダ設定 | `applicable_flg`, `default_difficulty_course` + `select_default_difficulty_course` | `0` 設定しない (default), `99` 都度ゲーム中に設定する, `1` かんたん … |
+| | `default_difficulty_star` + `select_default_difficulty_star` | `0`, `99`, then star levels 1–10 |
+| | `default_difficulty_sort` + `select_default_difficulty_sort` | `0`, `99`, `1` いつもどおり, `2` 未クリア優先, … |
+
+The `select_*` control is what the user picks; the plain hidden field is what gets posted. When
+writing, set **both** — mirroring what the page's own JavaScript does.
+
+## Rules for this form
+
+- Read the whole form first. Posting a partial field set risks resetting everything you did not
+  send to a default.
+- Validate against the option values above before posting; the site accepts only these.
+- Read back after the POST and compare, as [Writing data](Writing-Data) requires.
+- Store the previous values — this form is the easiest place to make a change the user did not
+  intend, and the easiest to undo if you kept them.
+
+**To confirm:** the response shape of `ajax/mypage_other.php`, the `setting` hidden field's role,
+and which of these the arcade may overwrite on the next play.
