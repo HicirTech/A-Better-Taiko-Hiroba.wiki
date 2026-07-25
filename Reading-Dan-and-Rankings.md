@@ -34,13 +34,34 @@ place a clear state appears as **text** is somebody else's row in the
 read the numbers.
 
 A passed dan's plate carries the word **合格** in red or gold — red for a normal clear, gold for the
-better one. That is pixels, not markup. Two ways out, neither built yet:
+better one. That is pixels, not markup — but the pixels turned out to be far more cooperative than
+feared. Verified 2026-07-26 by fetching and comparing the images themselves:
 
-1. **Derive it.** The detail page gives every condition and what you achieved against it; a dan is
-   passed when all of them are met. This needs no image work and should be tried first.
-2. **Read the plate.** Recognising 合格 and its colour in `imgsrc_dani.php` is a small, bounded
-   image-recognition job — the plate is server-rendered, so it is pixel-stable per state. Worth
-   keeping as an idea for later, not a dependency.
+- **A plate is a pure function of `(dan, state)`.** The same plate fetched twice is byte-identical,
+  and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
+  too**. `taiko_no` only selects which state to render; the bytes are shared by everyone.
+- Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29 KB.
+- The stamp sits in the plate's right portion: a black ink ring with a white swirl, 合格 across it
+  in **red** (normal clear) or **gold** (the better one). A friend's 九段 plate carries the red
+  stamp and their list row reads `九段(赤クリア)` — stamp colour ↔ クリア colour confirmed.
+- The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
+  low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
+  unpassed high-dan plate — any colour-based reader has to look for the stamp structure, never for
+  "red pixels on the plate".
+- The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, black text, byte-stable, and shows
+  **the highest passed dan** (verified: an account whose stamps are 五級・三段・四段 shows 四段).
+
+So reading the board needs no OCR:
+
+1. **A hash dictionary first.** SHA-256 of the plate bytes → state, with the dan already known from
+   the URL. At most 19 × 3 = 57 entries; an unknown hash is "unknown", never a wrong answer.
+2. **A colour classifier as the fallback** for hashes not yet seen: detect the stamp by its ink
+   ring and swirl in the right region, then classify red vs gold among the stamp's saturated
+   pixels — and append the newly learned hash, so the dictionary completes itself.
+3. The label image works the same way: its hash ↔ dan value dictionary self-populates from friend
+   rows, where the dan is printed as text next to a fetchable label.
+4. The detail-page **derivation** (all conditions met on the best attempt) remains the independent
+   cross-check.
 
 ### A dan is its own thing, not a score
 

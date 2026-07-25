@@ -46,14 +46,16 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 ## Reading
 
-- **How a dan's clear state is read.** The markers on `dan_detail.php` are known, but pass /
-  red-clear / gold-clear is baked into `imgsrc_dani.php`, an image. Either the numbers on the detail
-  page can be compared against the conditions to derive it, or it stays unreadable without OCR.
-  Also open: why 玄人 / 名人 / 超人 / 達人 (16–19) have no detail page.
-  The self-view shortcuts are ruled out (verified 2026-07-26): the player search excludes yourself
-  and `user_profile.php` with your own number redirects to my-page, so 段位：…(赤クリア) text only
-  ever describes other players. One untested route remains: a **second card on the same Bandai
-  Namco ID** searching for the first.
+- **Dan plate reading is settled in design, partly unseen in data.** Plates are byte-identical
+  across accounts per `(dan, state)`, so a hash dictionary plus a stamp classifier reads the board
+  — see [Dan and rankings](Reading-Dan-and-Rankings). Still unseen: any **stamped named-rank plate
+  (玄人–達人)**, any **gold-stamped dan plate** (the one gold sample is 五級), and the list-row
+  text for a gold clear (presumably `金クリア`; only `赤クリア` has been observed). Also open: why
+  玄人–達人 (16–19) have no detail page.
+- **Reading your own dan as text stays impossible in your own session** (verified 2026-07-26): the
+  player search excludes yourself and `user_profile.php` with your own number redirects to my-page.
+  One untested route remains: a **second card on the same Bandai Namco ID** searching for the
+  first. With the plate reader this is a cross-check, no longer a need.
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)
