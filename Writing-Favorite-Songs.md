@@ -20,30 +20,44 @@ Both follow the [write pattern](Writing-Data), and both were read from `js/corne
 
 ## 大好きな曲 — `ajax/mypage_song.php`
 
+**Edit page: `portal_favorite_song_select.php`** — 「大好きな曲」の設定. Not `mypage_top.php`; the
+my-page block only links here. This page holds the form the write reads from, including the `#bsf`
+element that exists nowhere else.
+
 | Field | Value |
 |---|---|
 | `song_no` | the song id |
-| `bsf` | a flag the picker supplies — its links carry `bsf=0` |
+| `bsf` | a flag carried by the page and the picker links; `0` on the verified account |
 | `_tckt` | CSRF token |
 
-The picker is the same one the folder uses: the 設定する button retargets the `favorite_song` form at
-`form_data.php` with `list_type=song`, which lands on `select_song.php`, whose song links point back
-as `mypage_top.php?song_no=<id>&session_flg=1&bsf=0`.
+Three controls, all bound in the page's inline script:
 
-**But that GET does not appear to stage anything.** Following it — for an unplayed song, for a
-played one, with `bsf=0` and with `bsf=1`, and immediately after walking in through the picker —
-leaves the displayed 大好きな曲 unchanged and the form's `song_no` still holding the *saved* song.
-There is no `#bsf` element on the page either, so the handler that reads `#song_no` and `#bsf`
-belongs to a page state we have not reached.
+| Control | Class | What it does |
+|---|---|---|
+| 曲を選びなおすドン！ | `.songSelectButton` | retargets the form at `form_data.php` with `list_type=song` → `select_song.php` |
+| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1` — this is how you clear it |
+| 設定 | `.songChangeButton` | `favoriteSongComp()` → POST `ajax/mypage_song.php` with the three fields above |
 
-This write has **not** been executed and its trigger is unresolved; see
-[To be verified](To-Be-Verified). Do not implement it from the field list above — the folder taught
-us what that costs.
+Same two-step shape as the folder: pick in `select_song.php`, which links back with
+`session_flg=1`, then save from this page. Staging **against `mypage_top.php` does nothing** — that
+was a wrong door, and it is why this looked unresolvable for a while.
+
+This write has not been executed yet; the contract above is read from the page and its handler.
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 
 This is **two steps, not one**: every slot is first *staged* on the server, and only then saved.
 Skipping the staging is the whole trap here.
+
+### Step 0 — load the current folder
+
+**`favorite_song_select.php?init=1`** opens the editor with the saved folder in it: each slot's
+`song_no_<N>` holds the real song id and the label shows the title. That is the read-before-write,
+and the read-back after.
+
+**Without `init=1` the same page opens empty** — 30 slots, all `未設定` — because it is then a
+"choose a new set" form rather than a view of what you have. Reading that version back after a save
+shows nothing and looks exactly like a failed write. It is not; it is the wrong URL.
 
 ### Step 1 — stage each slot
 
@@ -81,14 +95,17 @@ exact field set the page's own handler builds, with the page's own `_tckt` — a
 `{"result":0,"errmsg":"更新しました。"}` and changed nothing, because no `session_flg=1` GET had
 staged that slot. `result: 0` means "request accepted", not "your value was written".
 
-**`favorite_song_select.php` never shows the saved folder.** It is a *choose a new set* form: it
-opens with 30 empty slots no matter what the folder contains. Reading it back after a save shows
-`未設定` even when the save worked. **The saved folder is on `mypage_top.php`, under
-お気に入りの曲** — that is the only correct read-back target.
+**`favorite_song_select.php` without `init=1` never shows the saved folder** — see step 0. Read it
+back there and a successful save looks identical to a failed one.
 
 Both of these were learned the hard way: the first (unstaged) save looked like a failure, the second
 (staged) one looked like a failure too, and had in fact replaced a nine-song folder with one song.
-Restoring it meant staging all nine again and saving.
+Restoring it meant recovering the nine titles from a screenshot, resolving each back to a `song_no`
+through the [song catalogue](Reading-Score-List), staging all nine, and saving — all of which
+`?init=1` would have made unnecessary.
+
+The my-page block is not a substitute: it lists the folder by **title only**, with no link, id or
+data attribute. Titles alone cannot be posted back.
 
 The edit page also carries a `favorite_param` input beside each slot and a GET form to
 `mypage_top.php` (`from`, `list_type`) — that is the song picker's navigation, not the save.

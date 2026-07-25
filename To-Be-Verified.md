@@ -16,10 +16,10 @@ JavaScript. Two of the six that *were* run needed something the form did not sho
 unexecuted endpoint's field list as a hypothesis, not a specification. The friend and competition
 ones stay unexecuted on purpose: they affect other people.
 
-- **How 大好きな曲 is actually saved.** The picker hands back
-  `mypage_top.php?song_no=<id>&session_flg=1&bsf=0`, but following that link stages nothing visible
-  and no page state exposes the `#song_no` / `#bsf` pair that `favoriteSongComp` reads. The endpoint
-  has never been executed. → Settle it by recording one real save done by hand in the browser.
+- **大好きな曲 has never been executed.** The contract is no longer a mystery — the edit page is
+  `portal_favorite_song_select.php`, 設定 is `.songChangeButton` → `favoriteSongComp()` → POST
+  `ajax/mypage_song.php` with `song_no`, `bsf`, `_tckt`, and 解除 is `?song_del=1`. What is missing
+  is one executed write to confirm the response and that `bsf` can be carried through unchanged.
   → [Favourite songs](Writing-Favorite-Songs)
 - **Whether the arcade's set rule matches the web's.** On the web, equipping a きぐるみ clears all
   four other slots — ぷちキャラ included — per `$.checkCostumes` and confirmed by a write. If the

@@ -63,8 +63,8 @@ that has one.
 | Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) |
 | My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` |
 | Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` |
-| 大好きな曲 | `mypage_top.php` | `ajax/mypage_song.php` |
-| お気に入り 30 | `favorite_song_select.php` → `form_data.php` → `select_song.php` → `favorite_song_select.php?song_no_N=S&session_flg=1` per slot | `ajax/myfavorite_song.php` (only what was staged) |
+| 大好きな曲 | `portal_favorite_song_select.php` (+ `?song_del=1` to clear) → picker → back with `session_flg=1` | `ajax/mypage_song.php` |
+| お気に入り 30 | `favorite_song_select.php?init=1` to load current, then `?song_no_N=S&session_flg=1` per slot via `form_data.php` → `select_song.php` | `ajax/myfavorite_song.php` (only what was staged) |
 | Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` |
 | Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` |
 | Competitions | `compe_list.php` and the create form | `ajax/compe_create.php`, `ajax/compe_entry.php` |

@@ -48,7 +48,7 @@ endpoints and fields are certain, responses are what the site's code branches on
 | My Don costume / colours | `ajax/change_mydon.php` | `color_body/limb/face`, `costume_1…5`, `_tckt` | below |
 | Costume pre-check | `ajax/check_ip_kisekae.php` | the serialised costume form | below |
 | Game & profile settings | `ajax/mypage_other.php` | ~25 fields | [Settings](Writing-Settings) |
-| 大好きな曲 | `ajax/mypage_song.php` | `song_no`, `bsf`, `_tckt` | [Favourite songs](Writing-Favorite-Songs) |
+| 大好きな曲 | `ajax/mypage_song.php` | `song_no`, `bsf`, `_tckt` — from `portal_favorite_song_select.php` | [Favourite songs](Writing-Favorite-Songs) |
 | お気に入り 30 | `ajax/myfavorite_song.php` | `song_no_1…30`, `_tckt` | [Favourite songs](Writing-Favorite-Songs) |
 | Follow / unfollow | `ajax/follow_on.php` / `ajax/follow_off.php` | `taiko_no`, `_tckt` | [Friends](Friends-and-Players) |
 | Block / unblock | `ajax/friend_block_on.php` / `ajax/friend_block_off.php` | `taiko_no`, `_tckt` | [Friends](Friends-and-Players) |
@@ -147,10 +147,11 @@ Five lessons came out of doing it, each of which would have been a bug in this p
 - **`result: 0` does not mean the value was written.** The favourite-folder save returns success
   whether or not the slots were staged first. Sent without staging, it changes nothing and still
   answers 更新しました — see [favourite songs](Writing-Favorite-Songs).
-- **Read back on the page that shows the saved state, not the edit page.** `favorite_song_select.php`
-  always opens with 30 empty slots — it is a "choose a new set" form, not a view of the folder. Read
-  it back and every save looks like a failure. The folder lives on `mypage_top.php`. Getting this
-  wrong cost a real folder: a save that looked like a no-op had in fact replaced nine songs with one.
+- **Read back through the parameter that loads current state.** `favorite_song_select.php` opens
+  empty — a "choose a new set" form — unless you ask for `?init=1`, which fills it with the saved
+  folder and its ids. Reading the bare URL back makes every save look like a failure. Getting this
+  wrong cost a real folder: a save that looked like a no-op had in fact replaced nine songs with one,
+  and restoring it meant recovering titles from a screenshot.
 - **A write can need a prior step.** That folder is saved in two moves — a `session_flg=1` GET per
   slot, then the POST. Nothing in the POST's field list hints at it.
 - **The body is not the form.** Serialising the settings form and posting it returns
