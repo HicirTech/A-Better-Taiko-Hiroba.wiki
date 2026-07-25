@@ -99,7 +99,17 @@ The reply is a full page; the script keeps `li.part_list` (or `li.connect_list`)
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
 
-Not executed yet — the contract above is read from the page and `js/corner/title_parts.js`.
+Not executed by this project — the contract above is read from the page and
+`js/corner/title_parts.js`.
+
+Two things observed around a composed title being active:
+
+- **The three slots keep their values independently of what title is showing.** The parts page read
+  `1380 / 3 / 1380` while the profile displayed an ordinary title, so the slots behave like a saved
+  composition rather than a mirror of the active one.
+- **`mode=title` replaces a composed title.** Setting an ordinary title id put the profile back to
+  that title; the composition stayed in the slots but stopped being displayed. The two are
+  alternatives for one slot on the profile, not layers.
 
 ## Rename — `mode=name`
 

@@ -63,6 +63,10 @@ GET  mypage_top.php                        → where the handler sends you on su
 | `705` | Stale page |
 | `901` | Maintenance |
 
+A successful save answers `{"result":0}` and nothing else — no `errmsg`, unlike the folder's
+`{"result":0,"errmsg":"更新しました。"}`. Two endpoints, two response shapes; do not write one
+parser for both.
+
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 
 This is **two steps, not one**: every slot is first *staged* on the server, and only then saved.
