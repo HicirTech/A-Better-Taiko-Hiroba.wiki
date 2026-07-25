@@ -32,13 +32,31 @@ A plain GET form; the results come back on the same URL.
 | Field | Values |
 |---|---|
 | `keyword` | Donder name or taiko number |
-| `area_id` | 48 options — 指定なし plus the 47 prefectures |
-| `dan_id` | 16 options — 指定なし, 五級…十段 |
+| `area_id` | 48 options — 指定なし (empty string) plus the 47 prefectures |
+| `dan_id` | 16 options — 指定なし (empty string), 五級…十段 |
 | `friend_id` | `0` any / `1` follows only / `2` followers only / `3` friends only |
-| `exec` | hidden, marks the form as submitted |
+| `exec` | hidden, `1` — **without it the same URL just renders the empty form** |
 
-`area_id` here is the **prefecture** list, unlike `country_code` in
-[settings](Writing-Settings) — a Japanese player has a prefecture, an overseas one has a country.
+Verified 2026-07-26 by executing both cases: `exec=1&keyword=<a followed player's taiko number>`
+returns that player's row; the identical query with **your own** taiko number returns nothing —
+**the search excludes yourself**. `area_id` here is the **prefecture** list, unlike `country_code`
+in [settings](Writing-Settings) — a Japanese player has a prefecture, an overseas one has a country.
+
+### What a list or search row carries
+
+The same `.friendArea` row shape serves the three relationship lists and the search results:
+
+| Field | Marker |
+|---|---|
+| Title | `.friendTitleArea` — `称号：…` |
+| Name | `.friendMydonNameArea` — `ドンだーネーム：…` |
+| **Dan with its clear colour, as text** | `.friendDanArea` — `段位：九段(赤クリア)` |
+| Taiko number | hidden `input[name=taiko_no]` in the row's form |
+| My Don render | the row's image |
+
+The dan line matters more than it looks: it is the **only place on the whole site where a dan and
+its clear colour appear as text** — everywhere else they are server-rendered images. But it only
+ever describes *other* players; see below for why you cannot reach your own.
 
 ## Other players — `user_profile.php?taiko_no=T`
 
@@ -46,6 +64,22 @@ Another card's public page; the friend rows link to it as `./user_profile.php?ta
 It carries a `_tckt` and two POST forms — a follow/unfollow (`taiko_no`, `self_url`, `_tckt`) and a
 second one keyed by `from_type` — plus links to that player's `score_list.php` and to
 `challenge_form.php`.
+
+**Requesting your own taiko number redirects to `mypage_top.php`** (verified 2026-07-26) — there is
+no "yourself as others see you" view. Combined with the search excluding yourself, your own dan
+never appears as text in your own session; reading your own dan stays with the
+[dan pages](Reading-Dan-and-Rankings).
+
+An **open** profile (verified against a followed player whose profile is public) shows, with the
+same markers the own my-page uses:
+
+- `#mydon_area` with title, name, `国・地域` and `太鼓番` as text — but the **dan is an image here
+  too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
+- The **full `total_score` panel**: `best_rank_score_2..8` and the three crown counts, on the same
+  `total_score_image_5` panel. Another player's crown and rank summary is public data.
+- The My Don render, and their 大好きな曲.
+- **No medal block** (`.token_name` is absent) — the seasonal medal is not exposed.
+- Buttons: their score list, a challenge form, follow/unfollow, block.
 
 What it shows depends on that player's プロフィール公開設定 (`open_status`) and 成績表示
 (`disp_achievement`) — see [settings](Writing-Settings). A player who never opened their profile

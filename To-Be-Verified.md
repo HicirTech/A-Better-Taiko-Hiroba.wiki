@@ -50,6 +50,10 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   red-clear / gold-clear is baked into `imgsrc_dani.php`, an image. Either the numbers on the detail
   page can be compared against the conditions to derive it, or it stays unreadable without OCR.
   Also open: why 玄人 / 名人 / 超人 / 達人 (16–19) have no detail page.
+  The self-view shortcuts are ruled out (verified 2026-07-26): the player search excludes yourself
+  and `user_profile.php` with your own number redirects to my-page, so 段位：…(赤クリア) text only
+  ever describes other players. One untested route remains: a **second card on the same Bandai
+  Namco ID** searching for the first.
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)
@@ -57,8 +61,10 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   `imgsrc_danlabel.php` image; the verified account holds a dan, so whether a dan-less account
   omits the `<img>` entirely or shows a blank plate is unknown. The parser treats a missing image
   as "no dan" — settle it by viewing a dan-less account's my page.
-- **What a public profile exposes** at each `open_status` / `disp_achievement` combination. Only
-  matters for reading *other* players — your own account always shows you everything.
+- **What a public profile exposes at the *closed* settings.** The open case is now verified —
+  identity, the full crown/rank panel, the favourite song, no medal — but every `open_status` /
+  `disp_achievement` combination below fully-open is still unseen. Only matters for reading
+  *other* players — your own account always shows you everything.
   → [Friends and players](Friends-and-Players)
 - **What sets サポート譜面.** The flag exists only on `history_recent_score.php`; nothing says when
   it lights up. → [Reading: history](Reading-History)
