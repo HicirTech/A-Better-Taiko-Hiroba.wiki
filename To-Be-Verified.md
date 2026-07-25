@@ -21,10 +21,10 @@ ones stay unexecuted on purpose: they affect other people.
   and no page state exposes the `#song_no` / `#bsf` pair that `favoriteSongComp` reads. The endpoint
   has never been executed. → Settle it by recording one real save done by hand in the browser.
   → [Favourite songs](Writing-Favorite-Songs)
-- **Which costumes are sets.** Equipping a きぐるみ (a set) takes the other clothes off — that is the
-  game's rule, and the server applies it silently. What is missing is a way to *know in advance*
-  which items behave that way, so a UI can warn before the user commits. The slot is a hint
-  (`costume_1` = きぐるみ) but not an answer for future categories.
+- **Whether the arcade's set rule matches the web's.** On the web, equipping a きぐるみ clears all
+  four other slots — ぷちキャラ included — per `$.checkCostumes` and confirmed by a write. If the
+  game itself lets a petit chara coexist with a set, then the web is the stricter of the two and a
+  UI should say so rather than claim it is the game's rule.
   → [Writing data](Writing-Data)
 - **What the rename word filter rejects.** `tim1` was refused as 不適切用語, `Timm` accepted.
   → [Title and name](Writing-Titles-and-Name)
@@ -35,9 +35,6 @@ ones stay unexecuted on purpose: they affect other people.
 - **Whether more writes hide fields outside the form.** Two of six did: the folder needs staging
   GETs, the settings form needs two appended fields and five repeated ones. Read every submit
   handler before implementing its endpoint.
-- **Why one refresh changed 大好きな曲.** The arcade does not edit Hiroba settings, yet a refresh
-  moved that field from 未設定 to a song with no web write involved. Either it is play data rather
-  than a setting, or a pending value finally synced. → [Refreshing data](Refreshing-Data)
 - **Title parts:** how an empty part slot must be encoded (the form ships `0`), and whether
   `mode=titleparts` shares the title result codes. → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
@@ -50,9 +47,10 @@ ones stay unexecuted on purpose: they affect other people.
 
 ## Reading
 
-- **`dan_detail.php?dan=N` structure.** The page was read but not parsed: the exact markers for the
-  three songs, the pass conditions, and how cleared / red-cleared / gold-cleared is distinguished.
-  Also why 玄人 / 名人 / 超人 / 達人 (16–19) have no page — never attempted, or never linked?
+- **How a dan's clear state is read.** The markers on `dan_detail.php` are known, but pass /
+  red-clear / gold-clear is baked into `imgsrc_dani.php`, an image. Either the numbers on the detail
+  page can be compared against the conditions to derive it, or it stays unreadable without OCR.
+  Also open: why 玄人 / 名人 / 超人 / 達人 (16–19) have no detail page.
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)

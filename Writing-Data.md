@@ -81,22 +81,45 @@ serialised form to **`ajax/check_ip_kisekae.php`**, which answers `{"result": tr
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
 other slots".
 
-**A きぐるみ is a whole outfit, and equipping one takes the other clothes off.** That is the game's
-rule, not a quirk of the endpoint: きぐるみ is the *set* category, and a set replaces what you are
-wearing. Two captured writes show it:
+### The set rule
 
-| Write | Result |
-|---|---|
-| `costume_1` `0` → `36` (a きぐるみ), slots 2–5 posted unchanged | slots 2–5 came back `0` |
-| `color_body` `8` → `1`, all five costume slots posted unchanged | all five survived |
+きぐるみ is the **set** category: one item that dresses the whole Don. Equipping one takes the other
+clothes off. The site states the rule in its own code — `$.checkCostumes` in `js/corner/mydon.js`:
 
-So it is not a blanket "anything not newly chosen comes off" rule — a colour change keeps
-everything. The server applies the set rule silently and **the pre-check does not warn**: it
-answered `false` both times, so `check_ip_kisekae` is about IP/collaboration restrictions, not this.
+```js
+if ($('#costume_' + type).attr('value') == 0) return;
+switch (type) {
+  case 1:                       // きぐるみ chosen
+    $('#costume_2, #costume_3, #costume_4, #costume_5').attr('value', 0);
+    break;
+  case 2: case 3: case 4: case 5:   // any single piece chosen
+    $('#costume_1').attr('value', 0);
+    break;
+}
+```
 
-A UI should say what a set will remove *before* the user commits, which means knowing which items are
-sets. Nothing in the page or the [reward catalogue](Reading-Rewards) marks that — the only structural
-hint is the slot itself, `costume_1` being the きぐるみ slot.
+The slots map to the page's tabs one to one:
+
+| Slot | Tab | Category |
+|---|---|---|
+| `costume_1` | `#tab-cos-kigu` | きぐるみ — the set |
+| `costume_2` | `#tab-cos-head` | あたま |
+| `costume_3` | `#tab-cos-body` | からだ |
+| `costume_4` | `#tab-cos-make` | メイク |
+| `costume_5` | `#tab-cos-acce` | ぷちキャラ |
+
+So it cuts both ways: a set clears the four pieces, and any piece clears the set. **ぷちキャラ is
+cleared too** — it is `costume_5`, inside the `case 1` list. A captured write agrees with the code:
+setting `costume_1=36` while posting `costume_2…5` unchanged (`59/68/37/126`) came back with all
+four at `0`, ぷちキャラ included. If the arcade treats a petit chara as compatible with a set, the
+web does not.
+
+Colours are untouched by any of this — `color_body` / `color_limb` / `color_face` are separate
+fields, and a colour-only write leaves all five costume slots alone (verified).
+
+The pre-check does not warn about it either: `check_ip_kisekae` answered `false` in both writes, so
+it is about IP/collaboration restrictions, not the set rule. A UI that wants to warn before the user
+commits has to apply `checkCostumes` itself.
 
 Capture the whole set before writing, verify the whole set after, and treat "the server changed a
 field I didn't ask about" as a normal outcome here rather than an anomaly.

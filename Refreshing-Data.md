@@ -61,12 +61,10 @@ to re-read.
 - **A read without a refresh can be stale.** If a user played an hour ago and never pressed ↻, our
   fetch will faithfully cache yesterday's numbers. That is Hiroba's behaviour, not a bug in the
   parser.
-- **A refresh changes more than scores.** After one captured refresh, 大好きな曲 went from 未設定 to
-  a song, with no web write involved. This one sits awkwardly against how the site is supposed to
-  work — the arcade does not edit your Hiroba settings — so either 大好きな曲 counts as play data
-  rather than a setting, or the value had been waiting to sync. Recorded as observed; do not build
-  on either explanation. What is safe to assume: after a refresh, re-read anything you cached, not
-  just scores.
+- **A refresh brings play data, not settings.** The arcade does not edit your Hiroba settings —
+  those flow the other way, as defaults the cabinet loads (see [settings](Writing-Settings)). What
+  play does change is what you *own*: titles, costumes, songs and tones unlock through playing, and
+  a refresh is when Hiroba notices.
 - **Refresh is a write, not a read.** It costs Hiroba a call to the game server (that is what the
   10-second timeout is for) and it has a `_tckt`. Treat it under the
   [write rules](Writing-Data) and the [fetch limits](Fetch-Safety): explicit user action, no blind

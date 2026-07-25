@@ -14,13 +14,43 @@ KUROTO  MEIJIN  CHOJIN  TATSUJIN
 ```
 
 Only the first **15** panels link anywhere: `dan_detail.php?dan=1…15`, in board order — `1` = 五級
-through `15` = 十段. 玄人 / 名人 / 超人 / 達人 have no detail page; `dan=19` returns
+through `15` = 十段, so the kyu ranks take 1–5 and the dan ranks start at `6` = 初段 (`dan=9` is
+四段, FOURTH DAN). 玄人 / 名人 / 超人 / 達人 have no detail page; `dan=19` returns
 `指定されたページは存在しません。` `dan_detail.php` **without** `dan` returns
 `パラメータが不正です。`
 
-A dan page carries the best attempt (合計スコア, 魂ゲージ, 叩けた数), the three songs with a full
-count block each, and a **`スコア更新日時` timestamp** — one of the very few real timestamps on the
-site. A second block below records the best result per condition.
+### Which dans you have passed is not in the HTML
+
+Each panel is a server-rendered image keyed to the account:
+
+```
+imgsrc_dani.php?taiko_no=<T>&dan=<N>&img=0
+```
+
+The pass state, and its clear colour, are baked into that image — there is no class, text or flag on
+the board to read. The same is true of the dan label on [my page](Reading-Profile-and-MyDon). The one
+place a clear state appears as **text** is somebody else's row in the
+[friend list](Friends-and-Players): `段位：九段(赤クリア)`. To know your own, open the detail page and
+read the numbers.
+
+### A dan is its own thing, not a score
+
+段位道場 is a separate game mode, and its record does not fit `ScoreDetail`. `dan_detail.php?dan=N`
+carries:
+
+| Part | Markers |
+|---|---|
+| The plate | `.dani_plate` → `imgsrc_dani.php` |
+| Best attempt total | `.total_score_area`, `.total_score_score` (e.g. `2691580`) |
+| Its count block | `.total_status` — 良 / 可 / 不可 / 連打 / combo |
+| Pass conditions vs achieved | `.dan_txt`, `.condition_area_child` — e.g. 魂ゲージ 98%以上 → 100%, 良 1653以上 → 1710回, 不可 33未満 → 25回, 連打数 90打以上 → 146回 |
+| The three 課題曲 | `.odai_total_song*`, `.board.contentBox.songLisrArea<genre>`, `.songName`, and `.good_cnt` / `.ok_cnt` / `.ng_cnt` / `.pound_cnt` / `.combo_cnt` per song |
+| When it was set | `スコア更新日時：2026/06/15 16:20:59` |
+| Best per condition | a second block, 条件毎の成績が最も良いもの — best result for each condition separately, which need not come from the same attempt |
+
+Two things to carry into the model: the **conditions** (a threshold and what you achieved against it)
+have no equivalent anywhere else on the site, and the **per-condition bests** mean a dan record is
+not a single attempt. The songs are `level_icon_4` — おに.
 
 The page header carries the same profile block as [my page](Reading-Profile-and-MyDon), so the dan
 label there and the dan board agree.
@@ -68,6 +98,9 @@ score you just set, and re-fetching it more than daily is wasted.
 
 - Both are **read-only, low-value-per-request, and rarely changing** — long TTL, never part of a
   routine sync.
+- A dan needs its **own model**, not a `ScoreDetail` with three songs bolted on: thresholds,
+  achieved-against-threshold, per-condition bests and a real timestamp have no counterpart in the
+  score pages. Fifteen detail pages cover a player's whole dan history.
 - The prefecture ranking depends on the `area_id` set in [settings](Writing-Settings); an account
   with no prefecture (an overseas account, for example) may have nothing meaningful there.
 

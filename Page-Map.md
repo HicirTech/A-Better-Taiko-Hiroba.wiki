@@ -45,7 +45,7 @@ The single source of truth for these URLs in code is `packages/core/src/hiroba/u
 | Announcements | `message_list.php`, `message.php?id=` | Notices |
 | Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
 | FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |
-| My Don image | `imgsrc_mydon.php`, `imgsrc_titleplate.php`, `imgsrc_danlabel.php?taiko_no=T`, `imgsrc_tokenplate.php?id=` | Generated art, keyed by the card |
+| Generated art | `imgsrc_mydon.php`, `imgsrc_titleplate.php`, `imgsrc_danlabel.php?taiko_no=T`, `imgsrc_dani.php?taiko_no=T&dan=N&img=0`, `imgsrc_tokenplate.php?id=`, `imgsrc_kisekae.php?cos=N&type=T` | Server-rendered and keyed by the card. `imgsrc_dani` and `imgsrc_danlabel` carry state that exists **nowhere in the HTML** |
 
 A missing or invalid parameter always renders the same page: heading `エラー`, body
 `パラメータが不正です。`. Recognise that shape rather than treating it as "page removed".
