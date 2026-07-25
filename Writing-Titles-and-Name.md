@@ -75,8 +75,23 @@ There is no rename page: it is a dialog on [my page](Reading-Profile-and-MyDon),
 Hiroba's own warning next to the field is worth carrying into any UI we build: *do not enter
 personal information such as your real name.*
 
-Rename can be closed off temporarily — the dialog's JS takes a `normal_maint` flag and refuses with
-「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error.
+Rename can be closed off temporarily — the page passes a `normal_maint` flag into the dialog
+(`rename('#dialog', '<name>', <tckt>, '0')`), and `1` makes it refuse with
+「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error. On the verified
+account it was `0`.
+
+**There is a word filter.** `newName=tim1` was rejected:
+
+```json
+{"result":1,"mode":"name","detail":{"value":"tim1","value_name":"tim1","_tckt":""},
+ "err_reason":0,"err_message":"不適切用語は使用できません"}
+```
+
+`Timm` on the same account went through. What the filter actually matches is unknown — show
+`err_message` to the user rather than guessing at a rule.
+
+**No cooldown was hit.** Two renames back to back (`Tim` → `Timm` → `Tim`) both succeeded, so there
+is no short per-account cooldown, at least at that scale.
 
 ## The response
 
@@ -87,10 +102,19 @@ JSON, shared by `mode=name` and `mode=title`. A real captured response, setting 
  "err_reason":0,"err_message":""}
 ```
 
+and a successful rename:
+
+```json
+{"result":0,"mode":"name","detail":{"value":"Timm","value_name":"Timm",
+ "_tckt":"TCKT_REDACTED"},"err_reason":0,"err_message":""}
+```
+
 `detail.value_name` is the display name of what was set — use it for the confirmation message
-instead of re-deriving it. `detail._tckt` came back **empty** on a successful title write, so do not
-count on it for the next write; re-GET the page for a fresh token. `err_reason` accompanies
-`err_message` on a rejection.
+instead of re-deriving it. `err_reason` accompanies `err_message` on a rejection.
+
+`detail._tckt` behaves **differently per mode**: a successful rename returns a fresh 32-character
+token, a successful title change returns `""`. So it can be used to chain rename writes but must not
+be assumed present — when it is empty, re-GET a page for a new token.
 
 | `result` | Meaning |
 |---|---|

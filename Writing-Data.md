@@ -29,9 +29,9 @@ resetting the rest.
 
 ## Every write endpoint
 
-Four of these have been **executed and captured** — the refresh, the favourite folder, the costume,
-and the title. The rest are read from the site's own forms and JavaScript: endpoints and fields are
-certain, responses are what the site's code branches on. See
+Six of these have been **executed and captured** — the refresh, the favourite folder, the costume,
+the title, the settings and the rename. The rest are read from the site's own forms and JavaScript:
+endpoints and fields are certain, responses are what the site's code branches on. See
 [To be verified](To-Be-Verified) for what that leaves open.
 
 | Area | POST | Body | Details |
@@ -76,10 +76,22 @@ serialised form to **`ajax/check_ip_kisekae.php`**, which answers `{"result": tr
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
 other slots".
 
-**It drops them even when the pre-check says `false`.** In the captured write, `costume_1` was
-changed from `0` to `36` while `costume_2…5` were posted unchanged (`59/68/37/126`), the pre-check
-returned `false`, and the read-back showed `costume_2…5` all reset to `0`. Posting the original set
-back restored them exactly. So: capture the whole set before writing, and verify the whole set after.
+**Items can exclude each other, and the server enforces that by clearing slots.** Two captured
+writes, same account, same shape:
+
+| Write | Result |
+|---|---|
+| `costume_1` `0` → `36` (a きぐるみ), slots 2–5 posted unchanged | slots 2–5 came back `0` |
+| `color_body` `8` → `1`, all five costume slots posted unchanged | all five survived |
+
+So it is not a blanket "anything not newly chosen comes off" rule — a colour change keeps
+everything. Item `36` (段位道場 きぐるみ) is a full-body costume that cannot coexist with the
+head / body / make-up / petit pieces, and the server silently dropped them. **The pre-check did not
+warn**: it answered `false` both times, so `check_ip_kisekae` is about IP/collaboration
+restrictions, not slot compatibility. Nothing on the site tells a client which items exclude which.
+
+Capture the whole set before writing, verify the whole set after, and treat "the server changed a
+field I didn't ask about" as a normal outcome here rather than an anomaly.
 
 Validate that a chosen costume is unlocked, against [rewards](Reading-Rewards), before posting.
 
@@ -95,9 +107,11 @@ Four writes were executed against a real account and recorded. Request bodies ar
 | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | `{"result":0,"errmsg":"更新しました。","_tckt":""}` |
 | `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
-| `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` | `{"result":0,"errmsg":"更新しました。"}` |
+| `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` (after staging) | `{"result":0,"errmsg":"更新しました。"}` |
+| `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — and `{"result":600,"errmsg":"パラメータが不正です。"}` without them |
+| `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"Timm","value_name":"Timm","_tckt":"<fresh 32>"},…}` |
 
-Four lessons came out of doing it, each of which would have been a bug in this project:
+Five lessons came out of doing it, each of which would have been a bug in this project:
 
 - **`result: 0` does not mean the value was written.** The favourite-folder save returns success
   whether or not the slots were staged first. Sent without staging, it changes nothing and still
@@ -108,6 +122,10 @@ Four lessons came out of doing it, each of which would have been a bug in this p
   wrong cost a real folder: a save that looked like a no-op had in fact replaced nine songs with one.
 - **A write can need a prior step.** That folder is saved in two moves — a `session_flg=1` GET per
   slot, then the POST. Nothing in the POST's field list hints at it.
+- **The body is not the form.** Serialising the settings form and posting it returns
+  `result: 600`; the page's handler appends two fields that are not in the form and repeats five
+  that are. Read the submit handler, not just the markup — for **every** endpoint, since two of the
+  six have now turned out to need something the form does not show.
 - **A write can change fields you did not ask it to.** Setting `costume_1` while posting the other
   four slots unchanged came back with `costume_2…5` reset to `0`. Read back the **whole** field set
   after a write, not just the field you meant to change, and keep the whole previous set for undo.

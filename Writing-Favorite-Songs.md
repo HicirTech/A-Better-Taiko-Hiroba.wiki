@@ -23,12 +23,22 @@ Both follow the [write pattern](Writing-Data), and both were read from `js/corne
 | Field | Value |
 |---|---|
 | `song_no` | the song id |
-| `bsf` | a flag carried by the form (`#bsf`) |
+| `bsf` | a flag the picker supplies — its links carry `bsf=0` |
 | `_tckt` | CSRF token |
 
-Set from the 設定する button on my page. When unset the page shows 未設定.
+The picker is the same one the folder uses: the 設定する button retargets the `favorite_song` form at
+`form_data.php` with `list_type=song`, which lands on `select_song.php`, whose song links point back
+as `mypage_top.php?song_no=<id>&session_flg=1&bsf=0`.
 
-`bsf` is not understood yet; carry through whatever the form provided rather than inventing a value.
+**But that GET does not appear to stage anything.** Following it — for an unplayed song, for a
+played one, with `bsf=0` and with `bsf=1`, and immediately after walking in through the picker —
+leaves the displayed 大好きな曲 unchanged and the form's `song_no` still holding the *saved* song.
+There is no `#bsf` element on the page either, so the handler that reads `#song_no` and `#bsf`
+belongs to a page state we have not reached.
+
+This write has **not** been executed and its trigger is unresolved; see
+[To be verified](To-Be-Verified). Do not implement it from the field list above — the folder taught
+us what that costs.
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 

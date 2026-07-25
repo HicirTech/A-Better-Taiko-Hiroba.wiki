@@ -9,6 +9,27 @@ Edit page: `mypage_other_setting.php` (GET, carries `_tckt`).
 POST target: `ajax/mypage_other.php`. Follow the [write pattern](Writing-Data) — the form posts
 **every** field, so read the current values first and change only the one you mean to.
 
+## The body is not the form
+
+Serialising the form is **not enough**; it comes back
+`{"result":600,"errmsg":"パラメータが不正です。"}`. The page's own handler appends fields the form
+does not contain, and repeats five that it does:
+
+```
+body = <the form serialised>
+     + "&disp_level_self=0"      // when pull_chassis            != 1
+     + "&disp_level_chassis=0"   // when pull_disp_level_chassis != 1
+     + "&op1=…&op2=…&op3=…&op4=…&notes_position=…"   // again, after the serialised copy
+```
+
+`disp_level_self` and `disp_level_chassis` are the "which difficulty do I display" radios; when
+their enabling select is not `1` the handler forces them to `0` rather than omitting them. The five
+repeated fields are sent twice, and the server is content with that — a verified write did exactly
+this and returned `{"result":0,"errmsg":""}`.
+
+There is no way to derive this from the form alone. If a settings write ever starts returning `600`,
+compare against `settingComp` in the page's inline script before assuming a field changed.
+
 ## Profile fields
 
 | Heading | Field | Values |
@@ -61,6 +82,22 @@ writing, set **both** — mirroring what the page's own JavaScript does.
 One thing this page does *not* have: a `setting` field. `setting` is the form's `name` attribute
 (`<form name="setting" action="ajax/mypage_other.php">`), not something you post.
 
+## What a verified write did
+
+Flipping `voice` from `1` to `0` and posting the whole set as above:
+
+```
+{"result":0,"errmsg":""}
+```
+
+The read-back showed `voice=0` and **all 23 other fields untouched** — no collateral reset, unlike
+the costume form. Writing the original set back restored it field for field.
+
+| `result` | Meaning |
+|---|---|
+| `0` | Saved (`errmsg` is empty) |
+| `600` | パラメータが不正です — the body is missing fields the server expects |
+
 ## Rules for this form
 
 - Read the whole form first. Posting a partial field set risks resetting everything you did not
@@ -69,5 +106,9 @@ One thing this page does *not* have: a `setting` field. `setting` is the form's 
 - Read back after the POST and compare, as [Writing data](Writing-Data) requires.
 - Store the previous values — this form is the easiest place to make a change the user did not
   intend, and the easiest to undo if you kept them.
+
+On the verified account this form held `country_code=HKG`, `area_id=0` (no prefecture) and
+`op1=20` — a default play speed of 2.0×, which is the same 2× the score pages report through
+`status_10_a3`. The two really are one setting seen from two directions.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).

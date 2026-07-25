@@ -10,26 +10,33 @@ answer onto the page it belongs to and delete the entry.
 
 ## Writing
 
-- **Why a costume write clears the other slots.** Posting `costume_1=36` with `costume_2…5`
-  unchanged returned success and reset those four to `0`, even though `check_ip_kisekae` had
-  answered `false`. Is that the "anything not newly chosen comes off" rule applying regardless of the
-  pre-check, or an incompatibility specific to that item? → Settle it with a second capture using two
-  items known to combine. → [Writing data](Writing-Data)
-- **`getStatus`.** Every profile write carries `getStatus=1` and nothing says what else it could be.
-- **`bsf`** in the 大好きな曲 write: what it means and what values it takes. It is not on
-  `mypage_top.php`; it presumably appears in the picker's confirm step. That write has not been
-  executed — the 30-slot folder was, and the two are different endpoints.
+Six endpoints have been executed and captured. `ajax/mypage_song.php` (大好きな曲), the four friend
+endpoints and everything under competitions have not — their contracts come from the site's
+JavaScript. Two of the six that *were* run needed something the form did not show, so treat an
+unexecuted endpoint's field list as a hypothesis, not a specification. The friend and competition
+ones stay unexecuted on purpose: they affect other people.
+
+- **How 大好きな曲 is actually saved.** The picker hands back
+  `mypage_top.php?song_no=<id>&session_flg=1&bsf=0`, but following that link stages nothing visible
+  and no page state exposes the `#song_no` / `#bsf` pair that `favoriteSongComp` reads. The endpoint
+  has never been executed. → Settle it by recording one real save done by hand in the browser.
   → [Favourite songs](Writing-Favorite-Songs)
-- **Whether other writes also need staging.** The favourite folder turned out to be
-  `session_flg=1` GET per slot, then POST. Nothing in its field list said so. The title, costume and
-  settings forms look self-contained — but "looks self-contained" is exactly what the folder looked
-  like too. Verify each by executing it, not by reading it.
+- **Which costume items exclude which.** Setting a きぐるみ cleared the other four slots; a colour
+  change kept them. The exclusion is real and server-side, and nothing in the page or the reward
+  catalogue announces it. Any costume UI needs to predict it or warn honestly that it cannot.
+  → [Writing data](Writing-Data)
+- **What the rename word filter rejects.** `tim1` was refused as 不適切用語, `Timm` accepted.
+  → [Title and name](Writing-Titles-and-Name)
+- **`getStatus`.** Every profile write carries `getStatus=1` and nothing says what else it could be.
+- **Why `detail._tckt` is fresh for `mode=name` and empty for `mode=title`.** Both succeed; only one
+  hands back a usable next token. → [Title and name](Writing-Titles-and-Name)
+- **Whether more writes hide fields outside the form.** Two of six did: the folder needs staging
+  GETs, the settings form needs two appended fields and five repeated ones. Read every submit
+  handler before implementing its endpoint.
 - **Whether `X-Requested-With: XMLHttpRequest` is required.** Every captured write sent it. Nobody
   has tried without it.
-- **`ajax/mypage_other.php` response.** The settings write has not been executed.
-  → [Settings](Writing-Settings)
 - **Which settings the arcade overwrites** on the next play. Some of that form may be advisory only.
-  → [Settings](Writing-Settings)
+  A refresh already proved it can rewrite 大好きな曲. → [Settings](Writing-Settings)
 - **Title parts:** how an empty part slot must be encoded (the form ships `0`), and whether
   `mode=titleparts` shares the title result codes. → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
@@ -85,5 +92,6 @@ answer onto the page it belongs to and delete the entry.
   a step behind the server: the title handler's field is `newTitle`, while an older note said
   `setTitle`, and only executing it settled that.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
-  because it changes a real account. Four have been done: the refresh, the favourite folder, the
-  costume, and the title.
+  because it changes a real account. Six have been done: the refresh, the favourite folder, the
+  costume (twice), the title, the settings and the rename. Each was captured, read back, and
+  restored to its previous value.
