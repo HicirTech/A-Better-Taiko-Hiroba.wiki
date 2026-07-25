@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Authentication & accounts](Authentication-and-Accounts)
 - [Page map](Page-Map)
+- [Data model](Data-Model)
 - [Refreshing data](Refreshing-Data)
 
 **Reading pages**

@@ -40,6 +40,8 @@ screenshots come from the same account with the identifying fields replaced — 
 - **[Authentication and accounts](Authentication-and-Accounts)** — the login flow, the session
   cookie, card select, and why one login can own several accounts.
 - **[Page map](Page-Map)** — every URL we know, read and write, with query parameters.
+- **[Data model](Data-Model)** — how those pages project onto the entities the app stores: pages are
+  viewports, not entities.
 - **[Refreshing data](Refreshing-Data)** — the ↻ button: how arcade play actually reaches Hiroba,
   and why a read without it can be stale.
 
