@@ -1,0 +1,91 @@
+# Reading: profile and My Don
+
+Two pages describe the player themselves: `mypage_top.php` (profile + score summary) and
+`mypage_kisekae.php` (the My Don costume).
+
+---
+
+## Profile — `mypage_top.php`
+
+**Fixture:** `profile.html` (~18 KB) · **Model:** `PlayerProfile` / `ScoreInfo`
+
+The identity fields live in the `#mydon_area` block; the score summary lives in named count
+elements. The `#mydon_area` text is read line by line with keyword heuristics — it is the most
+fragile part, so anchor tests to the fixture.
+
+```
+mypage_top.php
+├─ #mydon_area  (text lines, in order)
+│    ├─ title        (称号)
+│    ├─ nickname     (mydon_name)
+│    ├─ region       ("country/region" — e.g. Hong Kong, not a JP prefecture)
+│    └─ danText      (regex: 初段|[一二三四五六七八九十]段|玄人|名人|超人|達人)
+├─ total_score_image_<N>.png     → scoreInfo.countLevel        (N)
+├─ silver_crown_count            ┐
+├─ gold_crown_count              ├─ scoreInfo.crownCounts [silver, gold, donderful]
+├─ donderful_crown_count         ┘
+├─ best_rank_score_2 .. _8       → scoreInfo.scoreRankCounts   (per rank grade)
+└─ profile image                 → profileImageUrl
+```
+
+### Fields (Verified markers)
+
+| Field | Source |
+|---|---|
+| `taikoNo` | taiko-number text or URL query |
+| `nickname` | `#mydon_area` line |
+| `title` | `#mydon_area` line |
+| `region` | `#mydon_area` line (country/region) |
+| `danText` | `#mydon_area` line, dan regex |
+| `favoriteSong` | favorite-song element |
+| `profileImageUrl` | profile/My Don image |
+| `scoreInfo.countLevel` | `total_score_image_<N>.png` → N |
+| `scoreInfo.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |
+| `scoreInfo.scoreRankCounts` | `best_rank_score_2` … `best_rank_score_8` |
+
+**Login guard:** run `looksLikeLoginPage` first — a logged-out request returns the login page
+(fixture `logged-out.html`, ~7 KB), and the content markers above will be absent.
+
+**Gap:** dan is only text (`danText`). Structured dan (`dan_grade` / `dan_level` / `got_dan_max`)
+is not parsed — add a `dan_detail.php` parser if you need numbers.
+
+---
+
+## My Don costume — `mypage_kisekae.php`
+
+**Fixture:** `costume.html` (~60 KB) · **Model:** `Costume`
+
+The costume is stored in hidden form fields — read their `value`. This same page is also the write
+target for costume/color changes (see [Writing data](Writing-Data)).
+
+```
+mypage_kisekae.php  (hidden form fields → value)
+├─ color_body    (default 1)
+├─ color_limb    (default 3)
+├─ color_face    (default 0)
+├─ costume_1 .. costume_5   (default 0 each; each has a def_* fallback id)
+└─ img.mydonImageOutput     → mydonImageUrl (preview)
+```
+
+| Field | Marker | Default |
+|---|---|---|
+| `colorBody` | `color_body` value | 1 |
+| `colorLimb` | `color_limb` value | 3 |
+| `colorFace` | `color_face` value | 0 |
+| `costume1..5` | `costume_1` … `costume_5` value | 0 |
+| `mydonImageUrl` | `img.mydonImageOutput` src | — |
+
+If not a single costume field is found, treat it as a parse failure (the page shape changed or you
+are not logged in).
+
+## Screenshots
+
+![Profile page](images/profile.png)
+
+*`mypage_top.php`. Nickname and taiko number are placeholders of the same shape — see
+[Capturing screenshots](Capturing-Screenshots).*
+
+![My Don costume page](images/costume.png)
+
+*`mypage_kisekae.php`. The render's `src` carries the current `cos1`–`cos5`; the tabs are the colour
+picker and the five costume slots.*

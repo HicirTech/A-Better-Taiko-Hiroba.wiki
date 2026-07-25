@@ -1,0 +1,67 @@
+# Reading: score list
+
+**Page:** `score_list.php?genre=1..8[&taiko_no=T]`
+**Fixture:** `packages/core/test/fixtures/score-list-genre1.html` (genre 1, ~172 KB)
+**Model:** `ScoreListEntry` in `packages/core/src/models.ts`
+
+One page per genre lists **every song in that genre at every level (1–5)**. There is **no
+pagination** — the whole genre is on one page. Fetch all 8 genres to cover the catalog.
+
+## What one row looks like
+
+Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and the song name.
+
+```
+┌─ one chart entry ─────────────────────────────────────────────┐
+│  [crown icon]   Song name                                      │
+│   │                │                                           │
+│   │                └─▶ songName span  (fallback: anchor text)  │
+│   └─▶ crown_button_<state>   ← the crown/clear state           │
+│                                                                │
+│  <a href="score_detail.php?song_no=1002&level=4&genre=1">      │
+│         │            │            │           │                │
+│      endpoint     song_no       level       genre              │
+└───────────────────────────────────────────────────────────────┘
+```
+
+## Fields to extract (per row)
+
+| Field | Source | Notes |
+|---|---|---|
+| `songNo` | `song_no` query param of the detail link | |
+| `level` | `level` query param | 1–5; ura (5) is its own row |
+| `genre` | `genre` query param | 1–8; may be null if absent |
+| `title` | `songName` span, else the anchor text | |
+| `detailUrl` | the `<a href>` | `score_detail.php?...` |
+| `crownIconUrl` | the crown `<img>` src | the `crown_button_*` image |
+
+## Crown states (Verified against the fixture)
+
+The crown class on each row encodes the clear state. Four states appear in the real genre-1 page:
+
+| Marker | Meaning |
+|---|---|
+| `crown_button_none` | not cleared / not played |
+| `crown_button_played` | **played but not cleared** (distinct from `none`) |
+| `crown_button_silver` | cleared (silver) |
+| `crown_button_gold` | full combo (gold) |
+| `crown_button_donderful` | all-perfect (donderful) — *expected; confirm on a donderful row* |
+
+> **Design note — do not inherit the bookmarklet's filter.** The bookmarklet kept only rows whose
+> crown was present and not `crown_button_none`, i.e. **silver-and-above only**, and only levels
+> 4/5. For full browsing we keep **all levels and all states**, including `none` and `played`. Make
+> the crown/level filter a configurable option, off by default — not a hard-coded drop.
+
+## Fetch shape
+
+- 8 genre pages, fetchable in parallel but **rate-limited** (see [Fetch safety](Fetch-Safety)).
+- Merge and de-duplicate across genres.
+- The list gives you the set of `(song_no, level)` charts; fetch each
+  [score detail](Reading-Score-Detail) only when the incremental decision says it changed.
+
+## Screenshots
+
+![Score list page](images/score-list.png)
+
+*One genre page, clipped to the first rows: each song carries one icon per level, and each icon
+links to that chart's detail page. The 裏 row is a separate entry.*
