@@ -25,6 +25,13 @@ site. A second block below records the best result per condition.
 The page header carries the same profile block as [my page](Reading-Profile-and-MyDon), so the dan
 label there and the dan board agree.
 
+The entrance is easy to miss: `dan_top.php` is reachable from the top page's menu (段位道場) and by
+URL, but it is not on the my-page button grid where the other features sit.
+
+**Dan is optional.** Plenty of players never take a dan exam, so an account can legitimately have no
+dan at all. Treat dan as absent-by-default in the model rather than as a field that should always
+parse — a missing dan is not a parse failure.
+
 `dan_top.php` has no `_tckt`: dan is not writable from the web. Whether a dan is passed is decided
 at the arcade.
 

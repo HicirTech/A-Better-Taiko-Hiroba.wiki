@@ -43,8 +43,13 @@ As observed on a live session:
 Two consequences. **The cookie is readable from the page**, so a bookmarklet or extension can hand a
 session to a native app without scraping browser storage — that is what makes the Web path viable at
 all. And **the cookie's 30 days is not the session's lifetime**: a session established one evening
-was already bounced to `login.php` the next afternoon, well inside the cookie's window. The server
-decides; treat a login-page response as the authority and re-login, rather than trusting the expiry.
+was already bounced to `login.php` the next afternoon, well inside the cookie's window.
+
+What actually ends a session is unknown, and it is Namco's business — they may have their own
+disconnect handling. So the client's posture should be conservative rather than clever: treat a
+login-page response as the authority, expect to be logged out at any time, keep the re-login path
+cheap, and consider touching a light page occasionally to keep a session warm rather than assuming
+one survives.
 
 There is also a way to end a session early by accident: **opening `login_select.php` and leaving
 without picking a card** drops the card session, and the next page redirects to `login.php`. If you

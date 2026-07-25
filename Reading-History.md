@@ -53,7 +53,9 @@ Per row (`div.scoreUser`):
 
 Note the option icons use the same `status_10_*` vocabulary as
 [score detail](Reading-Score-Detail), plus a **サポート譜面** (support chart) slot that the current
-`OptionFlg` model does not have.
+`OptionFlg` model does not have — and that **only this page exposes**. `score_detail.php` has no
+`playDataArea option` cells at all and never mentions サポート; it encodes options purely as
+`status_10_*` images. If support-chart use matters, the history page is the only source.
 
 So it *is* per chart, not per song — the difficulty is right there in the level icon. Five rows is
 the whole page; it is a window on the most recent plays, not a history.

@@ -62,9 +62,11 @@ to re-read.
   fetch will faithfully cache yesterday's numbers. That is Hiroba's behaviour, not a bug in the
   parser.
 - **A refresh changes more than scores.** After one captured refresh, 大好きな曲 went from 未設定 to
-  a song the player had set at the arcade — with no web write involved. Profile-adjacent settings
-  are arcade state too, so a refresh can overwrite what a web write set. Read back after refreshing,
-  not only after writing.
+  a song, with no web write involved. This one sits awkwardly against how the site is supposed to
+  work — the arcade does not edit your Hiroba settings — so either 大好きな曲 counts as play data
+  rather than a setting, or the value had been waiting to sync. Recorded as observed; do not build
+  on either explanation. What is safe to assume: after a refresh, re-read anything you cached, not
+  just scores.
 - **Refresh is a write, not a read.** It costs Hiroba a call to the game server (that is what the
   10-second timeout is for) and it has a `_tckt`. Treat it under the
   [write rules](Writing-Data) and the [fetch limits](Fetch-Safety): explicit user action, no blind

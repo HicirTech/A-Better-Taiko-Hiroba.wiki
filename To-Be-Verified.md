@@ -21,22 +21,23 @@ ones stay unexecuted on purpose: they affect other people.
   and no page state exposes the `#song_no` / `#bsf` pair that `favoriteSongComp` reads. The endpoint
   has never been executed. → Settle it by recording one real save done by hand in the browser.
   → [Favourite songs](Writing-Favorite-Songs)
-- **Which costume items exclude which.** Setting a きぐるみ cleared the other four slots; a colour
-  change kept them. The exclusion is real and server-side, and nothing in the page or the reward
-  catalogue announces it. Any costume UI needs to predict it or warn honestly that it cannot.
+- **Which costumes are sets.** Equipping a きぐるみ (a set) takes the other clothes off — that is the
+  game's rule, and the server applies it silently. What is missing is a way to *know in advance*
+  which items behave that way, so a UI can warn before the user commits. The slot is a hint
+  (`costume_1` = きぐるみ) but not an answer for future categories.
   → [Writing data](Writing-Data)
 - **What the rename word filter rejects.** `tim1` was refused as 不適切用語, `Timm` accepted.
   → [Title and name](Writing-Titles-and-Name)
-- **`getStatus`.** Every profile write carries `getStatus=1` and nothing says what else it could be.
-- **Why `detail._tckt` is fresh for `mode=name` and empty for `mode=title`.** Both succeed; only one
-  hands back a usable next token. → [Title and name](Writing-Titles-and-Name)
+- **`getStatus`, and why `detail._tckt` comes back fresh for `mode=name` but empty for
+  `mode=title`.** Both writes succeed either way. Filed as site behaviour to carry through, not as a
+  puzzle to solve — send `getStatus=1` as the page does, and re-GET a token when the response does
+  not give you one. → [Title and name](Writing-Titles-and-Name)
 - **Whether more writes hide fields outside the form.** Two of six did: the folder needs staging
   GETs, the settings form needs two appended fields and five repeated ones. Read every submit
   handler before implementing its endpoint.
-- **Whether `X-Requested-With: XMLHttpRequest` is required.** Every captured write sent it. Nobody
-  has tried without it.
-- **Which settings the arcade overwrites** on the next play. Some of that form may be advisory only.
-  A refresh already proved it can rewrite 大好きな曲. → [Settings](Writing-Settings)
+- **Why one refresh changed 大好きな曲.** The arcade does not edit Hiroba settings, yet a refresh
+  moved that field from 未設定 to a song with no web write involved. Either it is play data rather
+  than a setting, or a pending value finally synced. → [Refreshing data](Refreshing-Data)
 - **Title parts:** how an empty part slot must be encoded (the form ships `0`), and whether
   `mode=titleparts` shares the title result codes. → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
@@ -55,19 +56,21 @@ ones stay unexecuted on purpose: they affect other people.
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **What a public profile exposes** at each `open_status` / `disp_achievement` combination. Only one
-  account's view has been seen. → [Friends and players](Friends-and-Players)
-- **The サポート譜面 option.** `history_recent_score.php` has a fifth option cell the current
-  `OptionFlg` model does not cover. What sets it, and does it appear on `score_detail.php` too?
-  → [Reading: history](Reading-History)
-- **Reward id coverage.** Owned costumes expose `cos=<id>`; locked ones do not, and titles expose no
-  id anywhere but the edit page's `<select>`. Whether songs, tones and ura charts follow the costume
-  or the title pattern is unchecked. → [Rewards and unlocks](Reading-Rewards)
+- **What a public profile exposes** at each `open_status` / `disp_achievement` combination. Only
+  matters for reading *other* players — your own account always shows you everything.
+  → [Friends and players](Friends-and-Players)
+- **What sets サポート譜面.** The flag exists only on `history_recent_score.php`; nothing says when
+  it lights up. → [Reading: history](Reading-History)
+- **What a locked row looks like** in the song, tone and ura catalogues. Every row was owned on the
+  verified account, so only the costume catalogue's locked shape has been seen.
+  → [Rewards and unlocks](Reading-Rewards)
 
 ## Session and accounts
 
 - **What actually ends a session.** The cookie lasts 30 days, but a session was already dead the
-  next afternoon. Idle timeout, absolute lifetime, or something else?
+  next afternoon. Idle timeout, absolute lifetime, or Namco's own disconnect handling — unknown, and
+  possibly not knowable from outside. The answer this project needs is not the mechanism but the
+  posture: assume it dies, keep re-login cheap.
   → [Authentication and accounts](Authentication-and-Accounts)
 - **Card add flow.** `card_add.php` opened directly lands on `card_complete.php?result=10001`; the
   real entry path and its tokens have not been walked. → [Page map](Page-Map)

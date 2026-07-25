@@ -43,13 +43,23 @@ compare against `settingComp` in the page's inline script before assuming a fiel
 | ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default) |
 
 The country / region setting is display-only: Hiroba says it does not affect anything in the game or
-on the site. `open_status` and `disp_achievement` are what decide how much of you another player
-sees on [their view of your profile](Friends-and-Players).
+on the site.
+
+`open_status` and `disp_achievement` govern **only what other people can look up about you** — can
+another player find you by taiko number, and do your scores show. They do not restrict you: logged
+in as the account owner you always see your own data in full, whatever they are set to. So a client
+reading its own account never has to reason about them; they matter only when
+[reading another player](Friends-and-Players), and as settings a user may want to change.
 
 ## Default play options
 
 ◆デフォルト演奏オプション. Hiroba's own words: *what you set here is applied automatically during
 play; you can still change it in the in-game 演奏オプション menu.*
+
+This is the direction of travel for the whole page: **Hiroba → arcade**. These are the defaults the
+cabinet loads for each play. The arcade does not write back into this form — nothing you do at the
+cabinet changes what is stored here. What the arcade does contribute is *unlocks*: titles, costumes,
+songs and tones become available through play, and then you choose among them here.
 
 | Label | Field | Values |
 |---|---|---|

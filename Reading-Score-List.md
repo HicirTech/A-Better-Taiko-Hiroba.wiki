@@ -52,6 +52,21 @@ The crown class on each row encodes the clear state. Four states appear in the r
 > 4/5. For full browsing we keep **all levels and all states**, including `none` and `played`. Make
 > the crown/level filter a configurable option, off by default — not a hard-coded drop.
 
+## The song catalogue — `select_song.php?genre=1..8`
+
+The song picker doubles as a **clean catalogue**: one link per song carrying `song_no` and the title,
+no score data attached, directly navigable without going through a picker flow. Genre tabs link
+`select_song.php?genre=N` with the same genre numbering as everywhere else.
+
+It agrees with the score list exactly. Genre 1: both give **182 distinct songs**; the picker's 214
+anchors and the score list's 214 rows are the same 32 ura entries counted twice — **ura shares the
+song's `song_no`** and differs only by `level=5`. Genre 6 holds 620 songs, so genre sizes vary a lot.
+
+Use it to fill the `song` table: it is smaller and simpler to parse than eight score lists, and it
+is the natural source when you want titles without scores. **Cache it hard** — the catalogue changes
+when Namco adds or retires songs, which is occasional, never several times a day. A weekly TTL is
+generous; a daily one is wasteful.
+
 ## Fetch shape
 
 - 8 genre pages, fetchable in parallel but **rate-limited** (see [Fetch safety](Fetch-Safety)).

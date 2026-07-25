@@ -46,10 +46,24 @@ weakest of the three.
 `cos_icon_non_640.png` silhouette, so a locked item can be listed by name but not by id. That is
 enough for the job the catalogue has here: validating that a write's target is owned.
 
-For titles there is no icon id at all — `reward_title.php` is text. Use the per-account
-`<select>` on [the title edit page](Writing-Titles-and-Name) as the id source; the two agree, and on
-the verified account both said 227 owned titles (the select's 229 options are those 227 plus
-"choose a title" and "remove title").
+**Costumes are the only catalogue that carries ids.** The other four are name-and-prose only:
+
+| Catalogue | Rows on the verified account | Item id in the markup | Row icon |
+|---|---|---|---|
+| `reward_kisekae.php?type=1…5` | 45 in slot 1 (35 owned, 10 locked) | `cos=<id>` when owned | per-item art |
+| `reward_title.php` | 227 owned | none | — |
+| `reward_song.php` | 116, all owned | none | generic `icon_new_song_640.png` |
+| `reward_tone.php` | 9, all owned | none | generic `icon_news_neiro_640.png` |
+| `reward_ura.php` | 11, all owned | none | generic `icon_ura_reward_640.png` |
+
+For titles, use the per-account `<select>` on [the title edit page](Writing-Titles-and-Name) as the
+id source; the two agree — 227 owned titles, and the select's 229 options are those 227 plus
+"choose a title" and "remove title". For songs, tones and ura charts there is no id anywhere on
+these pages, so ownership can only be matched by name against the
+[song catalogue](Reading-Score-List).
+
+Every row on those three catalogues was owned on this account, so what a locked row looks like there
+is still unseen.
 
 ## For this project
 

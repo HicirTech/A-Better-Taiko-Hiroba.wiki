@@ -49,6 +49,8 @@ Two things to correct against the older notes:
 - **Dan is rendered as an image on this page**, so there is no `danText` to parse here. Either read
   the dan from the [dan board](Reading-Dan-and-Rankings) or keep the image URL and treat the label as
   art. The bookmarklet's dan regex expects text that this layout does not contain.
+- **Dan is optional** — many players never take an exam, and their profile simply has none. The
+  field is nullable; its absence says nothing about whether the page parsed correctly.
 - The どんメダル (token) block is on the page but is not in the current model.
 
 Whether the crown and score-rank summary reflects one difficulty or all of them depends on the

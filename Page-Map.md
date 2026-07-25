@@ -41,7 +41,7 @@ The single source of truth for these URLs in code is `packages/core/src/hiroba/u
 | Block list | `mypage_block_list.php` | Blocked players |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
-| Song picker | `form_data.php` → `select_song.php` | The song browser the favourite pickers hand off to; each song links back with `session_flg=1` |
+| Song catalogue / picker | `select_song.php?genre=1..8` | One link per song with its `song_no` — the cleanest song master. Also where the favourite pickers hand off to (via `form_data.php`), where each song links back with `session_flg=1` |
 | Announcements | `message_list.php`, `message.php?id=` | Notices |
 | Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
 | FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |

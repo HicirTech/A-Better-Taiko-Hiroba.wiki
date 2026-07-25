@@ -22,6 +22,11 @@ Every write is the same shape:
 `#content #_tckt`. Do **not** blindly retry a POST — a duplicate submit can double-apply. Keep the
 rate conservative.
 
+**Send `X-Requested-With: XMLHttpRequest`.** It is not optional. Without it the ajax endpoints
+answer **HTTP 200 with an HTML error page** — `エラー / リクエストされたページは存在しません` —
+instead of JSON. A client that checks only the status code will read a success that never happened,
+and a JSON parser will throw on markup. Check the content type, not the status.
+
 Several forms post their **entire** field set, not just the changed field
 ([settings](Writing-Settings), the [30 favourite slots](Writing-Favorite-Songs)). For those, "read
 current values first" is not politeness, it is the difference between changing one thing and
@@ -76,8 +81,9 @@ serialised form to **`ajax/check_ip_kisekae.php`**, which answers `{"result": tr
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
 other slots".
 
-**Items can exclude each other, and the server enforces that by clearing slots.** Two captured
-writes, same account, same shape:
+**A きぐるみ is a whole outfit, and equipping one takes the other clothes off.** That is the game's
+rule, not a quirk of the endpoint: きぐるみ is the *set* category, and a set replaces what you are
+wearing. Two captured writes show it:
 
 | Write | Result |
 |---|---|
@@ -85,10 +91,12 @@ writes, same account, same shape:
 | `color_body` `8` → `1`, all five costume slots posted unchanged | all five survived |
 
 So it is not a blanket "anything not newly chosen comes off" rule — a colour change keeps
-everything. Item `36` (段位道場 きぐるみ) is a full-body costume that cannot coexist with the
-head / body / make-up / petit pieces, and the server silently dropped them. **The pre-check did not
-warn**: it answered `false` both times, so `check_ip_kisekae` is about IP/collaboration
-restrictions, not slot compatibility. Nothing on the site tells a client which items exclude which.
+everything. The server applies the set rule silently and **the pre-check does not warn**: it
+answered `false` both times, so `check_ip_kisekae` is about IP/collaboration restrictions, not this.
+
+A UI should say what a set will remove *before* the user commits, which means knowing which items are
+sets. Nothing in the page or the [reward catalogue](Reading-Rewards) marks that — the only structural
+hint is the slot itself, `costume_1` being the きぐるみ slot.
 
 Capture the whole set before writing, verify the whole set after, and treat "the server changed a
 field I didn't ask about" as a normal outcome here rather than an anomaly.
