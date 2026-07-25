@@ -45,20 +45,61 @@ The `<select>` listed **229 options** on the verified account: `` (empty) = 称�
 why it doubles as the validation list. Cross-check against
 [rewards](Reading-Rewards) when you need to know how a title was earned.
 
-## Combine title parts — `mode` on `mypage_titleparts_edit_sp.php`
+## Combine title parts — `mode=titleparts` on `mypage_titleparts_edit_sp.php`
 
-称号パーツ設定 — build a title out of up to three parts instead of picking a whole one. Same POST
-target, and the form adds:
+称号パーツ設定 — a **custom title**, built rather than picked. The shape is fixed:
+
+```
+[ part ] [ connector ] [ part ]
+```
+
+Three slots, and the middle one is different in kind from the outer two:
+
+| Slot | Input | Chosen from | Picked by |
+|---|---|---|---|
+| 1 | `#newTitle1` | `li.part_list` — the parts you own | `clicPart(n)` |
+| 2 | `#newTitle2` | `li.connect_list` — 47 connectors: `(なし)`, `(スペース)`, `は`, … | `clicConnect(n)` |
+| 3 | `#newTitle3` | `li.part_list` | `clicPart(n)` |
+
+`0` means (なし) — an empty slot. On the verified account the three held `1380 / 3 / 1380`.
+
+**The posted names are not the form's names.** The inputs are `name="newTitle10/11/12"` with
+`id="newTitle1/2/3"`, and `titlepartsComp` reads them **by id** and posts them as:
 
 | Field | Value |
 |---|---|
-| `newTitle10` / `newTitle11` / `newTitle12` | the three part slots |
-| `kana` | filter the part list by reading — 50 options (よみがな選択, あ…ん, 英語, 数字, 記号) |
-| `exhibitors` | filter by source — 19 options (段位道場, アイドルマスターコラボ, 東方Projectコラボ, the gacha sets, …) |
-| `setTitle`, `getStatus`, `mode`, `_tckt` | as above |
+| `newTitle1` / `newTitle2` / `newTitle3` | the three slot values |
+| `mode` | `titleparts` |
+| `_tckt` | CSRF token |
 
-`kana` and `exhibitors` are **search filters for the picker**, not part of the saved value. The
-composed title is what the three `newTitle1x` slots hold. Handler: `js/corner/title_parts.js`.
+Nothing else — no `setTitle`, no `getStatus`. This is the second endpoint where the form's field
+names and the posted field names differ; see [Writing data](Writing-Data).
+
+### Browsing the parts
+
+The part list is re-rendered by posting back to the edit page itself, not to an ajax endpoint:
+
+```
+POST mypage_titleparts_edit_sp.php   { kana_sort_vl: <1-50> }   // by reading:  あ, い, …, 英語, 数字, 記号
+POST mypage_titleparts_edit_sp.php   { ex_sort_vl:   <1-19> }   // by source:   段位道場, collaborations, gacha sets
+```
+
+The reply is a full page; the script keeps `li.part_list` (or `li.connect_list`) and the fresh
+`#_tckt` out of it. These are **search filters**, not part of what gets saved.
+
+### Result codes
+
+| `result` | Meaning |
+|---|---|
+| `0` | 設定を更新しました |
+| `3` | Saved, but the game-server sync failed |
+| `1` | 称号が選択されていません |
+| `5` | 選択した称号パーツは獲得していません — you do not own that part |
+| `6` | Generic error, choose again |
+| `705` | Stale page |
+| `900` / `901` | Maintenance |
+
+Not executed yet — the contract above is read from the page and `js/corner/title_parts.js`.
 
 ## Rename — `mode=name`
 
@@ -80,18 +121,29 @@ Rename can be closed off temporarily — the page passes a `normal_maint` flag i
 「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error. On the verified
 account it was `0`.
 
-**There is a word filter.** `newName=tim1` was rejected:
+**Names are filtered, and the message is not reliable.** `newName=tim1` was rejected:
 
 ```json
 {"result":1,"mode":"name","detail":{"value":"tim1","value_name":"tim1","_tckt":""},
  "err_reason":0,"err_message":"不適切用語は使用できません"}
 ```
 
-`Timm` on the same account went through. What the filter actually matches is unknown — show
-`err_message` to the user rather than guessing at a rule.
+`Timm` on the same account went through. Two things make 不適切用語 a poor thing to reason from:
 
-**No cooldown was hit.** Two renames back to back (`Tim` → `Timm` → `Tim`) both succeeded, so there
-is no short per-account cooldown, at least at that scale.
+- Players report the **same message appearing when they rename again too soon** after a previous
+  change, so it is used for more than banned words. On this account, though, `Tim` → `Timm` → `Tim`
+  back to back both succeeded, so whatever the interval is, it was not hit.
+- The banned list is a blacklist nobody outside Namco can enumerate; the community keeps its own
+  partial lists.
+
+Bandai Namco's own notice adds that names using unusable characters or containing personal
+information can be excluded from official recognition — a rule about content, not encoding.
+
+So: pass `err_message` straight through to the user. Do not paraphrase it as "that word is banned",
+because it might not be about the word at all.
+
+**Renaming is blocked during maintenance.** Hiroba's daily window is 02:00–07:00 JST, and name and
+title changes are unavailable then — which is what the page's `normal_maint` flag is for.
 
 ## The response
 

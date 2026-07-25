@@ -33,6 +33,15 @@ place a clear state appears as **text** is somebody else's row in the
 [friend list](Friends-and-Players): `段位：九段(赤クリア)`. To know your own, open the detail page and
 read the numbers.
 
+A passed dan's plate carries the word **合格** in red or gold — red for a normal clear, gold for the
+better one. That is pixels, not markup. Two ways out, neither built yet:
+
+1. **Derive it.** The detail page gives every condition and what you achieved against it; a dan is
+   passed when all of them are met. This needs no image work and should be tried first.
+2. **Read the plate.** Recognising 合格 and its colour in `imgsrc_dani.php` is a small, bounded
+   image-recognition job — the plate is server-rendered, so it is pixel-stable per state. Worth
+   keeping as an idea for later, not a dependency.
+
 ### A dan is its own thing, not a score
 
 段位道場 is a separate game mode, and its record does not fit `ScoreDetail`. `dan_detail.php?dan=N`

@@ -117,9 +117,14 @@ web does not.
 Colours are untouched by any of this — `color_body` / `color_limb` / `color_face` are separate
 fields, and a colour-only write leaves all five costume slots alone (verified).
 
-The pre-check does not warn about it either: `check_ip_kisekae` answered `false` in both writes, so
-it is about IP/collaboration restrictions, not the set rule. A UI that wants to warn before the user
-commits has to apply `checkCostumes` itself.
+The web behaves the same way the game does — this is the game's rule, not a stricter web
+implementation.
+
+The pre-check is about something else entirely. `check_ip_kisekae` answered `false` in both writes,
+and "IP" reads as *intellectual property*: players report costumes refused with
+「ご利用の国・地域では使用できません」, so collaboration items appear to be region-locked and this is
+the call that detects it. A UI that wants to warn before the user commits has to apply
+`checkCostumes` itself for the set rule, and rely on the pre-check only for the licensing one.
 
 Capture the whole set before writing, verify the whole set after, and treat "the server changed a
 field I didn't ask about" as a normal outcome here rather than an anomaly.
@@ -163,7 +168,9 @@ Five lessons came out of doing it, each of which would have been a bug in this p
   after a write, not just the field you meant to change, and keep the whole previous set for undo.
 - **A field name from a form is not the field name the server wants.** The title endpoint takes
   `newTitle`; the `setTitle` in the form is a button state that is never posted. Posting it returns
-  a validation-shaped error that points at the wrong thing.
+  a validation-shaped error that points at the wrong thing. The title-parts form does the same in
+  reverse — inputs named `newTitle10/11/12`, posted as `newTitle1/2/3`, because the handler reads
+  them by **id**. Read the handler; the markup lies.
 
 ## Response shape and result codes
 

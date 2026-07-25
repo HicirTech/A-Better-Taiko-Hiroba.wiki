@@ -15,8 +15,13 @@ deliberate user action on the site.
 
 | What it refreshes | POST | Body | Timeout the site allows |
 |---|---|---|---|
-| Player info (profile, My Don, dan) | `ajax/update_player.php` | `_tckt` | 3 s |
 | Score data | `ajax/update_score.php` | `_tckt` | 10 s |
+| Player info — **does not exist** | `ajax/update_player.php` | `_tckt` | 3 s |
+
+**There is only one refresh.** `ajax/update_player.php` answers a plain Apache **404** — "The
+requested URL /ajax/update_player.php was not found on this server" — so `UpdatePlayer` is dead code
+that ships but has nothing behind it. Every ↻ on the site, my-page included, is bound to
+`UpdateScore`. Do not build a "refresh profile" action on it.
 
 `_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses.
 

@@ -10,24 +10,23 @@ answer onto the page it belongs to and delete the entry.
 
 ## Writing
 
-Six endpoints have been executed and captured. `ajax/mypage_song.php` (大好きな曲), the four friend
-endpoints and everything under competitions have not — their contracts come from the site's
-JavaScript. Two of the six that *were* run needed something the form did not show, so treat an
-unexecuted endpoint's field list as a hypothesis, not a specification. The friend and competition
-ones stay unexecuted on purpose: they affect other people.
+Seven endpoints have been executed and captured — the last of them, 大好きな曲, by recording a save
+performed by hand. Title parts, the four friend endpoints and everything under competitions have
+not; their contracts come from the site's JavaScript. Three of the seven that *were* run needed
+something the form did not show, so treat an unexecuted endpoint's field list as a hypothesis, not a
+specification. The friend and competition ones stay unexecuted on purpose: they affect other people.
 
-- **大好きな曲 has never been executed.** The contract is no longer a mystery — the edit page is
-  `portal_favorite_song_select.php`, 設定 is `.songChangeButton` → `favoriteSongComp()` → POST
-  `ajax/mypage_song.php` with `song_no`, `bsf`, `_tckt`, and 解除 is `?song_del=1`. What is missing
-  is one executed write to confirm the response and that `bsf` can be carried through unchanged.
-  → [Favourite songs](Writing-Favorite-Songs)
-- **Whether the arcade's set rule matches the web's.** On the web, equipping a きぐるみ clears all
-  four other slots — ぷちキャラ included — per `$.checkCostumes` and confirmed by a write. If the
-  game itself lets a petit chara coexist with a set, then the web is the stricter of the two and a
-  UI should say so rather than claim it is the game's rule.
-  → [Writing data](Writing-Data)
-- **What the rename word filter rejects.** `tim1` was refused as 不適切用語, `Timm` accepted.
+- **Title parts has never been executed.** The contract is fully read — `mode=titleparts` with
+  `newTitle1/2/3`, a part–connector–part shape, and its own result codes — but no write has been run,
+  so the response is unseen and it is unknown whether the composed title needs anything staged.
   → [Title and name](Writing-Titles-and-Name)
+- **What the rename filter actually rejects, and after how long.** `tim1` was refused as 不適切用語,
+  `Timm` accepted; players report the same message for renaming again too soon. Both a word list and
+  an interval are plausible and neither is knowable from outside. Surface `err_message`; do not
+  model the rule. → [Title and name](Writing-Titles-and-Name)
+- **What makes `check_ip_kisekae` / `check_ip_title` answer `true`.** Both have only ever answered
+  `false`. Region-locked collaboration items are the likely trigger, which means reproducing it
+  needs an item this account cannot use. → [Writing data](Writing-Data)
 - **`getStatus`, and why `detail._tckt` comes back fresh for `mode=name` but empty for
   `mode=title`.** Both writes succeed either way. Filed as site behaviour to carry through, not as a
   puzzle to solve — send `getStatus=1` as the page does, and re-GET a token when the response does
@@ -71,7 +70,9 @@ ones stay unexecuted on purpose: they affect other people.
   posture: assume it dies, keep re-login cheap.
   → [Authentication and accounts](Authentication-and-Accounts)
 - **Card add flow.** `card_add.php` opened directly lands on `card_complete.php?result=10001`; the
-  real entry path and its tokens have not been walked. → [Page map](Page-Map)
+  real entry path and its tokens have not been walked. **Out of scope** — registering a card is not
+  something this project will do; users add cards on Hiroba itself. Kept here only so nobody assumes
+  it is understood. → [Page map](Page-Map)
 
 ## Fetching
 

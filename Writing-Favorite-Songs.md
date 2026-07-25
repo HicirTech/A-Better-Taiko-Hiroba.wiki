@@ -42,7 +42,26 @@ Same two-step shape as the folder: pick in `select_song.php`, which links back w
 `session_flg=1`, then save from this page. Staging **against `mypage_top.php` does nothing** — that
 was a wrong door, and it is why this looked unresolvable for a while.
 
-This write has not been executed yet; the contract above is read from the page and its handler.
+### The whole flow, as recorded from a real save
+
+```
+GET  form_data.php?from=/portal_favorite_song_select.php&list_type=song&_tckt=…&song_no=1383&bsf=0
+GET  select_song.php                       → the browser
+GET  select_song.php?genre=6               → pick a genre
+GET  portal_favorite_song_select.php?song_no=1346&session_flg=1&bsf=0     ← stage
+POST ajax/mypage_song.php   body: song_no=1346&bsf=0&_tckt=<32>           ← save
+GET  mypage_top.php                        → where the handler sends you on success
+```
+
+`bsf` travels unchanged from the form through the picker link into the body; nothing computes it.
+
+| `result` | Meaning |
+|---|---|
+| `0` | 設定を更新しました |
+| `1` | この曲はまだ開放されていないため、設定できません — the song is not unlocked |
+| `2` | 楽曲が公開されていません — the song is not published |
+| `705` | Stale page |
+| `901` | Maintenance |
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 
