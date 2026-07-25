@@ -53,6 +53,10 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What `mypage_top.php` shows for an account with no dan.** The dan appears only as the
+  `imgsrc_danlabel.php` image; the verified account holds a dan, so whether a dan-less account
+  omits the `<img>` entirely or shows a blank plate is unknown. The parser treats a missing image
+  as "no dan" — settle it by viewing a dan-less account's my page.
 - **What a public profile exposes** at each `open_status` / `disp_achievement` combination. Only
   matters for reading *other* players — your own account always shows you everything.
   → [Friends and players](Friends-and-Players)

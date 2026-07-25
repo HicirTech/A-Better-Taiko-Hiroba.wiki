@@ -11,22 +11,24 @@ Two pages describe the player themselves: `mypage_top.php` (profile + score summ
 (identity + summary snapshot) — see [Data model](Data-Model)
 
 The identity fields live in the `#mydon_area` block; the score summary lives in named count
-elements. The `#mydon_area` text is read line by line with keyword heuristics — it is the most
-fragile part, so anchor tests to the fixture.
+elements. The title and nickname carry **no class or id** — their position under `#mydon_area`
+(first div child = title line, second = name row) is the only contract the page offers, which
+makes them the most fragile part.
 
 ```
 mypage_top.php
-├─ #mydon_area  (text lines, in order)
-│    ├─ title        (称号)
-│    ├─ nickname     (mydon_name)
-│    ├─ region       ("country/region" — e.g. Hong Kong, not a JP prefecture)
-│    └─ danText      (regex: 初段|[一二三四五六七八九十]段|玄人|名人|超人|達人)
-├─ total_score_image_<N>.png     → scoreInfo.countLevel        (N)
-├─ silver_crown_count            ┐
-├─ gold_crown_count              ├─ scoreInfo.crownCounts [silver, gold, donderful]
-├─ donderful_crown_count         ┘
-├─ best_rank_score_2 .. _8       → scoreInfo.scoreRankCounts   (per rank grade)
-└─ profile image                 → profileImageUrl
+├─ #mydon_area
+│    ├─ title        (称号 — first div child, position only)
+│    ├─ nickname     (first div inside the second div child)
+│    ├─ region       (.detail p №1 — "国・地域 ：香港"; a country/region, not a JP prefecture)
+│    ├─ taiko number (.detail p №2 — "太鼓番：<12 digits>")
+│    └─ dan          (image only: imgsrc_danlabel.php?taiko_no=T — there is NO dan text on
+│                     this page; an old note claimed a regex-readable danText line, which the
+│                     captured page disproves)
+├─ img.customd_mydon             → the My Don render (the page's only portrait image)
+├─ total_score_image_<N>.png     → summary.countLevel — which panel the counts belong to
+├─ silver/gold/donderful_crown_count → summary.crownCounts
+└─ best_rank_score_2 .. _8       → summary.rankCounts   (per rank grade)
 ```
 
 ### The actual DOM
