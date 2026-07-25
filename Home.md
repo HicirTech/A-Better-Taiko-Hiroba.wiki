@@ -22,8 +22,9 @@ field names and result codes, but says what the site *sends*, not what the serve
 a page relies on the JavaScript rather than an observed call, it says so.
 
 **Everything not confirmed is on one page: [To be verified](To-Be-Verified).** Nothing uncertain is
-asserted here as fact. The largest open item is that **no write has ever been executed** by this
-project.
+asserted here as fact. Four writes have been executed and captured — the ↻ refresh, the favourite
+folder, the My Don costume and the title — and each of them corrected something this wiki had
+wrong; see [Writing data](Writing-Data).
 
 The pages were written from sessions on a maintainer's own account (region Hong Kong, which is how
 we know the JP server accepts overseas accounts). Fixtures live in

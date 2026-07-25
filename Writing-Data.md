@@ -29,13 +29,15 @@ resetting the rest.
 
 ## Every write endpoint
 
-Read from the site's own forms and JavaScript. **No write has ever been executed by this project** —
-the endpoints and fields are certain, the responses are what the site's own code branches on. See
+Four of these have been **executed and captured** — the refresh, the favourite folder, the costume,
+and the title. The rest are read from the site's own forms and JavaScript: endpoints and fields are
+certain, responses are what the site's code branches on. See
 [To be verified](To-Be-Verified) for what that leaves open.
 
 | Area | POST | Body | Details |
 |---|---|---|---|
-| Title | `ajax/change_mydon_profile.php` | `mode=title`, `getStatus`, `setTitle`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
+| Title | `ajax/change_mydon_profile.php` | `mode=title`, `getStatus`, `newTitle`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
+| Title pre-check | `ajax/check_ip_title.php` | `mode`, `newTitle` | [Titles and name](Writing-Titles-and-Name) |
 | Title parts | `ajax/change_mydon_profile.php` | `newTitle10/11/12`, `setTitle`, `mode`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
 | Donder name | `ajax/change_mydon_profile.php` | `mode=name`, `oldName`, `newName`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
 | My Don costume / colours | `ajax/change_mydon.php` | `color_body/limb/face`, `costume_1…5`, `_tckt` | below |
@@ -64,12 +66,48 @@ Edit page: `mypage_kisekae.php`.
 | `costume_1` … `costume_5` | costume ids, in the page's slot order: きぐるみ / あたま / からだ / メイク / ぷちキャラ |
 
 Matches the [costume model](Reading-Profile-and-MyDon). The page's own submit handler first posts the
-serialised form to **`ajax/check_ip_kisekae.php`**, uses the reply to build a confirmation message,
-and only then posts to `ajax/change_mydon.php` — so some costumes carry a condition (a collaboration
-item, most likely) that the site checks before saving. Any client doing this write should run the
-same pre-check rather than skipping to the save.
+serialised form to **`ajax/check_ip_kisekae.php`**, which answers `{"result": true|false}`:
+
+- `false` — plain confirmation, "これにきせかえますか？".
+- `true` — the chosen combination contains items that **cannot be combined**, and the site warns
+  「組合せできない称号やきせかえが含まれています。OKするとあたらしく選んだもの以外は外れます」 —
+  anything not newly chosen will be taken off.
+
+Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
+other slots".
+
+**It drops them even when the pre-check says `false`.** In the captured write, `costume_1` was
+changed from `0` to `36` while `costume_2…5` were posted unchanged (`59/68/37/126`), the pre-check
+returned `false`, and the read-back showed `costume_2…5` all reset to `0`. Posting the original set
+back restored them exactly. So: capture the whole set before writing, and verify the whole set after.
 
 Validate that a chosen costume is unlocked, against [rewards](Reading-Rewards), before posting.
+
+## What a captured write actually looks like
+
+Four writes were executed against a real account and recorded. Request bodies are
+`application/x-www-form-urlencoded`; every response came back `application/json`.
+
+| Endpoint | Body sent | Response |
+|---|---|---|
+| `ajax/update_score.php` | `_tckt=<32>` | `{"result":0,"back_url":"https://donderhiroba.jp/score_list.php?genre=1"}` |
+| `ajax/check_ip_kisekae.php` | the whole costume field set | `{"result":false}` |
+| `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | `{"result":0,"errmsg":"更新しました。","_tckt":""}` |
+| `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
+| `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
+| `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` | `{"result":0,"errmsg":"更新しました。"}` — **and nothing changed** |
+
+Three lessons came out of doing it, each of which would have been a bug in this project:
+
+- **`result: 0` does not mean the value was written.** The favourite-folder write returned success
+  with 更新しました and the folder was still empty on read-back. Whatever that endpoint needs, the
+  documented field set is not sufficient — see [favourite songs](Writing-Favorite-Songs).
+- **A write can change fields you did not ask it to.** Setting `costume_1` while posting the other
+  four slots unchanged came back with `costume_2…5` reset to `0`. Read back the **whole** field set
+  after a write, not just the field you meant to change, and keep the whole previous set for undo.
+- **A field name from a form is not the field name the server wants.** The title endpoint takes
+  `newTitle`; the `setTitle` in the form is a button state that is never posted. Posting it returns
+  a validation-shaped error that points at the wrong thing.
 
 ## Response shape and result codes
 

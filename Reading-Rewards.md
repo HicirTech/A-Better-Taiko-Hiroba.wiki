@@ -19,18 +19,37 @@ actually owned.
 
 None carries `_tckt`; all are read-only.
 
+The costume catalogue is per slot: `reward_kisekae.php?type=1…5`, matching the five costume slots.
+
 ## What a row looks like
 
-Each row is the item name plus **how you got it or how to get it**:
+Each row is an icon, the item name, **how you got it or how to get it**, and — if you own it — a
+clear badge:
 
-```
-きせかえ(きぐるみ)「段位道場」        きせかえゲットだドン！          ← owned
-きせかえ(きぐるみ)「かいぞく」        「釣りスピリッツ ワンダー × 太鼓の達人 コラボ」でゲットできるドン！   ← not owned, and how
-隠し裏譜面「LOVE戦!!」               隠し裏譜面ゲットだドン！        ← owned
+```html
+<li class="clearfix">
+  <img class="rewardicon" src="imgsrc_kisekae.php?cos=36&type=1">      <!-- owned: the item id -->
+  <span class="rewardtext">きせかえ(きぐるみ)「段位道場」<br>きせかえゲットだドン！</span>
+  <img src="image/sp/640/icon_clear_640.png" class="rewardgeticon">    <!-- owned: the badge -->
+</li>
+<li class="clearfix">
+  <img class="rewardicon" src="image/sp/640/cos_icon_non_640.png">     <!-- not owned: a silhouette -->
+  <span class="rewardtext">きせかえ(きぐるみ)「かいぞく」<br>「釣りスピリッツ ワンダー × 太鼓の達人 コラボ」でゲットできるドン！</span>
+</li>
 ```
 
-So ownership is expressed in **prose**, not a flag: `…ゲットだドン！` means you have it, anything
-else is the acquisition condition. A parser has to key on that phrase.
+So ownership has **two** reliable markers — the `rewardgeticon` badge (`icon_clear_640.png`), and
+the `rewardicon` src carrying `cos=<id>`. Prose (`…ゲットだドン！`) agrees with both but is the
+weakest of the three.
+
+**The item id is only exposed for items you own.** A locked row's icon is the generic
+`cos_icon_non_640.png` silhouette, so a locked item can be listed by name but not by id. That is
+enough for the job the catalogue has here: validating that a write's target is owned.
+
+For titles there is no icon id at all — `reward_title.php` is text. Use the per-account
+`<select>` on [the title edit page](Writing-Titles-and-Name) as the id source; the two agree, and on
+the verified account both said 227 owned titles (the select's 229 options are those 227 plus
+"choose a title" and "remove title").
 
 ## For this project
 

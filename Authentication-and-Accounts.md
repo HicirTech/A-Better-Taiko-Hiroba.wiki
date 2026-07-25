@@ -29,6 +29,27 @@ Namco ID hosts above (fields `login_id` / `password`, app id `nbgi_taiko`).
   fetch every page. The client is not same-origin bound; a browser Web build is, which is the whole
   reason Web can only inject into a Hiroba page rather than fetch freely.
 
+As observed on a live session:
+
+| Attribute | Value |
+|---|---|
+| Length | 26 characters |
+| Domain / path | `.donderhiroba.jp` / `/` |
+| Expiry | **30 days** from login |
+| `HttpOnly` | **false** — page JavaScript can read it |
+| `Secure` | false |
+| `SameSite` | not set |
+
+Two consequences. **The cookie is readable from the page**, so a bookmarklet or extension can hand a
+session to a native app without scraping browser storage — that is what makes the Web path viable at
+all. And **the cookie's 30 days is not the session's lifetime**: a session established one evening
+was already bounced to `login.php` the next afternoon, well inside the cookie's window. The server
+decides; treat a login-page response as the authority and re-login, rather than trusting the expiry.
+
+There is also a way to end a session early by accident: **opening `login_select.php` and leaving
+without picking a card** drops the card session, and the next page redirects to `login.php`. If you
+navigate there to read the card list, submit the form afterwards.
+
 Never log or persist `_token_v2` in plaintext. It goes through `SecureCredentials`; the database
 stores only a reference and an expiry.
 

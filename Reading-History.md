@@ -30,24 +30,40 @@ form through the [score pages](Reading-Score-Detail). No timestamps, only orderi
 ## 称号 — `history_gettitle.php`
 
 Rows of `2026/07/22頃` + the title name. The `頃` ("around") is Hiroba's own hedge: the date is
-approximate. Useful as the only record of *when* a title was earned, and as a cross-check that a
-title is owned before you try to [set it](Writing-Titles-and-Name).
+approximate. Unlike the played-songs tab this one is **not** truncated — the verified account showed
+223 rows, effectively the full history. Useful as the only record of *when* a title was earned, and
+as a cross-check that a title is owned before you try to [set it](Writing-Titles-and-Name).
 
 ## あそんだ曲 — `history_recent_score.php`
 
-The richest of the three: recently played songs, each with the song name and a block of counts in
-the same order as the score-detail table (best score, 良 / 可 / 不可, 連打, combo, play / clear /
-full-combo / donderful counts). It is a per-song summary, **not** per chart-difficulty — a song
-appears once regardless of which difficulty was played.
+The richest of the three, and the most useful page on the whole site for this project: **five** rows,
+one per recently played chart, each carrying almost everything `score_detail.php` would give you.
 
-Use it to answer "what changed lately" cheaply: one page instead of eight genre lists. It does not
-replace the score list — it only covers what was played recently, and it does not say which
-difficulty the numbers belong to.
+Per row (`div.scoreUser`):
+
+| What | Marker |
+|---|---|
+| Song title | `h2.songNameFont<genre>` |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` |
+| Crown | `img.crownIcon` → `crown_0<N>_640.png` |
+| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png` |
+| Score | `div.scoreScore` |
+| 良 / 可 / 不可 / 連打 / 最大コンボ | `div.playDataScore` under each `score_name_*` image |
+| Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度, the last as `status_10_<code>_640.png` |
+
+Note the option icons use the same `status_10_*` vocabulary as
+[score detail](Reading-Score-Detail), plus a **サポート譜面** (support chart) slot that the current
+`OptionFlg` model does not have.
+
+So it *is* per chart, not per song — the difficulty is right there in the level icon. Five rows is
+the whole page; it is a window on the most recent plays, not a history.
 
 ## For this project
 
-- The history pages are a **cheap change signal**. A sync could read `history_recent_score.php`
-  first and only walk the genres whose songs appear there.
+- `history_recent_score.php` is a **complete five-chart delta in one request**: crown, rank, score,
+  every count and the play options. For a user who played a handful of charts since the last sync,
+  one page replaces eight genre lists and several detail pages. Where the last five plays are not
+  enough, it still tells you exactly which charts to go look at.
 - They are also the only source for "obtained at" dates, which the score pages do not carry.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
 

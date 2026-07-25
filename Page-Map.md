@@ -28,17 +28,18 @@ The single source of truth for these URLs in code is `packages/core/src/hiroba/u
 | Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination |
 | Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record |
 | Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** |
-| Dan board | `dan_top.php` | 19 dan panels |
-| Dan detail | `dan_detail.php?dan=1..19` | One dan's page. **`dan` is required** |
+| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` | The actual table: position, name, score |
+| Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward |
+| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page |
 | History — news | `history_mynews.php` | Recent events as sentences |
 | History — titles | `history_gettitle.php` | Titles obtained, with approximate dates |
 | History — songs | `history_recent_score.php` | Recently played songs with count blocks |
 | Rewards menu | `reward_top.php` | Links to the five catalogues |
-| Rewards | `reward_kisekae.php`, `reward_title.php`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained |
+| Rewards | `reward_kisekae.php?type=1..5`, `reward_title.php`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained |
+| Other player | `user_profile.php?taiko_no=T` | Another card's public page |
 | Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers |
 | Block list | `mypage_block_list.php` | Blocked players |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
-| Other player | `user_profile.php` | Another card's public page |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
 | Announcements | `message_list.php`, `message.php?id=` | Notices |
 | Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
@@ -50,9 +51,13 @@ A missing or invalid parameter always renders the same page: heading `エラー`
 
 ## Write edit pages and their ajax targets
 
+Only some pages carry the `_tckt` a write needs: `mypage_top.php`, `score_list.php` and every edit
+page do; `score_detail.php`, `index.php` and the history pages do not. Take the token from a page
+that has one.
+
 | What you change | Edit page (GET, for `_tckt`) | POST target |
 |---|---|---|
-| Title | `mypage_title_edit.php` | `ajax/change_mydon_profile.php` (`mode=title`) |
+| Title | `mypage_title_edit.php` | `ajax/check_ip_title.php`, then `ajax/change_mydon_profile.php` (`mode=title`, field `newTitle`) |
 | Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` |
 | Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) |
 | My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` |

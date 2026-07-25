@@ -9,14 +9,35 @@ POST, read back.
 
 ## Pick a title — `mode=title`
 
-Edit page: `mypage_title_edit.php`.
+Edit page: `mypage_title_edit.php`. Confirmed by an executed write.
 
 | Field | Value |
 |---|---|
 | `mode` | `title` |
 | `getStatus` | `1` |
-| `setTitle` | the title id — an `<option>` value from the page's `<select name="newTitle">` |
+| `newTitle` | the title id — an `<option>` value from the page's `<select id="newTitle">` |
 | `_tckt` | CSRF token |
+
+**The field is `newTitle`, not `setTitle`.** `setTitle` is a value on the confirm *button*
+(`on` / `off`), read by the page's own handler; it is never posted. Posting `setTitle=<id>` instead
+returns `result: 1` — "称号が選択されていません" — which reads like a validation failure but is
+really the server not finding the field it wants.
+
+Before the write, the page posts `mode` and `newTitle` to **`ajax/check_ip_title.php`**, which
+answers `{"result": true|false}`: `true` means the chosen title cannot be combined with what is
+currently equipped, and the site then warns that anything not newly chosen will be removed. Run the
+same pre-check rather than skipping to the save.
+
+The title-specific result codes, from the page's own handler:
+
+| `result` | Meaning |
+|---|---|
+| `0` | 設定を更新しました |
+| `3` | Saved, but the game-server sync failed |
+| `1` | 称号が選択されていません — no title in the request |
+| `5` | 選択した称号は獲得していません — you do not own it |
+| `6` | Generic error, choose again |
+| `705` | Stale page — re-GET for a fresh `_tckt` |
 
 The `<select>` listed **229 options** on the verified account: `` (empty) = 称号を選択してください,
 `-` = 称号をはずす (remove the title), then one option per owned title — `106` ドンだーデビュー！,
@@ -59,11 +80,17 @@ Rename can be closed off temporarily — the dialog's JS takes a `normal_maint` 
 
 ## The response
 
-Read from `js/corner/dialog.js`. JSON, shared by `mode=name` and `mode=title`:
+JSON, shared by `mode=name` and `mode=title`. A real captured response, setting title `791`:
 
+```json
+{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},
+ "err_reason":0,"err_message":""}
 ```
-{ result, mode, detail: { value, value_name, _tckt }, err_message }
-```
+
+`detail.value_name` is the display name of what was set — use it for the confirmation message
+instead of re-deriving it. `detail._tckt` came back **empty** on a successful title write, so do not
+count on it for the next write; re-GET the page for a fresh token. `err_reason` accompanies
+`err_message` on a rejection.
 
 | `result` | Meaning |
 |---|---|

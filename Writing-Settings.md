@@ -14,11 +14,11 @@ POST target: `ajax/mypage_other.php`. Follow the [write pattern](Writing-Data) �
 | Heading | Field | Values |
 |---|---|---|
 | ◆国・地域 | `country_code` | 20 options: `NON` 設定しない (default), `JPN` 日本, `TWN` 台湾, `KOR` 韓国, マレーシア, 香港, マカオ, シンガポール, オーストラリア, ニュージーランド, ベトナム, インド, インドネシア, タイ, フィリピン, カンボジア, ブルネイ, スリランカ, ミャンマー, 北米 |
-| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code` |
+| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code`. `0` on an account with no prefecture, e.g. an overseas one |
 | ◆プロフィール公開設定 | `open_status` | `0` 設定しない (default) / `1` 設定する |
 | ◆成績表示 | `disp_achievement` | `1` 表示する (default) / `0` 表示しない |
 | ◆成績表示のむずかしさ | `disp_achievement_type` | `0` 設定しない (default), `1` かんたん, `2` ふつう, `3` むずかしい, and おに / 裏おに |
-| ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | 設定しない / 設定する, then a radio 1–4 choosing which difficulty's crown, score rank and best score are shown |
+| ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | 設定しない / 設定する, then a radio choosing which difficulty's crown, score rank and best score are shown — values `1`–`4`, with the telling ids `ume` / `take` / `matsu` / `oni` (梅 easy, 竹 normal, 松 hard, 鬼) |
 | ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default) |
 
 The country / region setting is display-only: Hiroba says it does not affect anything in the game or
@@ -57,6 +57,9 @@ directions: the score page says what you played with, this form says what you wi
 
 The `select_*` control is what the user picks; the plain hidden field is what gets posted. When
 writing, set **both** — mirroring what the page's own JavaScript does.
+
+One thing this page does *not* have: a `setting` field. `setting` is the form's `name` attribute
+(`<form name="setting" action="ajax/mypage_other.php">`), not something you post.
 
 ## Rules for this form
 

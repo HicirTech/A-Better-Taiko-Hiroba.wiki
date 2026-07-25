@@ -20,9 +20,31 @@ deliberate user action on the site.
 
 `_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses.
 
+### Not every page can refresh
+
+The ↻ icon appears on pages that do not carry the token:
+
+| Page | Token in `#content` | ↻ present |
+|---|---|---|
+| `mypage_top.php` | 32 chars | yes |
+| `score_list.php?genre=N` | 32 chars | yes |
+| `score_detail.php` | **none** | yes |
+| `index.php`, the history pages | none | no |
+
+On `score_detail.php` the handler therefore posts an empty token and the refresh fails. If a client
+wants to refresh, it must take the token from `mypage_top.php` or a score list — not from wherever
+the user happens to be.
+
 ### The response
 
-JSON. The site branches on `result`:
+A captured refresh, posted from `score_list.php?genre=1` with that page's token:
+
+```
+POST ajax/update_score.php     body: _tckt=<32 chars>
+200 application/json           {"result":0,"back_url":"https://donderhiroba.jp/score_list.php?genre=1"}
+```
+
+`back_url` is simply the page you were on. The site branches on `result`:
 
 | `result` | Meaning | What the site does |
 |---|---|---|

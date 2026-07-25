@@ -13,8 +13,14 @@ FIRST DAN … TENTH DAN
 KUROTO  MEIJIN  CHOJIN  TATSUJIN
 ```
 
-Each panel links to `dan_detail.php?dan=N`, `N` = 1…19 in that order (1 = 五級, 19 = 達人).
-`dan_detail.php` **without** `dan` returns `パラメータが不正です。` — the parameter is required.
+Only the first **15** panels link anywhere: `dan_detail.php?dan=1…15`, in board order — `1` = 五級
+through `15` = 十段. 玄人 / 名人 / 超人 / 達人 have no detail page; `dan=19` returns
+`指定されたページは存在しません。` `dan_detail.php` **without** `dan` returns
+`パラメータが不正です。`
+
+A dan page carries the best attempt (合計スコア, 魂ゲージ, 叩けた数), the three songs with a full
+count block each, and a **`スコア更新日時` timestamp** — one of the very few real timestamps on the
+site. A second block below records the best result per condition.
 
 The page header carries the same profile block as [my page](Reading-Profile-and-MyDon), so the dan
 label there and the dan board agree.
@@ -39,6 +45,17 @@ rank_list.php?genre=<1-8>&taiko_no=<T>&rank=<1|2|3>
 **`taiko_no` is required.** Calling `rank_list.php?genre=1&rank=1` without it returns
 `パラメータが不正です。` — the same error the site gives for any missing parameter, which is worth
 recognising as a shape rather than reading as "the page is gone".
+
+The page is a per-genre song list (~200 KB) where each level cell links to one chart's table:
+
+```
+rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1|2|3
+```
+
+`rank_detail.php` is the actual ranking: position, player name and score, ten at a time. Both pages
+carry the site's own warning that **rankings update once a day at 10:00 JST and show yesterday** —
+「前日までのランキングです。本日のプレイ結果は明日反映されるよ。」 So a ranking never matches a
+score you just set, and re-fetching it more than daily is wasted.
 
 ## For this project
 

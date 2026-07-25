@@ -39,6 +39,24 @@ Edit page: `favorite_song_select.php` — 30 numbered slots, each 未設定 or a
 current 30 values, change the one slot you mean to, and post the whole set back. Losing the other 29
 is the obvious failure mode here.
 
+### It reports success without saving
+
+A captured write set `song_no_1=1178` with the other 29 slots empty — byte-for-byte the field set
+the page's own handler builds, with the page's own `_tckt`. The response was:
+
+```json
+{"result":0,"errmsg":"更新しました。"}
+```
+
+and the folder was **still empty** on read-back: all 30 slots `未設定`. Nothing was saved and nothing
+was broken; the account came out unchanged.
+
+So the documented field set is not sufficient on its own. The likely missing piece is state the
+site's picker establishes first — the edit page carries a `favorite_param` input beside every slot,
+and slots are normally filled by navigating through `曲を選ぶドン！` rather than by setting the
+hidden value directly. Until that is understood, treat this endpoint as **not implementable**, and
+never trust its `result: 0`.
+
 The edit page also carries a `favorite_param` input beside each slot and a GET form to
 `mypage_top.php` (`from`, `list_type`) — that is the song picker's navigation, not the save.
 

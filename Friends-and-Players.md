@@ -40,12 +40,20 @@ A plain GET form; the results come back on the same URL.
 `area_id` here is the **prefecture** list, unlike `country_code` in
 [settings](Writing-Settings) — a Japanese player has a prefecture, an overseas one has a country.
 
-## Other players — `user_profile.php`
+## Other players — `user_profile.php?taiko_no=T`
 
-Another card's public page. What it shows depends on that player's プロフィール公開設定
-(`open_status`) and 成績表示 (`disp_achievement`) — see [settings](Writing-Settings). A player who
-never opened their profile shows very little, and that is the correct, expected result, not a
-parse failure.
+Another card's public page; the friend rows link to it as `./user_profile.php?taiko_no=<12 digits>`.
+It carries a `_tckt` and two POST forms — a follow/unfollow (`taiko_no`, `self_url`, `_tckt`) and a
+second one keyed by `from_type` — plus links to that player's `score_list.php` and to
+`challenge_form.php`.
+
+What it shows depends on that player's プロフィール公開設定 (`open_status`) and 成績表示
+(`disp_achievement`) — see [settings](Writing-Settings). A player who never opened their profile
+shows very little, and that is the correct, expected result, not a parse failure.
+
+Their score list is reachable the same way every score page is: `score_list.php?taiko_no=T`. That is
+what the `taiko_no` parameter is for, and it is the one place where a fetch pulls another person's
+data — keep it to something the user explicitly asked to see.
 
 ## The relationship writes
 
