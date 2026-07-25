@@ -58,6 +58,17 @@ navigate there to read the card list, submit the form afterwards.
 Never log or persist `_token_v2` in plaintext. It goes through `SecureCredentials`; the database
 stores only a reference and an expiry.
 
+### The site sniffs the User-Agent
+
+Verified 2026-07-26 with session-less fetches. **Nothing is public**: with a normal browser
+User-Agent and no cookie, `user_profile.php` and `user_search.php` both redirect to `login.php` —
+the whole site sits behind the session, and the login form makes the logged-out answer detectable.
+
+With a non-browser User-Agent (a bare `fetch`), the same request instead gets **HTTP 200 and a
+~2.4 KB "recommended browsers" shell** — no data, and **no login form either**, so it defeats both
+a status check and login-page detection while looking like content. Any client must therefore send
+a real browser User-Agent on every request; the shell page is what it looks like when one forgets.
+
 ## One login, several accounts
 
 The mental model that the schema follows:
