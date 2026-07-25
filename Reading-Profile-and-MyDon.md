@@ -7,7 +7,8 @@ Two pages describe the player themselves: `mypage_top.php` (profile + score summ
 
 ## Profile — `mypage_top.php`
 
-**Fixture:** `profile.html` (~18 KB) · **Model:** `PlayerProfile` / `ScoreInfo`
+**Captured page:** `profile.html` (~18 KB), kept as private reference · **Model:** `PlayerProfile` /
+`ScoreInfo`
 
 The identity fields live in the `#mydon_area` block; the score summary lives in named count
 elements. The `#mydon_area` text is read line by line with keyword heuristics — it is the most
@@ -81,7 +82,7 @@ is not parsed — add a `dan_detail.php` parser if you need numbers.
 
 ## My Don costume — `mypage_kisekae.php`
 
-**Fixture:** `costume.html` (~60 KB) · **Model:** `Costume`
+**Captured page:** `costume.html` (~60 KB), kept as private reference · **Model:** `Costume`
 
 The costume is stored in hidden form fields — read their `value`. This same page is also the write
 target for costume/color changes (see [Writing data](Writing-Data)).

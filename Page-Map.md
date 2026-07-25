@@ -3,8 +3,8 @@
 Every Hiroba endpoint we know, with what it is for. Read pages return HTML we parse; write pages are
 edit forms whose POST goes to an `ajax/*.php` endpoint (see [Writing data](Writing-Data)).
 
-The single source of truth for these URLs in code is `packages/core/src/hiroba/urls.ts` and
-`packages/core/src/hiroba/constants.ts`. Keep this table and that code in agreement.
+This table is the source of truth for the URLs. The code's URL builders and constants are derived
+from it; keep the two in agreement.
 
 `BASE_URL` = `https://donderhiroba.jp`. Everything below was visited in a logged-in session on
 2026-07-25 unless marked otherwise.

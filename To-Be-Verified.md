@@ -87,8 +87,9 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 - **A live logged-in session** — navigate, read the DOM, dump the forms. Read-only, and the way most
   of this wiki was written.
-- **A committed fixture** — a saved page in `packages/core/test/fixtures`, anonymised, that a test
-  asserts against. The strongest form for parsing: it keeps being checked.
+- **A captured page with a test behind it** — a saved page kept as private reference material,
+  and a committed test asserting against a hand-written excerpt of it. The strongest form for
+  parsing: it keeps being checked on every run.
 - **The site's own JavaScript** (`js/corner/*.js`) — authoritative for endpoints, field names and
   result codes, but it says what the site *would* send, not what the server *answers*. It can also be
   a step behind the server: the title handler's field is `newTitle`, while an older note said

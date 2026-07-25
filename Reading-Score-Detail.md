@@ -1,9 +1,9 @@
 # Reading: score detail
 
 **Page:** `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]`
-**Fixtures:** `score-detail-played.html` (song 1178, level 4) and `score-detail-not-played.html`
-(song 1515, level 4)
-**Model:** `ScoreDetail` in `packages/core/src/models.ts`
+**Captured pages:** `score-detail-played.html` (song 1178, level 4) and
+`score-detail-not-played.html` (song 1515, level 4), kept as private reference
+**Model:** `ScoreDetail`
 
 One chart's full record: high score, rank, crown, note counts, and the play options that were on.
 

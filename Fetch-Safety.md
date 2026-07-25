@@ -17,14 +17,14 @@ user choice, never automatic.
 - **Back off on 403 / 429:** treat these as "slow down or stop," widen the delay, and circuit-break
   rather than hammering.
 
-## Where this lives in code
+## What the code has to provide
 
-- `packages/core/src/sync/rate-limiter.ts` — `RateLimiter`: concurrency + spacing + jitter, with an
-  **injected clock** so tests are deterministic.
-- `packages/core/src/sync/incremental.ts` — `decideFetch`: classifies a resource as new /
-  cooling-down / unchanged-fresh / stale-or-changed.
-- `SyncState` (`models.ts`) — per-resource `lastFetchedAt`, `fingerprint`, and `nextEligibleAt`
-  (the backoff gate). Persisted in the `sync_state` table.
+- A **rate limiter**: concurrency + spacing + jitter, with an **injected clock** so tests stay
+  deterministic.
+- A **fetch decision**: classify a resource as new / cooling-down / unchanged-fresh /
+  stale-or-changed.
+- **Sync state** per resource: `lastFetchedAt`, `fingerprint` and `nextEligibleAt` (the backoff
+  gate), persisted so an interrupted run can resume.
 
 ## The incremental decision
 

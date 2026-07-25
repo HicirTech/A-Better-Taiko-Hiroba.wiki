@@ -27,9 +27,11 @@ folder, the My Don costume and the title — and each of them corrected somethin
 wrong; see [Writing data](Writing-Data).
 
 The pages were written from sessions on a maintainer's own account (region Hong Kong, which is how
-we know the JP server accepts overseas accounts). Fixtures live in
-`packages/core/test/fixtures`; the screenshots come from the same account, with the identifying
-fields replaced — see [Capturing screenshots](Capturing-Screenshots).
+we know the JP server accepts overseas accounts). The captured pages themselves are **not published**
+— they carry a real taiko number and nickname, so they are kept privately as reference material, and
+the repository's tests assert against hand-written excerpts that contain no real data instead. The
+screenshots come from the same account with the identifying fields replaced — see
+[Capturing screenshots](Capturing-Screenshots).
 
 ## Pages in this wiki
 

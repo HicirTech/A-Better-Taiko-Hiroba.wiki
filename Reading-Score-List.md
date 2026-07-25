@@ -1,8 +1,8 @@
 # Reading: score list
 
 **Page:** `score_list.php?genre=1..8[&taiko_no=T]`
-**Fixture:** `packages/core/test/fixtures/score-list-genre1.html` (genre 1, ~172 KB)
-**Model:** `ScoreListEntry` in `packages/core/src/models.ts`
+**Captured page:** `score-list-genre1.html` (genre 1, ~172 KB), kept as private reference
+**Model:** `ScoreListEntry`
 
 One page per genre lists **every song in that genre at every level (1–5)**. There is **no
 pagination** — the whole genre is on one page. Fetch all 8 genres to cover the catalog.
