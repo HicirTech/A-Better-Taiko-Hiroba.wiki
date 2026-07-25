@@ -70,3 +70,10 @@ the whole page; it is a window on the most recent plays, not a history.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
+
+## Screenshot
+
+![Recent play history](images/history.png)
+
+*`history_recent_score.php`. Each row is a full chart record — difficulty icon, crown, rank, score,
+every count, and the play options including the support-chart slot that no other page exposes.*

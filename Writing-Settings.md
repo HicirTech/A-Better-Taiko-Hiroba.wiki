@@ -122,3 +122,10 @@ On the verified account this form held `country_code=HKG`, `area_id=0` (no prefe
 `status_10_a3`. The two really are one setting seen from two directions.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
+
+## Screenshot
+
+![Settings page](images/settings.png)
+
+*`mypage_other_setting.php`. Everything from country/region down to the default play options the
+cabinet loads — one form, one POST, and a body that is not just this form serialised.*

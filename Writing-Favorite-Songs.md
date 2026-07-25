@@ -12,10 +12,6 @@ thing.
 | POST | `ajax/mypage_song.php` | `ajax/myfavorite_song.php` |
 | Steps | one | **two: stage each slot, then save** |
 
-Both are also **written by the arcade**. A ↻ [refresh](Refreshing-Data) changed 大好きな曲 from
-未設定 to a song the player had set at the arcade, with no web write involved — so neither list is
-ours alone, and a write can be overwritten by the player's next session.
-
 Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`.
 
 ## 大好きな曲 — `ajax/mypage_song.php`
@@ -143,3 +139,10 @@ The edit page also carries a `favorite_param` input beside each slot and a GET f
 - Store the previous 30 before writing, so an undo restores the whole folder.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
+
+## Screenshot
+
+![Favourite folder editor](images/favourites.png)
+
+*`favorite_song_select.php?init=1` — the saved folder, with each slot's `song_no` in a hidden input.
+Without `init=1` this page opens empty.*

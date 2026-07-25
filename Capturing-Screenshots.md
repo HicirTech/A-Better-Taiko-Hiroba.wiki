@@ -10,12 +10,19 @@ Hiroba's markup moves.
 | File | Page | Arrows point at |
 |---|---|---|
 | `images/login-select.png` | `login_select.php` | one card row: name, taiko number, access code |
-| `images/score-list.png` | `score_list.php?genre=1` | crown icon (state), song name, one level's detail link |
-| `images/score-detail.png` | `score_detail.php` (a played chart) | crown, rank, high score, good count, combo, the 2× speed option icon |
 | `images/profile.png` | `mypage_top.php` | title, nickname, region, dan label, taiko number, rank and crown counts |
 | `images/costume.png` | `mypage_kisekae.php` | the My Don render, the colour tab, the five costume slots |
+| `images/score-list.png` | `score_list.php?genre=1` | crown icon (state), song name, one level's detail link |
+| `images/score-detail.png` | `score_detail.php` (a played chart) | crown, rank, high score, good count, combo, the 2× speed option icon |
+| `images/history.png` | `history_recent_score.php` | difficulty icon, crown/rank, score, the option cells |
+| `images/dan-detail.png` | `dan_detail.php?dan=9` | the 合格 plate, best total, condition vs achieved, the three songs |
+| `images/rewards.png` | `reward_kisekae.php` | an owned row's `cos=<id>` and clear badge, a locked row's silhouette |
+| `images/settings.png` | `mypage_other_setting.php` | country, achievement display, default speed, random, tone, folder defaults |
+| `images/title-edit.png` | `mypage_title_edit.php` | the owned-titles `<select>`, the link to the parts composer |
+| `images/title-parts.png` | `mypage_titleparts_edit_sp.php` | the three slots, the filters, the parts list |
+| `images/favourites.png` | `favorite_song_select.php?init=1` | a filled slot, the picker button |
 
-They were captured on 2026-07-25 from a live logged-in session, the same account as the fixtures.
+All captured from a live logged-in session on the same account as the fixtures.
 
 ## What is hidden, and how
 

@@ -104,12 +104,23 @@ Not executed by this project — the contract above is read from the page and
 
 Two things observed around a composed title being active:
 
-- **The three slots keep their values independently of what title is showing.** The parts page read
-  `1380 / 3 / 1380` while the profile displayed an ordinary title, so the slots behave like a saved
-  composition rather than a mirror of the active one.
-- **`mode=title` replaces a composed title.** Setting an ordinary title id put the profile back to
-  that title; the composition stayed in the slots but stopped being displayed. The two are
-  alternatives for one slot on the profile, not layers.
+- **The slots can hold a composition while an ordinary title is displayed.** The parts page read
+  `1380 / 3 / 1380` at a moment when the profile showed an ordinary title.
+- **`mode=title` replaces a composed title and clears the draft.** After setting an ordinary title
+  id, the profile showed that title and the three slots read `(なし)(なし)(なし)`. The two are
+  alternatives for one profile slot, not layers, and switching away discards the composition.
+
+## Screenshots
+
+![Title edit page](images/title-edit.png)
+
+*`mypage_title_edit.php`. The `<select>` is the per-account list of owned titles; its option value is
+the id posted as `newTitle`.*
+
+![Title parts page](images/title-parts.png)
+
+*`mypage_titleparts_edit_sp.php`. Part, connector, part — and the filters that re-render the list by
+posting back to the page itself.*
 
 ## Rename — `mode=name`
 

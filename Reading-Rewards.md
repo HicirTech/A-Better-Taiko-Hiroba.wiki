@@ -76,3 +76,10 @@ is still unseen.
   `sync_state`.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
+
+## Screenshot
+
+![Rewards page](images/rewards.png)
+
+*`reward_kisekae.php`. An owned row carries the item id in its icon `src` and a clear badge; a locked
+row is a silhouette with no id.*

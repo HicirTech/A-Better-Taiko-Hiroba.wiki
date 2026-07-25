@@ -114,3 +114,11 @@ score you just set, and re-fetching it more than daily is wasted.
   with no prefecture (an overseas account, for example) may have nothing meaningful there.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
+
+## Screenshot
+
+![Dan detail page](images/dan-detail.png)
+
+*`dan_detail.php?dan=9` — 四段. The plate carries 合格 in red, which exists only as pixels. Below it:
+the best attempt, each condition against what was achieved, the three songs, the update timestamp,
+and a second block of per-condition bests.*
