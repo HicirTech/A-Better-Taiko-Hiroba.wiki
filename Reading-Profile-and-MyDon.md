@@ -55,7 +55,8 @@ Two things to correct against the older notes:
   art. The bookmarklet's dan regex expects text that this layout does not contain.
 - **Dan is optional** — many players never take an exam, and their profile simply has none. The
   field is nullable; its absence says nothing about whether the page parsed correctly.
-- The どんメダル (token) block is on the page but is not in the current model.
+- The どんメダル (token) block parses into `Profile.medal` (`.token_name` + `.token_count`), and it
+  too is optional — another player's profile does not expose it at all.
 
 Whether the crown and score-rank summary reflects one difficulty or all of them depends on the
 ベストスコア表示 setting — see [settings](Writing-Settings).
