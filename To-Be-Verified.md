@@ -71,8 +71,20 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   `disp_achievement` combination below fully-open is still unseen. Only matters for reading
   *other* players — your own account always shows you everything.
   → [Friends and players](Friends-and-Players)
-- **What sets サポート譜面.** The flag exists only on `history_recent_score.php`; nothing says when
-  it lights up. → [Reading: history](Reading-History)
+- **What the サポート譜面 cell holds when it is on.** The flag exists only on
+  `history_recent_score.php`, and every row ever captured has it off — the cell ships
+  `blank_640.gif`. So "blank means off" is verified and "non-blank means on" is inference; the image
+  itself, and what makes it light up, are unseen. The reader treats any non-blank image as on and
+  deliberately keeps that cell out of the `status_10_` decoder, so an unfamiliar image cannot be
+  mistaken for an unknown option code. → [Reading: history](Reading-History)
+- **Whether `crown_01` ever appears on a recent row.** The other three crown images were matched to
+  states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
+  chart was played, so it should read as played. Never observed.
+  → [Reading: history](Reading-History)
+- **Which genre number each `songNameFont<name>` class belongs to.** Only genre 1 is confirmed
+  (`jpop`, from its own captured list page), and the recent-plays page carries no genre number at
+  all — only that class. Settling all eight is a by-product of reading the catalogue.
+  → [Reading: history](Reading-History)
 - **What a locked row looks like** in the song, tone and ura catalogues. Every row was owned on the
   verified account, so only the costume catalogue's locked shape has been seen.
   → [Rewards and unlocks](Reading-Rewards)

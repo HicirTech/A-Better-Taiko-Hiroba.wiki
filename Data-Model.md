@@ -44,7 +44,7 @@ Song    (key: song_no)   title + genre(s)             ← select_song.php (catal
 |---|---|---|
 | List | `score_list.php?genre=N` | crown state only |
 | Detail | `score_detail.php?song_no=S&level=L` | everything: crown, rank, high score, hit counts, play options |
-| Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays — plus サポート譜面, which **only this page exposes** |
+| Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
 
 Consequences the model must carry:
 
@@ -55,6 +55,9 @@ Consequences the model must carry:
   dated feed Hiroba has is the titles-obtained tab ([Reading: history](Reading-History)).
 - The recent page is also the only source for the サポート譜面 option, so the model carries it as
   unknown (`null`) wherever the source page cannot see it.
+- A recent row is a full record **without a key**: the page carries no song number anywhere, so the
+  row is its own reading (`RecentPlay`) and becomes a Score only once its title resolves to a
+  `song_no`. The viewport that knows the most about a chart is the one that can least identify it.
 - Each score remembers which fidelity it holds and when it was last filled, or sync cannot know what
   to fetch next.
 

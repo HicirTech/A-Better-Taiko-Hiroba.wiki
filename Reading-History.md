@@ -36,30 +36,81 @@ as a cross-check that a title is owned before you try to [set it](Writing-Titles
 
 ## あそんだ曲 — `history_recent_score.php`
 
+**Captured page:** `history-recent.html` (~27 KB), kept as private reference
+**Model:** `RecentPlay` → `Score` at recent fidelity — see [Data model](Data-Model)
+
 The richest of the three, and the most useful page on the whole site for this project: **five** rows,
-one per recently played chart, each carrying almost everything `score_detail.php` would give you.
+one per recently played chart. A row carries **exactly** what that chart's `score_detail.php`
+carries — verified by reading one chart on both pages, where crown, rank, high score and all nine
+counts agreed field for field — **plus** the サポート譜面 slot no other page has.
 
 Per row (`div.scoreUser`):
 
 | What | Marker |
 |---|---|
-| Song title | `h2.songNameFont<genre>` |
-| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` |
-| Crown | `img.crownIcon` → `crown_0<N>_640.png` |
-| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png` |
-| Score | `div.scoreScore` |
-| 良 / 可 / 不可 / 連打 / 最大コンボ | `div.playDataScore` under each `score_name_*` image |
-| Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度, the last as `status_10_<code>_640.png` |
+| Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png`, 1–5 |
+| Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
+| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`; absent when never ranked |
+| High score | `div.scoreScore` — `851850点` |
+| 良 / 可 / 不可 / 連打 / 最大コンボ / 回数 / クリア / フルコンボ / ドンダフル | `div.playDataScore` beside each `img.score_name` → `score_name_<key>_640.png`, keys `good` `ok` `ng` `pound` `combo` `stage` `clear` `full_combo` `dondaful_combo` |
+| Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度 |
 
-Note the option icons use the same `status_10_*` vocabulary as
-[score detail](Reading-Score-Detail), plus a **サポート譜面** (support chart) slot that **only this
-page exposes** — it is why the model's `PlayOptions.supportChart` is `boolean | null`: null
-wherever the source page cannot see it. `score_detail.php` has no `playDataArea option` cells at
-all and never mentions サポート; it encodes options purely as `status_10_*` images. If support-chart
-use matters, the history page is the only source.
+Read the counts **by their label image**, not by position: the block also holds a spacer cell whose
+label is `blank_640.gif`, and the score cell is a `.playDataArea.scoreElement` like the count cells
+are.
+
+### The crown numbering is not the detail page's
+
+This page numbers its crowns differently from `score_detail.php`, and the two are **swapped in the
+middle**:
+
+| Image | This page | Compare `crown_large_<N>` |
+|---|---|---|
+| `crown_01_640.png` | no crown | `crown_large_0` — no crown |
+| `crown_02_640.png` | **gold** | `crown_large_1` — silver |
+| `crown_03_640.png` | **silver** | `crown_large_2` — gold |
+| `crown_04_640.png` | donderful | `crown_large_3` — donderful |
+
+Settled two ways: the icons' own art (the `crown_02` fill matches `crown_large_2`'s gold, `crown_03`
+matches `crown_large_1`'s silver) and a chart whose score list said `crown_button_silver_6` while
+this page showed `crown_03` with `best_score_rank_6`. A parser that reuses the detail numbering here
+reports every clear as a full combo and back, silently.
+
+A row exists because the chart was played, so `crown_01` means **played**, the same shape
+`crown_large_0` with `stageCnt > 0` has on the detail page.
+
+### Options
+
+The option icons use the same `status_10_*` vocabulary as [score detail](Reading-Score-Detail), plus
+a **サポート譜面** (support chart) slot that **only this page exposes** — it is why the model's
+`PlayOptions.supportChart` is `boolean | null`: null wherever the source page cannot see it.
+`score_detail.php` has no `playDataArea option` cells at all and never mentions サポート; it encodes
+options purely as `status_10_*` images. If support-chart use matters, the history page is the only
+source.
+
+The cells are not shaped alike. The **サポート譜面 cell always ships an `<img>`**, `blank_640.gif`
+when the option was off; ランダム / あべこべ / ドロン hold `&nbsp;` when off and a `status_10_*`
+image when on; 速度 always holds one. So read the support cell by position and by "is it blank",
+and keep it out of the `status_10_` decoder — what it holds when it is *on* has never been seen.
+
+### What the page does not carry
+
+- **No song number.** Not in an anchor, not in a query string — the string `song_no` does not
+  appear on the page at all. The row names its chart by title and level only, so turning one into
+  a `Score` needs the song resolved from somewhere that has numbers (a score list, or the
+  catalogue). This is the one thing the detail page has that a row does not.
+- **No timestamp.** Recency is the row order, newest first, and nothing more.
+- **No genre number.** The only genre signal is the suffix on the title's font class
+  (`songNameFontnamco`, `songNameFontjpop`); the mapping from those names to the 1–8 genre numbers
+  is not settled here.
+
+An ura chart's level icon already says **5** — the ura badge (`li.songNameTable` with
+`icon_ura_640.png`) beside the title is decoration, not the difficulty.
 
 So it *is* per chart, not per song — the difficulty is right there in the level icon. Five rows is
-the whole page; it is a window on the most recent plays, not a history.
+the whole page; it is a window on the most recent plays, not a history. Fewer than five is a quiet
+account, not a broken page.
 
 ## For this project
 
@@ -67,6 +118,8 @@ the whole page; it is a window on the most recent plays, not a history.
   every count and the play options. For a user who played a handful of charts since the last sync,
   one page replaces eight genre lists and several detail pages. Where the last five plays are not
   enough, it still tells you exactly which charts to go look at.
+- The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
+  page needs the catalogue in hand first.
 - They are also the only source for "obtained at" dates, which the score pages do not carry.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
 
