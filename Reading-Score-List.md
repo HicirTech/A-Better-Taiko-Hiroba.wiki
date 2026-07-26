@@ -4,8 +4,32 @@
 **Captured page:** `score-list-genre1.html` (genre 1, ~172 KB), kept as private reference
 **Model:** `Score` at list fidelity — see [Data model](Data-Model)
 
-One page per genre lists **every song in that genre at every level (1–5)**. There is **no
-pagination** — the whole genre is on one page. Fetch all 8 genres to cover the catalog.
+One page per genre lists **every song in that genre at every level (1–5)**, played or not. There is
+**no pagination** — the whole genre is on one page. Eight pages are the whole catalogue.
+
+## The eight genres
+
+Read off the page's own tabs (`genre_tab_new_<name>_640.png`), which use the same names as the
+`songNameFont<name>` classes on every song title:
+
+| # | Name | Genre | Songs |
+|---|---|---|---|
+| 1 | `jpop` | ポップス | 182 |
+| 2 | `anime` | アニメ | 121 |
+| 3 | `kids` | キッズ | 64 |
+| 4 | `vocaloid` | ボーカロイド | 88 |
+| 5 | `game` | ゲームミュージック | 172 |
+| 6 | `namco` | ナムコオリジナル | 620 |
+| 7 | `variety` | バラエティ | 75 |
+| 8 | `classic` | クラシック | 43 |
+
+The tabs are displayed in the order 1, 3, 2, 4, 5, 7, 8, 6 — screen order is not the numbering, so
+read the `genre` query parameter rather than the tab's position.
+
+Counts are from one full read of all eight; they move as Namco adds and retires songs. They sum to
+1365 entries but only **1157 distinct songs**: **195 songs sit in more than one genre** (song 14
+七彩ボタン is in both 2 and 5, song 17 花オト裏拍子 in both 4 and 6). De-duplicate by `song_no`, and
+let the genres accumulate.
 
 ## What one row looks like
 

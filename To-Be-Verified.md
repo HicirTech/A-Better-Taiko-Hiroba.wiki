@@ -83,10 +83,6 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
   chart was played, so it should read as played. Never observed.
   → [Reading: history](Reading-History)
-- **Which genre number each `songNameFont<name>` class belongs to.** Only genre 1 is confirmed
-  (`jpop`, from its own captured list page), and the recent-plays page carries no genre number at
-  all — only that class. Settling all eight is a by-product of reading the catalogue.
-  → [Reading: history](Reading-History)
 - **What a locked row looks like** in the song, tone and ura catalogues. Every row was owned on the
   verified account, so only the costume catalogue's locked shape has been seen.
   → [Rewards and unlocks](Reading-Rewards)

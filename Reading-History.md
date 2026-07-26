@@ -98,8 +98,16 @@ and keep it out of the `status_10_` decoder — what it holds when it is *on* ha
 
 - **No song number.** Not in an anchor, not in a query string — the string `song_no` does not
   appear on the page at all. The row names its chart by title and level only, so turning one into
-  a `Score` needs the song resolved from somewhere that has numbers (a score list, or the
-  catalogue). This is the one thing the detail page has that a row does not.
+  a `Score` needs the song resolved from somewhere that has numbers (the score lists). This is the
+  one thing the detail page has that a row does not.
+
+  **And the title is not a key.** A full read of all eight genres found **10 titles carried by more
+  than one song number** — エンジェル ドリーム is 153, 433 *and* 1265; ファミレスウォーズ is 137 and
+  1259; likewise Fly away, ボクハシンセ, Phoenix, 濃紅 and others. Level does not separate them
+  either, since a re-release usually carries the same difficulties. So resolving a recent row by
+  title alone is ambiguous for those songs, and a resolver must either narrow by another signal or
+  decline to guess. The score lists carry the same play anyway; the recent page is a shortcut, not
+  the only road.
 - **No timestamp.** Recency is the row order, newest first, and nothing more.
 - **No genre number.** The only genre signal is the suffix on the title's font class
   (`songNameFontnamco`, `songNameFontjpop`); the mapping from those names to the 1–8 genre numbers
