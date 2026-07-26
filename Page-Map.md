@@ -41,7 +41,7 @@ from it; keep the two in agreement.
 | Block list | `mypage_block_list.php` | Blocked players |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
-| Song catalogue / picker | `select_song.php?genre=1..8` | One link per song with its `song_no` — the cleanest song master. Also where the favourite pickers hand off to (via `form_data.php`), where each song links back with `session_flg=1` |
+| Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead |
 | Announcements | `message_list.php`, `message.php?id=` | Notices |
 | Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
 | FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |

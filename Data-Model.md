@@ -18,16 +18,18 @@ Player  (key: taiko_no)
 ├─ DanRecord    optional; its own model, not a score  ← dan_top.php / dan_detail.php
 └─ Score        one per Chart this player touched     ← score_list / score_detail / history_recent
 
-Song    (key: song_no)   title + genre(s)             ← select_song.php (catalogue) / score_list
+Song    (key: song_no)   title + genre(s)             ← score_list.php, one page per genre
 └─ Chart  (key: song_no × level, level 1–5)           ura is level 5 and shares the song's song_no
 ```
 
 - **Player** is keyed by taiko number. One Bandai Namco session can hold up to three players
   ([Authentication and accounts](Authentication-and-Accounts)); everything below hangs off one
   player and stays browsable offline.
-- **Song** comes from the catalogue (`select_song.php`, one clean link per song) or implicitly from
-  the score list. The catalogue changes when Namco adds or retires songs — occasional, never daily —
-  so it is cached hard ([Reading: score list](Reading-Score-List)).
+- **Song** comes from the score lists — there is no readable catalogue page of its own. The
+  catalogue changes when Namco adds or retires songs — occasional, never daily — so it is cached
+  hard, and a re-read is **folded** into what is known rather than replacing it: identity is the
+  song number, genres accumulate, and one genre page is authoritative only for its own genre
+  ([Reading: score list](Reading-Score-List)).
 - **Chart** is the playable unit. Ura difficulty is not a second song: same `song_no`, `level=5`.
 - **Score** is one entity with three viewports; see the fidelity table below.
 - **DanRecord** is deliberately separate: 段位道場 is its own game mode, its record (per-condition

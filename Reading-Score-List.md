@@ -65,20 +65,30 @@ same chart's detail page showed `best_score_rank_6`.
 > 4/5. For full browsing we keep **all levels and all states**, including `none` and `played`. Make
 > the crown/level filter a configurable option, off by default — not a hard-coded drop.
 
-## The song catalogue — `select_song.php?genre=1..8`
+## The song catalogue — this page, not the picker
 
-The song picker doubles as a **clean catalogue**: one link per song carrying `song_no` and the title,
-no score data attached, directly navigable without going through a picker flow. Genre tabs link
-`select_song.php?genre=N` with the same genre numbering as everywhere else.
+**This page is the catalogue.** An earlier note here said `select_song.php?genre=N` was a clean
+catalogue "directly navigable without going through a picker flow". That is wrong, and the counts
+beside it were this page's own numbers. `select_song.php` is real but is **inside the favourite-song
+write flow**: a bare `GET select_song.php`, with or without `genre`, redirects to `index.php`, and
+the only way in is the `form_data.php` handoff that carries a `_tckt` and a picker context. Every
+song listed there links back with **`session_flg=1`**, which stages server-side state — see
+[favourite songs](Writing-Favorite-Songs). It is a write flow with songs in it, not a place to read
+titles from. Nothing on the site links it outside that flow and none of the site's own scripts
+mention it.
 
-It agrees with the score list exactly. Genre 1: both give **182 distinct songs**; the picker's 214
-anchors and the score list's 214 rows are the same 32 ura entries counted twice — **ura shares the
-song's `song_no`** and differs only by `level=5`. Genre 6 holds 620 songs, so genre sizes vary a lot.
+So read the catalogue here: `score_list.php?genre=N` gives every song in the genre with its
+`song_no` and title, and one page is one whole genre. Genre 1 holds **182 distinct songs** in
+**214 blocks** — the 32 extra blocks are ura entries, which **share their song's `song_no`** and
+differ only by `level=5`. Genre 6 holds 620 songs, so genre sizes vary a lot. The cost is that the
+page also carries every crown, which is a bigger fetch than a bare list would be; there is no
+smaller source.
 
-Use it to fill the `song` table: it is smaller and simpler to parse than eight score lists, and it
-is the natural source when you want titles without scores. **Cache it hard** — the catalogue changes
-when Namco adds or retires songs, which is occasional, never several times a day. A weekly TTL is
-generous; a daily one is wasteful.
+**Cache the catalogue hard** — it changes when Namco adds or retires songs, which is occasional,
+never several times a day. A weekly TTL is generous; a daily one is wasteful. Because it changes at
+all, a re-read has to be folded into what is already known rather than replacing it: identity is
+the song number, genres accumulate across genre pages, and a genre page is authoritative only for
+its own genre — a song it no longer lists has left *that* genre, not necessarily the catalogue.
 
 ## Fetch shape
 
