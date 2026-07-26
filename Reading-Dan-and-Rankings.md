@@ -45,15 +45,23 @@ themselves, across six accounts:
   (`十段(金フルコン)`): the **合格 glyph colour is the 赤/金 tier**, and the **swirl is the
   achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. Six passing states,
   five confirmed by row text (`赤クリア` `赤フルコン` `金クリア` `金フルコン` `金ドンダフル`);
-  the sixth, a rainbow swirl with red glyphs (赤ドンダフル), has been seen as pixels on a real
-  五級 plate but never yet as text. A dan-less account's row prints `段位なし`.
+  including 赤ドンダフル, a rainbow swirl with red glyphs. A dan-less account's row prints
+  `段位なし`.
 - The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
   low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
   unpassed high-dan plate — a reader must find the stamp's structure, never "red pixels".
 - The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, byte-stable, and shows **the highest
   passed dan in the styling of its clear tier**: plain black text for 赤クリア, gold text for
-  金クリア, rainbow bubble text for 金ドンダフル (all observed). For a dan-less account the
-  endpoint renders an **empty image** — which is why the my-page shows nothing there.
+  金クリア, rainbow bubble text for 金ドンダフル (all observed).
+- **Neither image endpoint needs a session.** A plain HTTPS request with a browser User-Agent and
+  no cookie returns byte-identical plates — `taiko_no` selects whose state to render, and the
+  bytes are public. Sampling many accounts costs nothing but politeness.
+- **The "no data" answer is a 43-byte 1×1 GIF**, served for an account with no dan *and* for a
+  taiko number that does not exist. It cannot distinguish the two, so it must never be read as
+  proof that an account exists.
+- **`img=` is not a state selector.** `img=1` is a different asset entirely (the current 課題
+  banner, 436×100); `img=2/3/4/9` all fall back to the default plate. There is no way to ask for
+  a state an account has not earned — every plate has to come from an account that holds it.
 
 So reading the board needs no OCR:
 

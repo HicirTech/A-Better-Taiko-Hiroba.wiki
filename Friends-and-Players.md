@@ -39,7 +39,13 @@ A plain GET form; the results come back on the same URL.
 
 Verified 2026-07-26 by executing both cases: `exec=1&keyword=<a followed player's taiko number>`
 returns that player's row; the identical query with **your own** taiko number returns nothing —
-**the search excludes yourself**. `area_id` here is the **prefecture** list, unlike `country_code`
+**the search excludes yourself**.
+
+**An empty `keyword` with `dan_id` set enumerates players at that dan** — 20 rows a page, paged
+with `page=N`, and each row's avatar links to `user_profile.php?taiko_no=…`, which is where the
+taiko number can be read. Fifteen dan levels therefore open a directory of arbitrary players; it
+is the only listing on the site that does not depend on who you follow. Treat it as other people's
+data and keep any use of it to something the user asked for. `area_id` here is the **prefecture** list, unlike `country_code`
 in [settings](Writing-Settings) — a Japanese player has a prefecture, an overseas one has a country.
 
 ### What a list or search row carries
