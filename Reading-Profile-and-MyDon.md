@@ -95,8 +95,7 @@ mypage_kisekae.php  (hidden form fields → value)
 ├─ color_body    (default 1)
 ├─ color_limb    (default 3)
 ├─ color_face    (default 0)
-├─ costume_1 .. costume_5   (default 0 each; each has a def_* fallback id)
-└─ img.mydonImageOutput     → mydonImageUrl (preview)
+└─ costume_1 .. costume_5   (default 0 each; each has a def_* fallback id)
 ```
 
 | Field | Marker | Default |
@@ -105,7 +104,10 @@ mypage_kisekae.php  (hidden form fields → value)
 | `colorLimb` | `color_limb` value | 3 |
 | `colorFace` | `color_face` value | 0 |
 | `costume1..5` | `costume_1` … `costume_5` value | 0 |
-| `mydonImageUrl` | `img.mydonImageOutput` src | — |
+
+`img.mydonImageOutput` carries **no `src`** on the served page — it is a client-side render target
+the page's own JavaScript fills, not a URL to read. The costume parser reads only the hidden field
+values; the My Don portrait comes from `mypage_top.php`'s `img.customd_mydon` instead.
 
 If not a single costume field is found, treat it as a parse failure (the page shape changed or you
 are not logged in).

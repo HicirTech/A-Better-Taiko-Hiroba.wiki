@@ -73,7 +73,7 @@ songs and tones become available through play, and then you choose among them he
 | 音色 | `default_tone_setting` | 17 tones: `0` 太鼓 (default), `1` お祭り, `2` いぬねこ, `3` 豪華な太鼓, … |
 
 **These are the same options the score pages report.** `op1`–`op4` map one-to-one onto the
-`OptionFlg` model (speed / doron / abekobe / random) that
+`PlayOptions` model (speed / doron / abekobe / random) that
 [score detail](Reading-Score-Detail) decodes from `status_10_*` icons. One vocabulary, two
 directions: the score page says what you played with, this form says what you will play with next.
 

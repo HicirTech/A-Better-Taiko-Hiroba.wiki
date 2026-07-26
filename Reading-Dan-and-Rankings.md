@@ -96,7 +96,7 @@ fixed names in a fixed font, which makes shape matching exact:
 
 ### A dan is its own thing, not a score
 
-段位道場 is a separate game mode, and its record does not fit `ScoreDetail`. `dan_detail.php?dan=N`
+段位道場 is a separate game mode, and its record does not fit a `Score`. `dan_detail.php?dan=N`
 carries:
 
 | Part | Markers |
@@ -159,7 +159,7 @@ score you just set, and re-fetching it more than daily is wasted.
 
 - Both are **read-only, low-value-per-request, and rarely changing** — long TTL, never part of a
   routine sync.
-- A dan needs its **own model**, not a `ScoreDetail` with three songs bolted on: thresholds,
+- A dan needs its **own model** (`DanRecord`), not a `Score` with three songs bolted on: thresholds,
   achieved-against-threshold, per-condition bests and a real timestamp have no counterpart in the
   score pages. Fifteen detail pages cover a player's whole dan history.
 - The prefecture ranking depends on the `area_id` set in [settings](Writing-Settings); an account

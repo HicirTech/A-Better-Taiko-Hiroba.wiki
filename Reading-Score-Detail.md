@@ -77,11 +77,17 @@ null here, because this page never shows サポート譜面; only the
   `looksLikeLoginPage` (compare content markers like `songNameTitleScore` / `mydon_area` /
   `total_score` against login markers like `login.php` / バンダイナムコID / パスワード).
 
-## Known parsing gaps (from the bookmarklet, still open)
+## Not yet parsed
 
-- `highscore_datetime` / `update_datetime` — not parsed (were null).
-- `tone_flg` — not parsed (empty array).
-- Dan is only captured as `danText`; no structured `dan_grade` / `dan_level`.
+The parser reads crown, rank, high score, all counts and the play options. Two fields on the page
+are deliberately left for when something needs them:
+
+- **When the score was set** — the page has no visible datetime on a played chart; the only dated
+  feed on the site is the titles-obtained tab (see [Reading: history](Reading-History)).
+- **Tone (音色)** — the selected drum tone is not read; nothing consumes it yet.
+
+Dan is no longer a gap: it is read structurally from the [dan board](Reading-Dan-and-Rankings), not
+from this page.
 
 ## Screenshots
 

@@ -94,9 +94,11 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 - **Refresh limits.** Whether Hiroba rate-limits or cools down repeated ↻ refreshes, and what it
   returns when it does. Nobody has hammered it, and nobody should just to find out — this one gets
   answered by accident, if ever. → [Refreshing data](Refreshing-Data)
-- **The real fetch limits.** How often is actually safe, and whether unusual header/UA combinations
-  are flagged. The defaults in [fetch safety](Fetch-Safety) are cautious guesses, not measured
-  limits. → [Fetch safety](Fetch-Safety)
+- **The real fetch limits.** How often is actually safe. The defaults in
+  [fetch safety](Fetch-Safety) are cautious guesses, not measured limits. (The User-Agent question
+  is settled: a non-browser UA gets a "recommended browsers" shell, not data — see
+  [authentication](Authentication-and-Accounts). What is unknown is the *rate*.)
+  → [Fetch safety](Fetch-Safety)
 
 ## How things get verified
 

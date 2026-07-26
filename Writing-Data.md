@@ -18,9 +18,8 @@ Every write is the same shape:
 5. Record the old value       → so the change can be undone
 ```
 
-`_tckt` (`CSRF_FIELD` in `constants.ts`) is present in every write form, usually as
-`#content #_tckt`. Do **not** blindly retry a POST — a duplicate submit can double-apply. Keep the
-rate conservative.
+`_tckt` — the CSRF token — is present in every write form, usually as `#content #_tckt`. Do
+**not** blindly retry a POST — a duplicate submit can double-apply. Keep the rate conservative.
 
 **Send `X-Requested-With: XMLHttpRequest`.** It is not optional. Without it the ajax endpoints
 answer **HTTP 200 with an HTML error page** — `エラー / リクエストされたページは存在しません` —
