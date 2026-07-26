@@ -41,29 +41,31 @@ themselves, across six accounts:
   and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
   too**. `taiko_no` only selects which state to render; the bytes are shared by everyone.
 - Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29–31 KB.
-- **There are three passing tiers, not two.** The stamp is a black ink ring around a swirl disc:
-  - white swirl, **red** 合格 — the list rows print it as `赤クリア` (confirmed on two rows);
-  - white swirl, **gold** 合格 — presumably `金クリア`, the one tier whose row text is still
-    unobserved;
-  - **rainbow swirl**, gold 合格 — the rows print `金ドンダフル` (confirmed on two rows).
+- **The stamp encodes two dimensions**, exactly as the list rows print the tier as two words
+  (`十段(金フルコン)`): the **合格 glyph colour is the 赤/金 tier**, and the **swirl is the
+  achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. Six passing states,
+  five confirmed by row text (`赤クリア` `赤フルコン` `金クリア` `金フルコン` `金ドンダフル`);
+  the sixth, a rainbow swirl with red glyphs (赤ドンダフル), has been seen as pixels on a real
+  五級 plate but never yet as text. A dan-less account's row prints `段位なし`.
 - The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
   low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
   unpassed high-dan plate — a reader must find the stamp's structure, never "red pixels".
 - The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, byte-stable, and shows **the highest
-  passed dan in the styling of its clear tier**: plain black text for a red clear, a rainbow
-  bubble style for 金ドンダフル (both observed), and presumably a gold style for 金クリア (not
-  yet seen).
+  passed dan in the styling of its clear tier**: plain black text for 赤クリア, gold text for
+  金クリア, rainbow bubble text for 金ドンダフル (all observed). For a dan-less account the
+  endpoint renders an **empty image** — which is why the my-page shows nothing there.
 
 So reading the board needs no OCR:
 
 1. **A hash dictionary first.** SHA-256 of the plate bytes → state, with the dan already known from
-   the URL. At most 19 × 4 = 76 entries; an unknown hash is "unknown", never a wrong answer.
+   the URL. At most 19 × 7 = 133 entries; an unknown hash is "unknown", never a wrong answer.
 2. **A classifier as the fallback** for hashes not yet seen, judging only structure and what lies
    inside it: the ink ring announces a stamp (blackFrac 0.265–0.271 against 0.021 unstamped,
-   whatever the background); inside the ring's central portion, where no background can reach, a
-   cool-hue fraction of 0.066 vs ≤ 0.013 separates the rainbow swirl from the white ones, and the
-   glyph hue separates red from gold with zero overlap. A newly classified hash is appended, so
-   the dictionary completes itself.
+   whatever the background); inside the ring's central portion, where no background can reach,
+   the three axes separate cleanly — cool hues 0.065 vs ≤ 0.013 pick out the rainbow swirl, inner
+   whiteness ≥ 0.130 vs ≤ 0.081 splits the white swirl from the gold one, and red glyph counts of
+   4855+ vs ≤ 146 name the tier. A newly classified hash is appended, so the dictionary completes
+   itself.
 3. The label image resolves through its own dictionary to **(dan, clear tier)** — the styling
    encodes both — and self-populates from friend and search rows, where the same information is
    printed as text next to a fetchable label.
