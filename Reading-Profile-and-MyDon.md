@@ -24,7 +24,8 @@ mypage_top.php
 │    ├─ taiko number (.detail p №2 — "太鼓番：<12 digits>")
 │    └─ dan          (image only: imgsrc_danlabel.php?taiko_no=T — there is NO dan text on
 │                     this page; an old note claimed a regex-readable danText line, which the
-│                     captured page disproves)
+│                     captured page disproves. A dan-less account renders no <img> at all —
+│                     no blank plate; settled by the maintainer 2026-07-26)
 ├─ img.customd_mydon             → the My Don render (the page's only portrait image)
 ├─ total_score_image_<N>.png     → summary.countLevel — which panel the counts belong to
 ├─ silver/gold/donderful_crown_count → summary.crownCounts

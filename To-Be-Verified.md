@@ -59,10 +59,6 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   → [Dan and rankings](Reading-Dan-and-Rankings)
 - **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **What `mypage_top.php` shows for an account with no dan.** The dan appears only as the
-  `imgsrc_danlabel.php` image; the verified account holds a dan, so whether a dan-less account
-  omits the `<img>` entirely or shows a blank plate is unknown. The parser treats a missing image
-  as "no dan" — settle it by viewing a dan-less account's my page.
 - **What a public profile exposes at the *closed* settings.** The open case is now verified —
   identity, the full crown/rank panel, the favourite song, no medal — but every `open_status` /
   `disp_achievement` combination below fully-open is still unseen. Only matters for reading
