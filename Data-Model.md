@@ -32,7 +32,11 @@ Song    (key: song_no)   title + genre(s)             ← select_song.php (catal
 - **Score** is one entity with three viewports; see the fidelity table below.
 - **DanRecord** is deliberately separate: 段位道場 is its own game mode, its record (per-condition
   thresholds and results) does not fit a score, and **having no dan is normal**
-  ([Reading: dan and rankings](Reading-Dan-and-Rankings)).
+  ([Reading: dan and rankings](Reading-Dan-and-Rankings)). Its clear state (`none · red · gold`)
+  comes from the **plate image**, not from HTML — plates are byte-identical per `(dan, state)`
+  across accounts, so a hash dictionary reads them and a stamp classifier covers unseen hashes.
+  The current dan is derived as the highest stamped plate and cross-checked against the my-page
+  label.
 
 ## Score: one entity, three viewports
 
