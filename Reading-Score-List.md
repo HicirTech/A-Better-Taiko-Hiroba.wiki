@@ -15,7 +15,7 @@ Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and
 ┌─ one chart entry ─────────────────────────────────────────────┐
 │  [crown icon]   Song name                                      │
 │   │                │                                           │
-│   │                └─▶ songName span  (fallback: anchor text)  │
+│   │                └─▶ .songName span in the same li.contentBox   │
 │   └─▶ crown_button_<state>   ← the crown/clear state           │
 │                                                                │
 │  <a href="score_detail.php?song_no=1002&level=4&genre=1">      │

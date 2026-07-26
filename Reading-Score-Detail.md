@@ -30,27 +30,27 @@ score_detail.php
 
 ## Fields
 
-| Field | Primary marker | Meaning |
-|---|---|---|
-| `crownStatus` | `crown_large_<N>_640` | 0 none · 1 silver · 2 gold · 3 donderful |
-| `bestScoreRank` | `best_score_rank_<N>_640` | rank image number |
-| `highScore` | class + `<span>` number | high score |
-| `goodCnt` | class + `<span>` | 良 (good) hits |
-| `okCnt` | class + `<span>` | 可 (ok) hits — match 可 but exclude 不可 |
-| `ngCnt` | class + `<span>` | 不可 (miss) |
-| `poundCnt` | class + `<span>` | 連打 (drumroll) hits |
-| `comboCnt` | class + `<span>` | max combo |
-| `stageCnt` | number, else derive | times played |
-| `clearCnt` | number, else derive from crown | ≥1 if crown ≥ silver |
-| `fullComboCnt` | number, else derive | ≥1 if crown ≥ gold |
-| `dondafulComboCnt` | number, else derive | ≥1 if crown = donderful |
+Every count sits in a **named block**: `div.<class>` holding an `<img>` label and a `<span>` with
+the number as `933,050点` or `3回`. No heuristics and no derivation are needed — the old
+bookmarklet's label-text fallbacks and crown-based derivations came from not knowing these classes.
 
-**Two-level extraction strategy** (mirrors the bookmarklet / `parser.py`): first try the structured
-`class + <span>number` regex; if that misses, fall back to finding the number next to a visible
-label, where labels accept CN/JP spellings (high score = `スコア/ハイスコア/得点`; ok = `可`, and
-must exclude `不可`). For the four `*Cnt` stage fields, if the number is absent, **derive from the
-crown**: crown ≥ silver ⇒ `clearCnt ≥ 1`, gold ⇒ `fullComboCnt ≥ 1`, donderful ⇒
-`dondafulComboCnt ≥ 1`.
+| Field | Marker | Meaning |
+|---|---|---|
+| crown | `crown_large_<N>_640` image | 0 none · 1 silver · 2 gold · 3 donderful |
+| rank | `best_score_rank_<N>_640` image | rank image number 2–8; absent when never ranked |
+| high score | `.high_score span` | `<number>点` |
+| 良 | `.good_cnt span` | good hits |
+| 可 | `.ok_cnt span` | ok hits — its own class, so 不可 can never bleed in |
+| 不可 | `.ng_cnt span` | misses |
+| 連打 | `.pound_cnt span` | drumroll hits |
+| max combo | `.combo_cnt span` | |
+| plays | `.stage_cnt span` | |
+| clears | `.clear_cnt span` | |
+| full combos | `.full_combo_cnt span` | |
+| donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful** |
+
+The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_640` images inside
+`.optionImage`, padded with `blank_640.gif` in the unused slots.
 
 ## Option flags
 
