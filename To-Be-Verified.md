@@ -46,12 +46,13 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 ## Reading
 
-- **Dan plate reading is settled in design, partly unseen in data.** Plates are byte-identical
-  across accounts per `(dan, state)`, so a hash dictionary plus a stamp classifier reads the board
-  — see [Dan and rankings](Reading-Dan-and-Rankings). Still unseen: any **stamped named-rank plate
-  (玄人–達人)**, any **gold-stamped dan plate** (the one gold sample is 五級), and the list-row
-  text for a gold clear (presumably `金クリア`; only `赤クリア` has been observed). Also open: why
-  玄人–達人 (16–19) have no detail page.
+- **Dan plate reading covers all four states; three samples are still missing.** Plates are
+  byte-identical across accounts per `(dan, state)`; the dictionary holds 24 of 76 possible
+  entries and the classifier separates none / red / gold / donderful with wide margins — see
+  [Dan and rankings](Reading-Dan-and-Rankings). Still unseen anywhere: a **gold-styled label**
+  (金クリア as the highest dan), the **row text for a gold clear** (presumably `金クリア`), and
+  any **stamped named-rank plate (玄人–達人)**. Also open: why 玄人–達人 (16–19) have no detail
+  page.
 - **Reading your own dan as text stays impossible in your own session** (verified 2026-07-26): the
   player search excludes yourself and `user_profile.php` with your own number redirects to my-page.
   One untested route remains: a **second card on the same Bandai Namco ID** searching for the

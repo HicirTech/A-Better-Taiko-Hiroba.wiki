@@ -33,33 +33,40 @@ place a clear state appears as **text** is somebody else's row in the
 [friend list](Friends-and-Players): `段位：九段(赤クリア)`. To know your own, open the detail page and
 read the numbers.
 
-A passed dan's plate carries the word **合格** in red or gold — red for a normal clear, gold for the
-better one. That is pixels, not markup — but the pixels turned out to be far more cooperative than
-feared. Verified 2026-07-26 by fetching and comparing the images themselves:
+A passed dan's plate carries a 合格 stamp. That is pixels, not markup — but the pixels turned out
+to be far more cooperative than feared. Verified 2026-07-26 by fetching and comparing the images
+themselves, across six accounts:
 
 - **A plate is a pure function of `(dan, state)`.** The same plate fetched twice is byte-identical,
   and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
   too**. `taiko_no` only selects which state to render; the bytes are shared by everyone.
-- Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29 KB.
-- The stamp sits in the plate's right portion: a black ink ring with a white swirl, 合格 across it
-  in **red** (normal clear) or **gold** (the better one). A friend's 九段 plate carries the red
-  stamp and their list row reads `九段(赤クリア)` — stamp colour ↔ クリア colour confirmed.
+- Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29–31 KB.
+- **There are three passing tiers, not two.** The stamp is a black ink ring around a swirl disc:
+  - white swirl, **red** 合格 — the list rows print it as `赤クリア` (confirmed on two rows);
+  - white swirl, **gold** 合格 — presumably `金クリア`, the one tier whose row text is still
+    unobserved;
+  - **rainbow swirl**, gold 合格 — the rows print `金ドンダフル` (confirmed on two rows).
 - The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
   low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
-  unpassed high-dan plate — any colour-based reader has to look for the stamp structure, never for
-  "red pixels on the plate".
-- The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, black text, byte-stable, and shows
-  **the highest passed dan** (verified: an account whose stamps are 五級・三段・四段 shows 四段).
+  unpassed high-dan plate — a reader must find the stamp's structure, never "red pixels".
+- The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, byte-stable, and shows **the highest
+  passed dan in the styling of its clear tier**: plain black text for a red clear, a rainbow
+  bubble style for 金ドンダフル (both observed), and presumably a gold style for 金クリア (not
+  yet seen).
 
 So reading the board needs no OCR:
 
 1. **A hash dictionary first.** SHA-256 of the plate bytes → state, with the dan already known from
-   the URL. At most 19 × 3 = 57 entries; an unknown hash is "unknown", never a wrong answer.
-2. **A colour classifier as the fallback** for hashes not yet seen: detect the stamp by its ink
-   ring and swirl in the right region, then classify red vs gold among the stamp's saturated
-   pixels — and append the newly learned hash, so the dictionary completes itself.
-3. The label image works the same way: its hash ↔ dan value dictionary self-populates from friend
-   rows, where the dan is printed as text next to a fetchable label.
+   the URL. At most 19 × 4 = 76 entries; an unknown hash is "unknown", never a wrong answer.
+2. **A classifier as the fallback** for hashes not yet seen, judging only structure and what lies
+   inside it: the ink ring announces a stamp (blackFrac 0.265–0.271 against 0.021 unstamped,
+   whatever the background); inside the ring's central portion, where no background can reach, a
+   cool-hue fraction of 0.066 vs ≤ 0.013 separates the rainbow swirl from the white ones, and the
+   glyph hue separates red from gold with zero overlap. A newly classified hash is appended, so
+   the dictionary completes itself.
+3. The label image resolves through its own dictionary to **(dan, clear tier)** — the styling
+   encodes both — and self-populates from friend and search rows, where the same information is
+   printed as text next to a fetchable label.
 4. The detail-page **derivation** (all conditions met on the best attempt) remains the independent
    cross-check.
 
