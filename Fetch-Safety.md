@@ -40,7 +40,7 @@ re-fetches everything. Test both directions.
 
 ## The refresh button is not a read
 
-The ↻ icon posts to `ajax/update_score.php` / `ajax/update_player.php` and makes Hiroba call the
+The ↻ icon posts to `ajax/update_score.php` and makes Hiroba call the
 game server — the site itself allows it 10 seconds. Call it **at most once per sync run, and only
 when the user asked for fresh data**, never per genre and never in a retry loop. See
 [Refreshing data](Refreshing-Data).

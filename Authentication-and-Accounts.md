@@ -65,8 +65,8 @@ User-Agent and no cookie, `user_profile.php` and `user_search.php` both redirect
 the whole site sits behind the session, and the login form makes the logged-out answer detectable.
 
 With a non-browser User-Agent (a bare `fetch`), the same request instead gets **HTTP 200 and a
-~2.4 KB "recommended browsers" shell** — no data, and **no login form either**, so it defeats both
-a status check and login-page detection while looking like content. Any client must therefore send
+small "recommended browsers" shell** (~2.4–3 KB observed) — no data, and **no login form either**,
+so it defeats both a status check and login-page detection while looking like content. Any client must therefore send
 a real browser User-Agent on every request; the shell page is what it looks like when one forgets.
 
 ## One login, several accounts

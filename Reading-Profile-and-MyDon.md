@@ -64,22 +64,17 @@ Whether the crown and score-rank summary reflects one difficulty or all of them 
 
 | Field | Source |
 |---|---|
-| `taikoNo` | taiko-number text or URL query |
-| `nickname` | `#mydon_area` line |
-| `title` | `#mydon_area` line |
-| `region` | `#mydon_area` line (country/region) |
-| `danText` | `#mydon_area` line, dan regex |
+| `taikoNo` | the `.detail` taiko-number line, or the URL query |
+| `nickname` / `title` / `region` | the `#mydon_area` selectors above |
+| dan | `imgsrc_danlabel.php` **image URL only** — no text form on this page; absent for a dan-less account |
 | `favoriteSong` | the page carries **two** `div.favoriteSong` blocks: 大好きな曲 (one song) and お気に入りの曲 (up to 30). Different features, different endpoints — see [favourite songs](Writing-Favorite-Songs). This page is also the **only** place either list can be read back after a write |
-| `profileImageUrl` | profile/My Don image |
-| `scoreInfo.countLevel` | `total_score_image_<N>.png` → N |
-| `scoreInfo.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |
-| `scoreInfo.scoreRankCounts` | `best_rank_score_2` … `best_rank_score_8` |
+| My Don art | `img.customd_mydon` |
+| `summary.countLevel` | `total_score_image_<N>.png` → N |
+| `summary.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |
+| `summary.rankCounts` | `best_rank_score_2` … `best_rank_score_8` |
 
-**Login guard:** run `looksLikeLoginPage` first — a logged-out request returns the login page
-(fixture `logged-out.html`, ~7 KB), and the content markers above will be absent.
-
-**Gap:** dan is only text (`danText`). Structured dan (`dan_grade` / `dan_level` / `got_dan_max`)
-is not parsed — add a `dan_detail.php` parser if you need numbers.
+**Login guard:** a logged-out request returns the login page (its unique marker is the
+`form#login_form`); the content markers above will be absent.
 
 ---
 

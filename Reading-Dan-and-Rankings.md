@@ -21,11 +21,17 @@ through `15` = 十段, so the kyu ranks take 1–5 and the dan ranks start at `6
 
 ### Which dans you have passed is not in the HTML
 
-Each panel is a server-rendered image keyed to the account:
+The fifteen linked panels are server-rendered images keyed to the account:
 
 ```
 imgsrc_dani.php?taiko_no=<T>&dan=<N>&img=0
 ```
+
+The four named-rank panels are **not**: on an account that has not earned them the board serves
+static art, `image/sp/640/dani/dani_plate_16..19_no_640.png` — the `_no` suffix is the unearned
+form. What the board renders once a named rank *is* earned has never been seen
+([To be verified](To-Be-Verified)). The endpoint itself still serves `dan=16..19` plates when asked
+directly, which is where the named-rank glyph templates came from.
 
 The pass state, and its clear colour, are baked into that image — there is no class, text or flag on
 the board to read. The same is true of the dan label on [my page](Reading-Profile-and-MyDon). The one
@@ -111,7 +117,9 @@ carries:
 
 Two things to carry into the model: the **conditions** (a threshold and what you achieved against it)
 have no equivalent anywhere else on the site, and the **per-condition bests** mean a dan record is
-not a single attempt. The songs are `level_icon_4` — おに.
+not a single attempt. The songs carry `level_icon_4` **or `level_icon_5`** — a dan course can
+include an ura chart (both icons observed on the live 四段 page), so the songs are not uniformly
+おに as an earlier note said.
 
 The page header carries the same profile block as [my page](Reading-Profile-and-MyDon), so the dan
 label there and the dan board agree.

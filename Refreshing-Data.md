@@ -9,19 +9,22 @@ confused: *refreshing Hiroba's copy from the arcade*, and *fetching Hiroba's cop
 
 ## The two refresh endpoints
 
-Read from `js/corner/update.js`. Both are jQuery plugins bound to the ↻ anchor: `UpdatePlayer` on `#UserUpdate`, `UpdateScore` on
-`#ScoreUpdate`. Both first show a browser `confirm("更新しますか？")`, so a refresh is always a
-deliberate user action on the site.
+Read from `js/corner/update.js`, which ships **three** jQuery plugins, and verified live against
+each page's own binding call. All of them first show a browser `confirm("更新しますか？")`, so a
+refresh is always a deliberate user action on the site.
 
-| What it refreshes | POST | Body | Timeout the site allows |
-|---|---|---|---|
-| Score data | `ajax/update_score.php` | `_tckt` | 10 s |
-| Player info — **does not exist** | `ajax/update_player.php` | `_tckt` | 3 s |
+| Plugin | POSTs | Body | Timeout | Bound where (observed) |
+|---|---|---|---|---|
+| `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, `a[id="ScoreUpdate"]` on the score pages |
+| `UpdatePlayer` | `ajax/update_player.php` — **does not exist** | `_tckt` | 3 s | nowhere |
+| `UpdateBattle` | `ajax/update_score.php` — the same endpoint | `_tckt` | 3 s | `a[id="BattleUpdate"]` on `compe_top.php` |
 
 **There is only one refresh.** `ajax/update_player.php` answers a plain Apache **404** — "The
 requested URL /ajax/update_player.php was not found on this server" — so `UpdatePlayer` is dead code
-that ships but has nothing behind it. Every ↻ on the site, my-page included, is bound to
-`UpdateScore`. Do not build a "refresh profile" action on it.
+that ships but has nothing behind it. Every ↻ on the site posts `update_score.php`: my-page's
+anchor is *named* `UserUpdate` but is bound to `UpdateScore`, and the competition corner's
+`UpdateBattle` posts the same endpoint with a shorter timeout. Do not build a "refresh profile"
+action on the dead one. The history pages load `update.js` but bind no anchor — they have no ↻.
 
 `_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses.
 

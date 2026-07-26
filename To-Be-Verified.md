@@ -55,6 +55,10 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   then the reader refuses those labels rather than guessing, and the board still answers the
   question a plate at a time. → [Dan and rankings](Reading-Dan-and-Rankings)
 - **Why 玄人–達人 (16–19) have no `dan_detail.php` page** while the numbered dan do.
+- **What the dan board renders for an *earned* named rank.** On an account that has not earned
+  them, panels 16–19 are static `dani_plate_16..19_no_640.png` (the `_no` art) rather than
+  `imgsrc_dani` renders. Presumably the `_no` suffix drops or the panel switches to the endpoint
+  once earned — needs an account that holds one. → [Dan and rankings](Reading-Dan-and-Rankings)
 - **Some accounts return no player-search row although their images serve fine.** Three of the
   sampled players answered `exec=1` searches with nothing while their plates and labels fetched
   normally — presumably a 公開設定 effect, unverified which setting does it.
@@ -86,6 +90,12 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 - **What a locked row looks like** in the song, tone and ura catalogues. Every row was owned on the
   verified account, so only the costume catalogue's locked shape has been seen.
   → [Rewards and unlocks](Reading-Rewards)
+
+- **What makes the ◆ベストスコア表示 section render on the settings page.** Present on the
+  verified account 2026-07-25 (its fields were in the executed write), absent 2026-07-27 — no
+  heading, none of its four fields — while the page's script still wires them. A site change and a
+  per-account condition are both plausible; only a page that has the section again settles it.
+  → [Settings](Writing-Settings)
 
 ## Session and accounts
 
@@ -122,6 +132,6 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   a step behind the server: the title handler's field is `newTitle`, while an older note said
   `setTitle`, and only executing it settled that.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
-  because it changes a real account. Six have been done: the refresh, the favourite folder, the
-  costume (twice), the title, the settings and the rename. Each was captured, read back, and
-  restored to its previous value.
+  because it changes a real account. Seven have been done: the refresh, the favourite folder, the
+  costume (twice), the title, the settings, the rename, and 大好きな曲 — the last performed by hand
+  and recorded. Each was captured, read back, and restored to its previous value.

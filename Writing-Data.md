@@ -33,8 +33,9 @@ resetting the rest.
 
 ## Every write endpoint
 
-Six of these have been **executed and captured** — the refresh, the favourite folder, the costume,
-the title, the settings and the rename. The rest are read from the site's own forms and JavaScript:
+Seven of these have been **executed and captured** — the refresh, the favourite folder, the
+costume, the title, the settings, the rename, and 大好きな曲 (recorded from a save performed by
+hand). The rest are read from the site's own forms and JavaScript:
 endpoints and fields are certain, responses are what the site's code branches on. See
 [To be verified](To-Be-Verified) for what that leaves open.
 
@@ -53,7 +54,7 @@ endpoints and fields are certain, responses are what the site's code branches on
 | Block / unblock | `ajax/friend_block_on.php` / `ajax/friend_block_off.php` | `taiko_no`, `_tckt` | [Friends](Friends-and-Players) |
 | Challenges | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` | see the page | [Competitions](Competitions-and-Challenges) |
 | Competitions | `ajax/compe_create.php`, `ajax/compe_entry.php` | see the page | [Competitions](Competitions-and-Challenges) |
-| Refresh player / score | `ajax/update_player.php` / `ajax/update_score.php` | `_tckt` | [Refreshing data](Refreshing-Data) |
+| Refresh score data | `ajax/update_score.php` (`update_player.php` is a 404 — dead code) | `_tckt` | [Refreshing data](Refreshing-Data) |
 | Add a card | `card_add.php` | `accessCode`, `_tckt` | [Authentication](Authentication-and-Accounts) |
 
 The refresh endpoints are listed here deliberately: they take a `_tckt` and cost Hiroba a game-server

@@ -89,17 +89,36 @@ null here, because this page never shows サポート譜面; only the
   `looksLikeLoginPage` (compare content markers like `songNameTitleScore` / `mydon_area` /
   `total_score` against login markers like `login.php` / バンダイナムコID / パスワード).
 
+## The per-section results — on the page, not yet parsed
+
+Below the count block a played chart carries **区間毎詳細成績** — the chart split into sections
+(区間1‥3 on the verified charts), each with its own crown and counts:
+
+| Per section | Marker |
+|---|---|
+| Label | `.section_lavel` — the site's own spelling — holding `区間N` |
+| Crown | `.section_crown` → a `crown_large_<N>` image **of its own** |
+| Score and counts | the block **reuses** `.high_score`, `.good_cnt`, `.ng_cnt`, `.ok_cnt`, `.pound_cnt` |
+
+Two consequences for any parser of this page. The main record's markers are **not unique in the
+document** — the section blocks repeat the same classes and the same `crown_large_*` images below
+it. The main block comes first in document order, so a parser that takes the *first* match reads
+the right thing, and one that assumes uniqueness or collects all matches will mix sections into
+the main record. Nothing consumes the per-section data yet; when something does, it selects within
+one section block, never globally.
+
 ## Not yet parsed
 
-The parser reads crown, rank, high score, all counts and the play options. Two fields on the page
-are deliberately left for when something needs them:
-
-- **When the score was set** — the page has no visible datetime on a played chart; the only dated
-  feed on the site is the titles-obtained tab (see [Reading: history](Reading-History)).
-- **Tone (音色)** — the selected drum tone is not read; nothing consumes it yet.
+The parser reads crown, rank, high score, all counts and the play options. Deliberately left for
+when something needs them: the per-section results above, and **when the score was set** — the page
+has no visible datetime on a played chart; the only dated feed on the site is the titles-obtained
+tab (see [Reading: history](Reading-History)).
 
 Dan is no longer a gap: it is read structurally from the [dan board](Reading-Dan-and-Rankings), not
-from this page.
+from this page. An earlier note listed the drum tone (音色) as an unparsed field of this page —
+wrongly: **the string 音色 does not occur on the page at all**, in the captured copy or live. Tones
+exist only in [settings](Writing-Settings) (`default_tone_setting`) and the
+[tone catalogue](Reading-Rewards).
 
 ## Screenshots
 

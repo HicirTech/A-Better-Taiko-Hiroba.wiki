@@ -65,15 +65,17 @@ Consequences the model must carry:
 
 ## Crown: one value, two marker families
 
-One enum: `none · played · silver · gold · donderful`. Two pages encode it differently:
+One enum: `none · played · silver · gold · donderful`. Three pages encode it three different ways:
 
 | Page | Markers | Note |
 |---|---|---|
-| List | `crown_button_none / _played / _silver / _gold / _donderful` | `played` is its own state — played but never cleared |
-| Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; `stageCnt > 0` is what tells them apart |
+| List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared; the suffix is the score rank (#53) |
+| Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; `stageCnt > 0` is what tells them apart. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
+| Recent | `crown_0<N>` with N = 1 none · **2 gold · 3 silver** · 4 donderful | its own numbering, the middle two swapped against the detail page |
 
-The asymmetry is a fact about the pages. A merge that ignores it silently loses `played`, which is
-exactly the state a "what have I touched but not cleared" view needs.
+The asymmetries are facts about the pages, spelling included — the model keeps one vocabulary and
+every parser translates its page's names. A merge that ignores `played` silently loses exactly the
+state a "what have I touched but not cleared" view needs.
 
 ## Snapshots, not derivations
 

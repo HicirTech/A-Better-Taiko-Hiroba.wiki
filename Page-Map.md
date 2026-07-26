@@ -47,8 +47,11 @@ from it; keep the two in agreement.
 | FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |
 | Generated art | `imgsrc_mydon.php`, `imgsrc_titleplate.php`, `imgsrc_danlabel.php?taiko_no=T`, `imgsrc_dani.php?taiko_no=T&dan=N&img=0`, `imgsrc_tokenplate.php?id=`, `imgsrc_kisekae.php?cos=N&type=T` | Server-rendered and keyed by the card. `imgsrc_dani` and `imgsrc_danlabel` carry state that exists **nowhere in the HTML** |
 
-A missing or invalid parameter always renders the same page: heading `エラー`, body
-`パラメータが不正です。`. Recognise that shape rather than treating it as "page removed".
+Errors come as one page shape, heading `エラー`, with two bodies: `パラメータが不正です。` for a
+missing or invalid parameter (`rank_list.php` without `taiko_no`, `dan_detail.php` bare,
+`campaign_top.php` bare) and `指定されたページは存在しません。` for a page or value that does not
+exist (`dan_detail.php?dan=16`, `mypage_comment.php`). Recognise the shape rather than treating it
+as "page removed" — but the two bodies do distinguish "bad request" from "nothing there".
 
 ## Write edit pages and their ajax targets
 
@@ -77,10 +80,12 @@ Worth knowing, because it is where the endpoints and their fields are declared:
 
 | File | Covers |
 |---|---|
-| `js/corner/update.js` | The ↻ refresh — [Refreshing data](Refreshing-Data) |
+| `js/corner/update.js` | The ↻ refresh, all three plugins — [Refreshing data](Refreshing-Data) |
 | `js/corner/mydon.js` | Costume, favourite songs, my comment |
-| `js/corner/dialog.js` | Rename and title dialogs, and the shared result codes |
+| `js/corner/dialog.js` | The rename dialog and the shared result codes |
+| `js/corner/title.js` | The title `<select>` page (`mypage_title_edit.php`) and its result codes |
 | `js/corner/title_parts.js` | The title-parts composer |
+| `js/corner/setting.js` | `settingComp` — the settings form's serialise-and-append |
 | `js/corner/friend.js` | Follow and block |
 | `js/corner/battle.js` | Challenges and competitions |
 | `js/corner/score.js`, `js/common.js` | Score pages, shared helpers |

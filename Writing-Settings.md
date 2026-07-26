@@ -28,7 +28,8 @@ repeated fields are sent twice, and the server is content with that — a verifi
 this and returned `{"result":0,"errmsg":""}`.
 
 There is no way to derive this from the form alone. If a settings write ever starts returning `600`,
-compare against `settingComp` in the page's inline script before assuming a field changed.
+compare against `settingComp` — the jQuery plugin in `js/corner/setting.js`; the page's inline
+script only wires visibility — before assuming a field changed.
 
 ## Profile fields
 
@@ -39,8 +40,17 @@ compare against `settingComp` in the page's inline script before assuming a fiel
 | ◆プロフィール公開設定 | `open_status` | `0` 設定しない (default) / `1` 設定する |
 | ◆成績表示 | `disp_achievement` | `1` 表示する (default) / `0` 表示しない |
 | ◆成績表示のむずかしさ | `disp_achievement_type` | `0` 設定しない (default), `1` かんたん, `2` ふつう, `3` むずかしい, and おに / 裏おに |
-| ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | 設定しない / 設定する, then a radio choosing which difficulty's crown, score rank and best score are shown — values `1`–`4`, with the telling ids `ume` / `take` / `matsu` / `oni` (梅 easy, 竹 normal, 松 hard, 鬼) |
+| ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | 設定しない / 設定する, then a radio choosing which difficulty's crown, score rank and best score are shown — values `1`–`4`, with the telling ids `ume` / `take` / `matsu` / `oni` (梅 easy, 竹 normal, 松 hard, 鬼). **Conditionally rendered — see below** |
 | ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default) |
+
+**The ベストスコア section does not always render.** On the verified account the page carried it on
+2026-07-25 (its fields were part of the executed write) but **not on 2026-07-27**: no ◆ベストスコア
+heading, and none of `pull_chassis` / `disp_level_self` / `disp_level_chassis` /
+`pull_disp_level_chassis` anywhere in the DOM — while the page's inline script still wires
+`#pull_chassis` and the handler still appends `disp_level_self=0` / `disp_level_chassis=0` whenever
+the pulls do not read `1`, which with the section absent is always. What makes the section appear
+is unknown ([To be verified](To-Be-Verified)). A client must treat these fields as optional in the
+form and keep sending the appended zeros the handler sends.
 
 The country / region setting is display-only: Hiroba says it does not affect anything in the game or
 on the site.
