@@ -34,9 +34,9 @@ Song    (key: song_no)   title + genre(s)             ← select_song.php (catal
   thresholds and results) does not fit a score, and **having no dan is normal**
   ([Reading: dan and rankings](Reading-Dan-and-Rankings)). Its clear state — `none` plus the six
   combinations of 赤/金 tier × クリア/フルコン/ドンダフル achievement — comes from the **plate
-  image**, not from HTML: plates are byte-identical per `(dan, state)` across accounts, so a hash
-  dictionary reads them and a stamp classifier covers unseen hashes. The current dan is derived
-  as the highest stamped plate and cross-checked against the my-page label.
+  image**, not from HTML: the dan is read by matching the name's glyphs against measured
+  templates, the state from the stamp's structure. The current dan is derived as the highest
+  stamped plate and cross-checked against the my-page label.
 
 ## Score: one entity, three viewports
 
