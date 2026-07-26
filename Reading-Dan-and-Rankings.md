@@ -71,21 +71,27 @@ themselves, across six accounts:
   banner, 436×100); `img=2/3/4/9` all fall back to the default plate. There is no way to ask for
   a state an account has not earned — every plate has to come from an account that holds it.
 
-So reading the board needs no OCR:
+So reading the board needs no OCR, and no table of known images either — the site draws nineteen
+fixed names in a fixed font, which makes shape matching exact:
 
-1. **A hash dictionary first.** SHA-256 of the plate bytes → state, with the dan already known from
-   the URL. At most 19 × 7 = 133 entries; an unknown hash is "unknown", never a wrong answer.
-2. **A classifier as the fallback** for hashes not yet seen, judging only structure and what lies
-   inside it: the ink ring announces a stamp (blackFrac 0.265–0.271 against 0.021 unstamped,
-   whatever the background); inside the ring's central portion, where no background can reach,
-   the three axes separate cleanly — cool hues 0.065 vs ≤ 0.013 pick out the rainbow swirl, inner
-   whiteness ≥ 0.130 vs ≤ 0.081 splits the white swirl from the gold one, and red glyph counts of
-   4855+ vs ≤ 146 name the tier. A newly classified hash is appended, so the dictionary completes
-   itself.
-3. The label image resolves through its own dictionary to **(dan, clear tier)** — the styling
-   encodes both — and self-populates from friend and search rows, where the same information is
-   printed as text next to a fetchable label.
-4. The detail-page **derivation** (all conditions met on the best attempt) remains the independent
+1. **The dan comes from its name.** Measure the glyphs between the tomoe logo and the stamp,
+   normalise by their bounding box, and compare against nineteen measured templates. The name
+   region is untouched by the stamp, so one template per rank covers every state, and the named
+   ranks are covered too — an unstamped plate is fetchable for any dan on any account. Across every
+   collected plate a true match scored ≤ 0.30 where the nearest wrong one never came under 3.9.
+2. **The state comes from the stamp's structure.** The ink ring announces a stamp (blackFrac
+   0.265–0.271 against 0.021 unstamped, whatever the background); inside the ring's central
+   portion, where no background can reach, the three axes separate cleanly — cool hues 0.065 vs
+   ≤ 0.013 pick out the rainbow swirl, inner whiteness ≥ 0.130 vs ≤ 0.081 splits the white swirl
+   from the gold one, and red glyph counts of 4855+ vs ≤ 146 name the tier.
+3. **The label reads the same way**, against its own template set, because the 96×40 rendering is
+   different enough that plate templates cannot read it and vice versa. Its opaque silhouette is
+   identical whichever colour the text is drawn in, so one template per rank replaces one per
+   styling. Only the numbered ranks have templates: a named-rank label has never been reachable.
+4. **The label gives the dan, not the tier.** The styling does encode the tier, but the colour
+   bands of 赤フルコン and 金クリア run close and only one 赤フルコン label has ever been seen —
+   the plate for that dan states it exactly, so ask the plate.
+5. The detail-page **derivation** (all conditions met on the best attempt) remains the independent
    cross-check.
 
 ### A dan is its own thing, not a score
