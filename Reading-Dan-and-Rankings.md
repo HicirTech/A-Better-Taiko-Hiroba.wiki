@@ -43,10 +43,18 @@ themselves, across six accounts:
 - Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29–31 KB.
 - **The stamp encodes two dimensions**, exactly as the list rows print the tier as two words
   (`十段(金フルコン)`): the **合格 glyph colour is the 赤/金 tier**, and the **swirl is the
-  achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. Six passing states,
-  five confirmed by row text (`赤クリア` `赤フルコン` `金クリア` `金フルコン` `金ドンダフル`);
-  including 赤ドンダフル, a rainbow swirl with red glyphs. A dan-less account's row prints
-  `段位なし`.
+  achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. All six passing
+  states are confirmed by row text; a dan-less account's row prints `段位なし`.
+
+  This matches the game's own model, documented publicly on the
+  [譜面 wiki](https://wikiwiki.jp/taiko-fumen/%E6%AE%B5%E4%BD%8D%E9%81%93%E5%A0%B4): 赤合格 or
+  金合格 for the pass, and 銀枠 / 金枠 / 虹枠 for the frame — our "white / gold / rainbow swirl"
+  is that frame. Two consequences worth carrying into code:
+
+  - **The tier outranks the frame:** `銀枠赤 < 金枠赤 < 虹枠赤 < 銀枠金 < 金枠金 < 虹枠金`, so a
+    rainbow red pass is *worse* than a plain gold pass, and a better result overwrites a worse one.
+  - **玄人 / 名人 / 超人 / 達人 grade on the same two axes** as the numbered dan, so their plates
+    carry the same six stamps.
 - The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
   low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
   unpassed high-dan plate — a reader must find the stamp's structure, never "red pixels".

@@ -46,12 +46,15 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 ## Reading
 
-- **Dan plate reading covers all seven states; two things are still unseen.** Plates are
-  byte-identical across accounts per `(dan, state)`; the dictionary holds 55 of 133 possible
-  entries and the classifier separates the stamp's two dimensions with wide margins — see
-  [Dan and rankings](Reading-Dan-and-Rankings). Still unseen anywhere: the **row text for
-  赤ドンダフル** (the plate exists in pixels), and any **stamped named-rank plate (玄人–達人)**.
-  Also open: why 玄人–達人 (16–19) have no detail page.
+- **Named-rank plates (玄人–達人) cannot be collected, by construction.** The dictionary holds 74
+  of 133 possible entries; the missing block is dan 16–19 in every passing state, and the player
+  search cannot reach them: its `dan_id` filter stops at 十段 (`dan_id=16` returns nothing), and a
+  player whose highest dan is a named rank never appears under 十段. `rank_list.php` shows no
+  taiko numbers either. Public documentation says they grade on the same two axes, and the
+  classifier judges the stamp rather than the dan, so their plates will read correctly the day one
+  is seen — but the hashes need a named-rank account to arrive from.
+  → [Dan and rankings](Reading-Dan-and-Rankings)
+- **Why 玄人–達人 (16–19) have no `dan_detail.php` page** while the numbered dan do.
 - **Some accounts return no player-search row although their images serve fine.** Three of the
   sampled players answered `exec=1` searches with nothing while their plates and labels fetched
   normally — presumably a 公開設定 effect, unverified which setting does it.
