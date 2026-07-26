@@ -74,9 +74,11 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 - **What the サポート譜面 cell holds when it is on.** The flag exists only on
   `history_recent_score.php`, and every row ever captured has it off — the cell ships
   `blank_640.gif`. So "blank means off" is verified and "non-blank means on" is inference; the image
-  itself, and what makes it light up, are unseen. The reader treats any non-blank image as on and
-  deliberately keeps that cell out of the `status_10_` decoder, so an unfamiliar image cannot be
-  mistaken for an unknown option code. → [Reading: history](Reading-History)
+  itself, and what makes it light up, are unseen. It is **not** an unseen `status_10_` code — that
+  family has exactly 19 files and every one of them already means something
+  ([score detail](Reading-Score-Detail)) — so it comes from another image family. The reader treats
+  any non-blank image as on and deliberately keeps that cell out of the `status_10_` decoder.
+  → [Reading: history](Reading-History)
 - **Whether `crown_01` ever appears on a recent row.** The other three crown images were matched to
   states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
   chart was played, so it should read as played. Never observed.

@@ -37,15 +37,28 @@ Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and
 
 ## Crown states
 
-The crown class on each row encodes the clear state. Four states appear in the real genre-1 page:
+The crown image on each row encodes the clear state, as
+`crown_button_<state>[_<rank>]_640.png`:
 
 | Marker | Meaning |
 |---|---|
-| `crown_button_none` | not cleared / not played |
+| `crown_button_none` | not cleared / not played — the only one with no rank suffix |
 | `crown_button_played` | **played but not cleared** (distinct from `none`) |
 | `crown_button_silver` | cleared (silver) |
 | `crown_button_gold` | full combo (gold) |
-| `crown_button_donderful` | all-perfect (donderful) — *expected; confirm on a donderful row* |
+| `crown_button_donderfull` | all-perfect (donderful) — **two l's**, see below |
+
+**The top state is spelled `donderfull`.** `crown_button_donderful_8_640.png` is a 404 on the site;
+`crown_button_donderfull_8_640.png` is the real file. Nothing else on the site agrees with it — the
+detail page classes the same idea `dondaful_combo_cnt` and the profile `donderful_crown_count`, so
+every page gets its own spelling and a parser must translate rather than assume. This was verified
+the hard way: the parser refused a real genre page for an account that owns donderful crowns, and
+one refused row failed the whole genre. The verified account owns none, which is why no captured
+page and no fixture had ever contained the image.
+
+The suffix is the **score rank** on that chart, 2–8, with `0` where there is none (`played_0`,
+`gold_0` both occur). Cross-checked on one chart: the list served `crown_button_silver_6` and the
+same chart's detail page showed `best_score_rank_6`.
 
 > **Design note — do not inherit the bookmarklet's filter.** The bookmarklet kept only rows whose
 > crown was present and not `crown_button_none`, i.e. **silver-and-above only**, and only levels

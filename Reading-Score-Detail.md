@@ -64,6 +64,18 @@ contract the decoder implements.
 | Abekobe (inverted) | `a2` present | `abekobe` 0/1 |
 | Random | `a6` → `"10"` (kimagure), `a7` → `"01"` (detarame), else `"00"` | `random` |
 
+**The table is read off the icons themselves, not inherited from the bookmarklet.** Each speed icon
+literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a5` shows 4.0, `a25`
+shows 2.5, `a35` shows 3.5, `a10` shows 1.0, and `a11`–`a19` show 1.1–1.9. `a1` is a shuriken
+(ドロン), `a2` a left-right double arrow (あべこべ), `a6` **one** question mark (きまぐれ) and `a7`
+**two** (でたらめ).
+
+The `a` codes are exhausted: probing `status_10_a0` through `a30`, plus `a35`/`a40`/`a45`/`a50`,
+returns exactly those 19 files and 404 for everything else — `a8` and `a9` do not exist. So no
+unseen `a` code hides here, and in particular **サポート譜面 is not one of them**: every existing
+code already means something, so whatever the recent-plays page shows in that cell when the option
+is on comes from elsewhere. Samples are in `ai-context/reference/option-icons/`.
+
 Decoded into `PlayOptions { speed, doron, abekobe, random, supportChart }` — `supportChart` is
 null here, because this page never shows サポート譜面; only the
 [recent-plays page](Reading-History) exposes it. (The old bookmarklet's raw array order was
