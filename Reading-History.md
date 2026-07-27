@@ -108,10 +108,22 @@ and keep it out of the `status_10_` decoder — what it holds when it is *on* ha
   title alone is ambiguous for those songs, and a resolver must either narrow by another signal or
   decline to guess. The score lists carry the same play anyway; the recent page is a shortcut, not
   the only road.
+
+  **The genre suffix is that other signal, and it rescues one title in ten.** Only エンジェル
+  ドリーム separates: 153 is in both アニメ and ゲームミュージック while 433 and 1265 are both
+  ナムコオリジナル, so a suffix of `anime` or `game` resolves it and `namco` still does not. The
+  other nine collisions are namco against namco. The reason is visible in the numbers — every
+  second entry sits in 1257–1266, one batch of re-releases landing in the original's own genre, so
+  the suffix has nothing to divide. Narrowing must not manufacture certainty either: a hint that
+  leaves no candidate means the hint was wrong, so the title stays ambiguous with its full list
+  rather than resolving to whatever is left.
 - **No timestamp.** Recency is the row order, newest first, and nothing more.
-- **No genre number.** The only genre signal is the suffix on the title's font class
-  (`songNameFontnamco`, `songNameFontjpop`); the mapping from those names to the 1–8 genre numbers
-  is not settled here.
+- **No genre number, but the font class names one.** The only genre signal is the suffix on the
+  title's font class (`songNameFontnamco`, `songNameFontjpop`). Those are the same eight names the
+  score list's tabs use, so the [genre table](Reading-Score-List) turns a suffix into a number —
+  `jpop` is 1, `namco` is 6. Reading all eight genre pages found exactly one font class on each,
+  which is what makes the table safe to read in this direction too. A suffix outside the eight is
+  *no genre*, not a parse failure: Namco can add one before this table hears about it.
 
 An ura chart's level icon already says **5** — the ura badge (`li.songNameTable` with
 `icon_ura_640.png`) beside the title is decoration, not the difficulty.

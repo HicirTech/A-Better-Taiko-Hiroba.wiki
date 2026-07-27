@@ -25,6 +25,14 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
 - **Player** is keyed by taiko number. One Bandai Namco session can hold up to three players
   ([Authentication and accounts](Authentication-and-Accounts)); everything below hangs off one
   player and stays browsable offline.
+- **Profile** carries the player's two favourites as well, since my page is where both are displayed
+  ([favourite songs](Writing-Favorite-Songs)). They are shaped differently because the page gives
+  different things: `favoriteSong` is the one 大好きな曲 and is **nullable** — unset is an ordinary
+  state, and the block does carry the song number, so this one can be a reference. The お気に入り
+  folder arrives as **titles in page order and nothing else**, so it is stored as titles; turning
+  those back into numbers means the catalogue and its ten ambiguous titles
+  ([reading: history](Reading-History)), which is why a folder write reads its state from the
+  editor instead.
 - **Song** comes from the score lists — there is no readable catalogue page of its own. The
   catalogue changes when Namco adds or retires songs — occasional, never daily — so it is cached
   hard, and a re-read is **folded** into what is known rather than replacing it: identity is the
@@ -44,14 +52,17 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
 
 | Viewport | Page | Fills |
 |---|---|---|
-| List | `score_list.php?genre=N` | crown state only |
+| List | `score_list.php?genre=N` | crown state, and the score rank where the chart carries one — the same image name holds both |
 | Detail | `score_detail.php?song_no=S&level=L` | everything: crown, rank, high score, hit counts, play options |
 | Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
 
 Consequences the model must carry:
 
-- A score known only from the list is **legitimately partial** — crown present, the rest unknown.
-  Partial is a normal state, not an error.
+- A score known only from the list is **legitimately partial** — crown and score rank present, the
+  rest unknown. Partial is a normal state, not an error.
+- So the score rank sits on the score beside the crown, **not inside the record** the detail page
+  fills. A list reading knows the rank while knowing nothing about the high score or the counts;
+  putting the rank in the record would make a knowable value unreachable.
 - Sync fills detail only where the incremental decision says the chart changed; recent plays are the
   cheapest full-fidelity delta. Recency there is positional — the rows carry no timestamp; the only
   dated feed Hiroba has is the titles-obtained tab ([Reading: history](Reading-History)).
