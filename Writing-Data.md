@@ -31,11 +31,39 @@ Several forms post their **entire** field set, not just the changed field
 current values first" is not politeness, it is the difference between changing one thing and
 resetting the rest.
 
+### Choose, then save — Hiroba's staging pattern
+
+Wherever a write involves **picking** something, the choice and the save are two separate moves. The
+pick is an ordinary **GET** that writes the choice into the server-side session; the save is the POST
+that makes it permanent. Nothing in the POST's field list says a GET had to come first.
+
+| Write | The staging GET | Then |
+|---|---|---|
+| お気に入り folder, per slot | `favorite_song_select.php?song_no_<slot>=<id>&session_flg=1` | POST all 30 slots |
+| 大好きな曲, set | `portal_favorite_song_select.php?song_no=<id>&session_flg=1&bsf=0` | POST `song_no`, `bsf` |
+| 大好きな曲, clear | `portal_favorite_song_select.php?song_del=1` | POST with both fields empty |
+
+The picker pages (`select_song.php`, reached through the `form_data.php` handoff) exist only to
+produce those links, which is why they cannot be read as catalogues
+([score list](Reading-Score-List)).
+
+Two consequences, both learned by getting them wrong:
+
+- **A save without its staging succeeds and does nothing.** The folder answered
+  `{"result":0,"errmsg":"更新しました。"}` to a POST whose slot was never staged.
+- **Staging without its save also does nothing, and looks convincing.** After `song_del=1` the edit
+  page shows 未設定 — but leave without pressing 設定 and the choice is dropped. The edit page's own
+  rendering is the staged state, not the saved one, so it cannot be used as a read-back.
+
+So the read-back rule has a sharper form here: **the page you staged on is never the page that tells
+you whether it saved.**
+
 ## Every write endpoint
 
 Seven of these have been **executed and captured** — the refresh, the favourite folder, the
-costume, the title, the settings, the rename, and 大好きな曲 (recorded from a save performed by
-hand). The rest are read from the site's own forms and JavaScript:
+costume, the title, the settings, the rename, and 大好きな曲, which has now been driven both ways:
+set and cleared, each read back and put back. The rest are read from the site's own forms and
+JavaScript:
 endpoints and fields are certain, responses are what the site's code branches on. See
 [To be verified](To-Be-Verified) for what that leaves open.
 
@@ -144,6 +172,8 @@ Four writes were executed against a real account and recorded. Request bodies ar
 | `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
 | `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` (after staging) | `{"result":0,"errmsg":"更新しました。"}` |
+| `ajax/mypage_song.php` | `song_no=1383&bsf=0&_tckt=<32>` (after staging) | `{"result":0}` — the site alerts 設定を更新しました。and goes to `mypage_top.php` |
+| `ajax/mypage_song.php`, clearing | `song_no=&bsf=&_tckt=<32>` (after `song_del=1`) | the same; my page then reads 未設定 |
 | `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — and `{"result":600,"errmsg":"パラメータが不正です。"}` without them |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"Timm","value_name":"Timm","_tckt":"<fresh 32>"},…}` |
 

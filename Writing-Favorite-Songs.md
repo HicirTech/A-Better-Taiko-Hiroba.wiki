@@ -31,7 +31,7 @@ Three controls, all bound in the page's inline script:
 | Control | Class | What it does |
 |---|---|---|
 | 曲を選びなおすドン！ | `.songSelectButton` | retargets the form at `form_data.php` with `list_type=song` → `select_song.php` |
-| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1` — this is how you clear it |
+| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself |
 | 設定 | `.songChangeButton` | `favoriteSongComp()` → POST `ajax/mypage_song.php` with the three fields above |
 
 Same two-step shape as the folder: pick in `select_song.php`, which links back with
@@ -62,6 +62,28 @@ GET  mypage_top.php                        → where the handler sends you on su
 A successful save answers `{"result":0}` and nothing else — no `errmsg`, unlike the folder's
 `{"result":0,"errmsg":"更新しました。"}`. Two endpoints, two response shapes; do not write one
 parser for both.
+
+### Clearing it is two steps as well
+
+`song_del=1` reads like a one-step clear and is not. The GET **stages** an empty selection: the edit
+page comes back showing 未設定, with `#song_no` **and `#bsf`** both empty. Nothing has been saved.
+Leave the page without pressing 設定 and the staging is simply dropped — my page still shows the old
+song, and so does the edit page the next time it loads. An earlier note here called this GET the
+clear; it is the same two-step shape as everything else on this page.
+
+The clear is the ordinary save with an empty body:
+
+```
+GET  portal_favorite_song_select.php?song_del=1               ← stage the empty selection
+POST ajax/mypage_song.php   body: song_no=&bsf=&_tckt=<32>    ← save
+```
+
+`bsf` goes out empty because the staged page no longer carries a value for it — nothing computes it
+here either. The response is the usual `{"result":0}`, and my page then renders 未設定.
+
+Executed 2026-07-27: the favourite was cleared and set back to song 1383, reading my page back after
+each step. The clear left the お気に入り folder untouched, so this endpoint does not reach past its
+own field.
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 

@@ -10,10 +10,12 @@ answer onto the page it belongs to and delete the entry.
 
 ## Writing
 
-Seven endpoints have been executed and captured — the last of them, 大好きな曲, by recording a save
-performed by hand. Title parts, the four friend endpoints and everything under competitions have
-not; their contracts come from the site's JavaScript. Three of the seven that *were* run needed
-something the form did not show, so treat an unexecuted endpoint's field list as a hypothesis, not a
+Seven endpoints have been executed and captured. 大好きな曲 was the last to be settled and has since
+been driven directly, both set and cleared, each read back and put back. Title parts, the four
+friend endpoints and everything under competitions have not been run; their contracts come from the
+site's JavaScript. Four of the seven that *were* run needed something the form did not show — the
+newest being 解除, which the page's own script made look like a one-step clear and which turned out
+to need the save as well. Treat an unexecuted endpoint's field list as a hypothesis, not a
 specification. The friend and competition ones stay unexecuted on purpose: they affect other people.
 
 - **Title parts has never been executed.** The contract is fully read — `mode=titleparts` with
