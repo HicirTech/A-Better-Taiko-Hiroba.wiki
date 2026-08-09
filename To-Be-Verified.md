@@ -16,19 +16,15 @@ footing as unverified, not as verified-and-unlabelled.
 
 ## Writing
 
-Seven **areas** have been executed and captured, across **eight distinct endpoints** — the table on
-[writing data](Writing-Data) is the count that is true. 大好きな曲 was the last to be settled and has
-since been driven directly, both set and cleared, each read back and put back. Title parts, the four
-friend endpoints and everything under competitions have not been run; their contracts come from the
-site's JavaScript. Four of the seven areas that *were* run needed something the form did not show — the
-newest being 解除, which the page's own script made look like a one-step clear and which turned out
-to need the save as well. Treat an unexecuted endpoint's field list as a hypothesis, not a
-specification. The friend and competition ones stay unexecuted on purpose: they affect other people.
+Eight **areas** have been executed and captured, across **eight distinct write endpoints** — the
+table on [writing data](Writing-Data) is the count that is true. **Title parts** was the last to be
+settled: on 2026-08-09 it was written twice, composed and then cleared, each read back and put back.
+The four friend endpoints and everything under competitions have not been run; their contracts come
+from the site's JavaScript. Five of the eight areas that *were* run needed something the form did not
+show — title parts among them, whose inputs are named `newTitle10/11/12` and posted as
+`newTitle1/2/3`. Treat an unexecuted endpoint's field list as a hypothesis, not a specification. The
+friend and competition ones stay unexecuted on purpose: they affect other people.
 
-- **Title parts has never been executed.** The contract is fully read — `mode=titleparts` with
-  `newTitle1/2/3`, a part–connector–part shape, and its own result codes — but no write has been run,
-  so the response is unseen and it is unknown whether the composed title needs anything staged.
-  → [Title and name](Writing-Titles-and-Name)
 - **What the rename filter actually rejects, and after how long.** One candidate name was refused as
   不適切用語 and a second, differing only slightly, was accepted; players report the same message for
   renaming again too soon. Both a word list and an interval are plausible and neither is knowable
@@ -37,17 +33,25 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 - **What makes `check_ip_kisekae` / `check_ip_title` answer `true`.** Both have only ever answered
   `false`. Region-locked collaboration items are the likely trigger, which means reproducing it
   needs an item this account cannot use. → [Writing data](Writing-Data)
-- **`getStatus`, and why `detail._tckt` comes back fresh for `mode=name` but empty for
-  `mode=title`.** Both writes succeed either way. Filed as site behaviour to carry through, not as a
-  puzzle to solve — send `getStatus=1` as the page does, and re-GET a token when the response does
-  not give you one. → [Title and name](Writing-Titles-and-Name)
-- **Whether more writes hide fields outside the form.** Four of the seven executed areas did: the
+- **`getStatus`, and why `detail._tckt` comes back fresh for `mode=name` but empty for the other two
+  modes.** All three are executed now, and `mode=titleparts` is empty like `mode=title` — so the
+  fresh token is the rename's peculiarity, not the rule. Every mode succeeds either way. Filed as
+  site behaviour to carry through, not as a puzzle to solve — send `getStatus=1` as the page does,
+  and re-GET a token when the response does not give you one.
+  → [Title and name](Writing-Titles-and-Name)
+- **Whether more writes hide fields outside the form.** Five of the eight executed areas did: the
   folder needs staging GETs, the settings form needs two appended fields and five repeated ones, the
-  title's one field that matters has no `name` attribute at all, and 大好きな曲's 解除 still needs the
-  save after the clear. Read every submit handler before implementing its endpoint —
+  title's one field that matters has no `name` attribute at all, title parts posts its three inputs
+  under names the form does not carry, and 大好きな曲's 解除 still needs the save after the clear.
+  Read every submit handler before implementing its endpoint —
   [is the body the form?](Writing-Data#is-the-body-the-form) has the per-endpoint answer.
-- **Title parts:** how an empty part slot must be encoded (the form ships `0`), and whether
-  `mode=titleparts` shares the title result codes. → [Title and name](Writing-Titles-and-Name)
+- **Which of the seven non-`0` `titleparts` result codes the server actually uses.** The empty-slot
+  half of this entry is settled — the encoding is `0`, and all-zeros clears the title (*executed*) —
+  and `0` itself has now been seen come back twice. The other seven codes in `title_parts.js`
+  (`3`, `1`, `5`, `6`, `705`, `900`/`901`) remain branch labels nobody has watched arrive, so
+  "shares the title result codes" is still a reading of the JavaScript. A body naming a part the
+  account does not own would settle `5` cheaply and changes nothing when it is refused.
+  → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
   competition endpoints (`compe_create`, `compe_entry`, `challenge_*`). Read from JavaScript, never
   called — and they affect other people, so they stay uncalled until there is a reason.
@@ -63,6 +67,30 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   genuinely unknown**: the handler reads it off the form's own `action`, and no capture holds the
   form — the page that would host it, `mypage_comment.php`, answers 指定されたページは存在しません.
   Do not plan a fetch for the second; it has been tried. → [Writing data](Writing-Data)
+- **Whether one settings body can carry both a new course and a new star.** The server validates the
+  course/star pair against each other and answers `25 不明な値が設定されています。` when the star is
+  illegal for the course it currently holds (*executed*, see [settings](Writing-Settings)). The route
+  that worked was **two** writes — course first, then star — so nothing says whether a single body
+  changing both is validated against the course in that same body or against the stored one. It
+  matters because a UI that saves the whole form at once will send exactly that body. Settle it with
+  one write from a course/star pair that is illegal before and legal after, then read back.
+  → [Settings](Writing-Settings)
+- **Whether the `select_*` rule holds for the two pairs that have not been written.** The rule —
+  the server reads `select_<name>` and re-renders the plain-named hidden field from what it stored —
+  is executed on `default_difficulty_course` and `default_difficulty_star`, two independent pairs,
+  which is what makes it structural rather than a quirk. `double_song_disp` and
+  `default_difficulty_sort` have never themselves been written. There is no reason to expect a
+  different reading; `double_song_disp` is the one worth checking first, because it is the only pair
+  the page's own inline script keeps in step, so it is the only one whose hidden member could
+  plausibly be treated differently. → [Settings](Writing-Settings)
+- **Whether the costume set rule fires in reverse.** `$.checkCostumes` in `mydon.js` has two
+  branches: a きぐるみ in `costume_1` zeroes slots 2–5, and **any** of slots 2–5 zeroes `costume_1`.
+  Only the forward direction has been executed — and it was executed against the server, which
+  applied it regardless of the body ([writing data](Writing-Data)). The restore write cannot settle
+  the reverse: it posted `costume_1=0` beside four pieces, so a server applying the second branch
+  would have written the `0` the body already carried. Settle it with one write that sets a single
+  piece while `costume_1` holds a non-zero set, then reads all eight fields back.
+  → [Writing data](Writing-Data)
 
 ## Reading
 
@@ -182,19 +210,6 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   with these same pages after a new song, tone or ura chart ships.
   → [Rewards and unlocks](Reading-Rewards)
 
-- **Whether the settings endpoint still wants a `pull_chassis` key.** The ◆ベストスコア表示 mystery
-  itself is **settled** — the block is commented out in the served markup, see
-  [settings](Writing-Settings) — but the one executed settings write predates that change and carried
-  the block's two fields. Today's page cannot produce them. One executed write from the current page
-  settles whether their absence matters. → [Settings](Writing-Settings)
-- **What the settings endpoint does with a disagreeing hidden / `select_*` pair.** Four settings ship
-  twice — a hidden field holding the server's current value and a `select_*` holding the user's
-  choice — and every executed write so far sent them agreeing, so which one the server reads is
-  unknown. [Settings](Writing-Settings) calls this the interesting question on that page, and the
-  advice built on top of it ("set both") is a guess for three of the four pairs. Settle it with one
-  executed write that changes `select_default_difficulty_course` while leaving
-  `default_difficulty_course` at the server's value, then read back. → [Settings](Writing-Settings)
-
 ## Session and accounts
 
 - **What actually ends a session.** The cookie lasts 30 days, but a session was already dead the
@@ -230,8 +245,9 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   a step behind the server: the title handler's field is `newTitle`, while an older note said
   `setTitle`, and only executing it settled that.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
-  because it changes a real account. Seven areas have been done: the refresh, the favourite folder,
-  the costume (twice), the title, the settings, the rename, and 大好きな曲. The last was first
-  recorded by driving the site's own controls by hand; it has since been driven directly, set and
-  cleared, which is what showed that it needs no staging step. Each was captured, read back, and
-  restored to its previous value.
+  because it changes a real account. Eight areas have been done: the refresh, the favourite folder,
+  the costume, the title, the **title parts**, the settings, the rename, and 大好きな曲. Each was
+  captured, read back, and restored to its previous value. Executing something does not always
+  confirm what the wiki said about it: the costume writes contradicted this wiki's own account of
+  the set rule, and the settings writes retired the "set both members of a pair" advice by showing
+  that the hidden member is never read at all.

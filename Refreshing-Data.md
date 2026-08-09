@@ -21,21 +21,44 @@ deliberate user action, and it blocks the page while it runs.
 | Plugin | POSTs | Body | Timeout | Bound where |
 |---|---|---|---|---|
 | `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, the costume page, the two favourite editors and every reward catalogue; `a[id="ScoreUpdate"]` on the score list and score detail pages — 23 bindings across the captures of this account |
-| `UpdatePlayer` | `ajax/update_player.php` — **does not exist** | `_tckt` | 3 s | nowhere — no capture calls it |
+| `UpdatePlayer` | `ajax/update_player.php` — **does not exist** (executed: Apache 404) | `_tckt` | 3 s | nowhere — no capture calls it |
 | `UpdateBattle` | `ajax/update_score.php` — the same endpoint | `_tckt` | 3 s | `a[id="BattleUpdate"]` on `compe_top.php` — **confirmed in the capture**, which both renders the anchor and binds `$( '#renew' ).find( 'a[id="BattleUpdate"]' ).UpdateBattle();` |
 
-**There is only one refresh.** `ajax/update_player.php` answers a plain Apache **404** — "The
-requested URL /ajax/update_player.php was not found on this server" — so `UpdatePlayer` is dead code
-that ships but has nothing behind it. That 404 was seen in a live session and **no response was
-logged**, so it rests on a single unrecorded observation; the supporting half of it is solid, though,
-because `UpdatePlayer(` does not occur in any of the 59 captured pages. Every ↻ on the site posts
-`update_score.php`: my-page's anchor is *named* `UserUpdate` but is bound to `UpdateScore`, and the
-competition corner's `UpdateBattle` posts the same endpoint with a shorter timeout. Do not build a
-"refresh profile" action on the dead one.
+**There is only one refresh.** *Executed 2026-08-09* — a POST of `_tckt=<32 chars>` to
+`ajax/update_player.php`, with the `X-Requested-With` header the site always sends:
+
+```
+404   text/html; charset=iso-8859-1   220 bytes
+<h1>Not Found</h1><p>The requested URL /ajax/update_player.php was not found on this server.</p>
+```
+
+So `UpdatePlayer` is dead code that ships but has nothing behind it. This used to rest on a single
+live-session observation with no response body kept; that hedge is gone — the request was made and
+the response recorded. The supporting half was always solid: `UpdatePlayer(` does not occur in any of
+the 59 captured pages. Every ↻ on the site posts `update_score.php`: my-page's anchor is *named*
+`UserUpdate` but is bound to `UpdateScore`, and the competition corner's `UpdateBattle` posts the
+same endpoint with a shorter timeout. Do not build a "refresh profile" action on the dead one.
 
 `_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses. Note
 that the plugin reads it from the page, not from the anchor, so it takes whatever the page happens to
 have and posts an empty string when the page has none.
+
+### "No such endpoint" and "the site refused me" look different on the wire
+
+Worth its own line, because nothing else in this wiki says it. Both of the refusals this project has
+executed come back as `text/html`, and a client can tell them apart without guessing:
+
+| | Status | Content type | Size | Body |
+|---|---|---|---|---|
+| **Apache 404** — the URL does not exist | 404 | `text/html; charset=iso-8859-1` | 220 B | `<h1>Not Found</h1>`, no Japanese, none of the site's chrome |
+| **The site's error shell** — the URL exists and refused | **200** | `text/html; charset=utf-8` | 2296 B | `<h1>エラー</h1>` + a bare table, a Japanese message, no `#login_form` |
+
+The second was produced by omitting `X-Requested-With` on a POST to `ajax/update_score.php`
+([writing data](Writing-Data)); the first is `update_player.php` above. The distinction is useful:
+*nothing there* means stop and correct the URL, *refused* means the URL is right and the request was
+wrong. The charset alone separates them, and so does the size by an order of magnitude. Neither is
+JSON, and only one of them has a failing status — which is why the rule everywhere here is **check
+the content type, not the status code**.
 
 ### Not every page can refresh
 
@@ -72,7 +95,8 @@ nothing is wired: the site does not offer you a refresh of someone else's data.
 
 ### The response
 
-One refresh has been executed, posted from `score_list.php?genre=1` with that page's own token:
+One *successful* refresh has been executed, posted from `score_list.php?genre=1` with that page's own
+token and the `X-Requested-With` header:
 
 ```
 POST ajax/update_score.php     body: _tckt=<32 chars>
@@ -93,8 +117,17 @@ column is our reading of it, which is not the site's words:
 
 Both `705` and `901` are **JS-only**: no server response carrying either has ever been captured, from
 this endpoint or any other. Across every executed write on this wiki the only non-zero results ever
-seen are `600` from `ajax/mypage_other.php` and `1` from a rejected rename
-([Writing data](Writing-Data)).
+seen are `600` and `25`, both from `ajax/mypage_other.php`, and `1` from a rejected rename
+([Writing data](Writing-Data#result-codes-are-per-endpoint)). `25` is the newest of the three —
+2026-08-09, a well-formed settings body the server refused for an illegal *combination* of two
+fields; see [settings](Writing-Settings) for the pair and the sequence.
+
+**That table is not the whole answer space, and this page used to write as if it were.** It lists
+four `result` values, which presumes a JSON body and an HTTP 200. Both presumptions are now known to
+fail at these endpoints: this very endpoint answers **200 with an HTML error page** when
+`X-Requested-With` is missing, and its dead twin answers a **404 with HTML**. A client must decide
+"is this JSON at all?" before it can reach the question "which `result` is it?" — so read the branch
+table above as *what to do once you have JSON*, not as the set of things that can come back.
 
 `705` is also not specific to refreshing. **Eight of the ten** saved site scripts handle a `705`;
 only `score.js` and `logout.js` do not. `battle.js` gives `ajax/challenge_respond.php` the
@@ -123,5 +156,7 @@ as anything the refresh endpoint says about itself — and do not expect every e
 - `result: 705` is the signal to re-GET the page for a fresh `_tckt`, not to retry the same POST.
 
 What is still unknown here: whether the site rate-limits repeated refreshes and what it returns when
-it does; what an empty-token POST answers; and what `705` and `901` look like on the wire. None of
-those is worth provoking. They are collected in [To be verified](To-Be-Verified).
+it does; what an empty-token POST answers; what `705` and `901` look like on the wire; and whether
+every ajax endpoint refuses a missing `X-Requested-With` the way this one does — one endpoint has
+been tested. None of those is worth provoking. They are collected in
+[To be verified](To-Be-Verified).

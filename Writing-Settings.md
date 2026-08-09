@@ -34,6 +34,10 @@ body = <the form serialised>
 repeats are sent twice and the server is content with that: a verified write did exactly this and
 returned `{"result":0,"errmsg":""}` (*executed*).
 
+(A snapshot taken with `tools/edge-capture/settings-write.mjs` reports **24 pairs over 23 names**
+instead. Same form, one pair fewer: the tool drops `_tckt`, which is session material and never goes
+to disk. The two numbers are not a disagreement.)
+
 There is no way to derive this from the form alone. If a settings write ever starts returning `600`,
 compare against `settingComp` before assuming a field changed.
 
@@ -54,17 +58,21 @@ select exists:
 So `formObj.find('select[name=…]').val()` is `undefined` for both pulls, `undefined != 1`, and the
 handler appends `&disp_level_self=0&disp_level_chassis=0` — **on today's page, always**, because the
 condition that would suppress them can no longer be met. Keep sending them; they are part of a body
-the server has accepted. But read the next paragraph before treating that as the contract.
+the server has accepted.
 
-One consequence for the record: the executed write that established this contract ran on
-2026-07-25, when the ◆ベストスコア block was still rendered, so **its body carried a `pull_chassis`
-key** that today's page cannot produce. It almost certainly did *not* carry a `disp_level_self` pair
-from the form: `serialize()` emits a radio group only when one is checked, and in the markup that
-survives — the commented-out block on today's capture — **none of the four radios carries `checked`**.
-If July's page was the same, `settingComp` appended `disp_level_self=0` then for the same reason it
-does now, and the July and today bodies differ by exactly one key, `pull_chassis`. That "if" is not
-settleable: the July markup is not on disk. Whether the server still wants a `pull_chassis` key is
-therefore **unverified**. One executed write from today's page settles it.
+**`pull_chassis` is not required.** *Executed 2026-08-09*: several writes were posted from today's
+page, whose body cannot contain a `pull_chassis` key at all, and they were accepted —
+`{"result":0,"errmsg":""}`. The only rejection among them was a `25` for a value the server
+disliked, never a complaint about the body's shape. The two appended `disp_level_*=0` fields are
+sufficient on their own; nothing has to be invented to stand in for the commented-out block, and the
+first write from today's page is no longer an experiment — it has been made.
+
+For the record only: the write that first established this contract ran on 2026-07-25, when the
+◆ベストスコア block was still rendered, so **its body did carry a `pull_chassis` key**. It almost
+certainly did not carry a `disp_level_self` pair from the form — `serialize()` emits a radio group
+only when one is checked, and in the markup that survives none of the four radios carries `checked` —
+so July's body and today's most likely differ by exactly that one key. The July markup is not on
+disk, so that stays a reconstruction; it no longer decides anything.
 
 ## What the page's inline script actually does
 
@@ -82,13 +90,52 @@ and the difference matters when you build a body by hand.
 4. **It constrains the star list by the chosen course**, in `difficlutyMenu()`: it disables the star
    options a course cannot have (かんたん loses 6–10, ふつう loses 8–10, むずかしい loses 9–10) and
    **force-selects star `0`** whenever the current star is out of range, and in the `0` / `99` /
-   default branches. It runs on `window.load` and on every course change.
+   default branches. It runs on `window.load` and on every course change. **The server enforces the
+   same rule** — see [the course/star pair is validated server-side](#the-coursestar-pair-is-validated-server-side)
+   below. This is the one piece of the inline script a hand-built body cannot afford to skip.
 
-## Set both fields? Only for one of the four pairs
+## The server reads `select_*`; the hidden field is output, not input
 
-Four settings ship as a `select_*` control beside a plain hidden field. The old advice here —
-"set both, mirroring what the page's JavaScript does" — is right for one pair and **wrong for the
-other three**, and it described behaviour that does not exist.
+Four settings ship as a `select_*` control beside a plain hidden field of the same name. This used to
+be the open question on this page, and the two readings it offered — that the server takes `select_*`
+and treats the hidden field as the *previous* value, or that `applicable_flg=1` chooses which family
+it reads — are **both wrong**. The answer is simpler than either.
+
+*Executed 2026-08-09*, on two independent pairs:
+
+| Write | Response | Fields that moved on read-back |
+|---|---|---|
+| `select_default_difficulty_course` → `4`, hidden `default_difficulty_course` left at the server's `0` | `{"result":0,"errmsg":""}` | **both members** → `4` |
+| hidden `default_difficulty_star` → `5` alone, select left exactly as served | `{"result":0,"errmsg":""}` | **none — zero fields** |
+| `select_default_difficulty_star` → `5` (course now `4`) | `{"result":0,"errmsg":""}` | **both members** → `5` |
+
+So: **the server reads `select_*`, and the plain-named hidden field is something it renders from
+stored state — its output, not its input.** Writing the hidden member alone moves nothing; the
+`result: 0` on that middle row is an accepted-and-ignored body, not a write. Writing the select moves
+both, because the hidden field is re-rendered from the value the select just stored. Two pairs, one
+of them a deliberate `--raw-only` control that changed zero fields, makes this a structural rule
+rather than a quirk of the course pair.
+
+What to do, then:
+
+- **Write `select_<name>`.** That is the field the server reads.
+- **Carry the hidden member back exactly as served.** It is part of a body the server accepts and it
+  costs nothing; sending it changed is harmless, but sending it *unchanged* keeps the body the shape
+  the site produces.
+- **All four pairs are safe to offer in a UI.** The old advice here — do not write
+  `default_difficulty_course`, `_star` or `_sort` at all from a client — rested entirely on the fear
+  that an agreeing pair could overwrite a setting the user never touched. That risk does not exist:
+  the hidden field is never read. The advice is withdrawn.
+- A **disagreeing** pair is no longer an unknown shape either: all three rows above sent one, and the
+  server simply took the select every time.
+
+**Useful the other way round, too.** Because the server re-renders the hidden field from what it
+stored, that hidden field is a **trustworthy read of the current setting** on a fresh page load — it
+is the stored state, not a leftover of what the page last posted. This is a writing page, but it is
+the cleanest read of these four settings the site offers.
+
+Which member the *page* keeps in step is still worth knowing, because it explains why the two ever
+disagree:
 
 | Pair | Does the script sync the hidden field? |
 |---|---|
@@ -98,28 +145,15 @@ other three**, and it described behaviour that does not exist.
 | `default_difficulty_sort` ← `select_default_difficulty_sort` | **No** |
 
 *Captured*: the inline script contains exactly one `.val(...)` assignment into a hidden field, and it
-targets `#double_song_hidden`. Nothing ever writes `default_difficulty_course`, `_star` or `_sort`.
+targets `#double_song_hidden`. Nothing ever writes `default_difficulty_course`, `_star` or `_sort` —
+which is why, on the site's own bodies, those three go out with a hidden member that lags the user's
+pick. The server not reading it is what makes that harmless.
 
-Which means: for those three, the **hidden field keeps whatever the server rendered**, while the
-user's pick lives only in the `select_*` — and the body carries both. What the server does with a
-disagreeing pair is **unverified**, and it is the interesting question on this page. The likeliest
-readings are that the server takes `select_*` and treats the hidden as the previous value, or that
-`applicable_flg=1` selects which family it reads. Settle it with one executed write that changes
-`select_default_difficulty_course` while leaving `default_difficulty_course` at the server's value,
-then read the page back and see which one moved.
-
-Until then, do not write these three at all from a client. Sending both members agreeing sounds
-safe, and for a field the user *is* changing it is — but the site never produces that shape, and if
-the server reads the hidden field as the previous value, agreeing means **overwriting a setting the
-user did not touch** with whatever the page happened to render. Three folder defaults are not worth
-that. Change the one pair whose behaviour is known (`double_song_disp`), leave these three exactly as
-the page served them, and settle the question with the experiment above before offering them in a UI.
-
-For `double_song_disp`, a hand-built body must do what the script does: **set both members to the new
-value.** The hidden field is `<input type="hidden" id="double_song_hidden" name="double_song_disp">`
-— *its id and its name differ*, the same trap the title pages set — and the script copies
-`select_double_song_disp`'s value into it on every change. Set one and not the other and you send a
-disagreeing pair, which is the shape nobody knows the server's reading of.
+For `double_song_disp`, keep doing what the script does and **set both members to the new value.**
+The hidden field is `<input type="hidden" id="double_song_hidden" name="double_song_disp">` — *its id
+and its name differ*, the same trap the title pages set. The `select_*` rule above was proved on the
+two `default_difficulty_*` pairs; `double_song_disp` and `_sort` have not themselves been written, and
+there is no reason to expect a different reading, but matching the site exactly costs nothing here.
 
 One more thing a hand-built body has to carry deliberately. The inline script re-enables
 `select_double_song_disp` at load, which implies the server sometimes ships it `disabled`, and a
@@ -127,6 +161,32 @@ disabled control is omitted by `serialize()`. Today's capture has no `disabled` 
 so this has never been seen — but a client that serialises the served markup without running the
 page's JavaScript would, in that state, silently drop the field. Build the pair explicitly rather
 than trusting a serializer.
+
+## The course/star pair is validated server-side
+
+*Executed 2026-08-09.* Posting `select_default_difficulty_star=5` while
+`default_difficulty_course` stood at `0` (設定しない) came back:
+
+```json
+{"result":25,"errmsg":"不明な値が設定されています。再度設定してください。"}
+```
+
+and nothing moved. Setting the course to `4` (おに) first — accepted, `result: 0`, both course
+members moved — and then posting the same `select_default_difficulty_star=5` was accepted too.
+
+So the inline script's `difficlutyMenu()`, which disables the star options a course cannot have and
+force-selects star `0` when the current star is out of range, **is not only a convenience: it is a
+preview of a check the server also runs.** Two consequences for anything that builds a body by hand:
+
+- A body the site's own UI could never have produced **can be rejected**. Apply the same
+  course→star constraint before posting, or expect `25`.
+- **Order matters when you change both.** Course first, then star: the pair is validated against the
+  course the server currently holds, not against the one further along in the same body. (Whether a
+  single body carrying both a new course and a new star passes is **untested** — the executed route
+  was two writes.)
+
+`25` is also the first result code this project has ever seen come back from this site beyond `0`,
+`1` and `600`. See the code table below.
 
 ## Profile fields
 
@@ -207,11 +267,12 @@ so `serialize()` emits `default_tone_setting` twice — the hidden's value first
 That is why the form has 25 pairs but 24 names. It works today because the last value wins in PHP.
 
 **Send it twice anyway, the way the form does.** Sending it once is the tidier body and it has never
-been sent: the one executed write at this endpoint carried the duplicate, and the only failure this
-endpoint has ever returned is `600 パラメータが不正です` for a body it did not like. Deviating from
-the sole known-good shape at the endpoint that holds the cabinet's play defaults is not worth the
-tidiness. If you want to send it once, make that its own executed experiment with a full read-back,
-not a detail of some other change.
+been sent: every executed write at this endpoint — July's and 2026-08-09's alike — carried the
+duplicate and was accepted, while the failures this endpoint has returned are `600 パラメータが不正です`
+for a body it did not like and `25` for a value it did not like. Deviating from the known-good shape
+at the endpoint that holds the cabinet's play defaults is not worth the tidiness. If you want to send
+it once, make that its own executed experiment with a full read-back, not a detail of some other
+change.
 
 **These are the same options the score pages report.** `op1`–`op4` map one-to-one onto the
 `PlayOptions` model (speed / doron / abekobe / random) that
@@ -228,8 +289,9 @@ directions: the score page says what you played with, this form says what you wi
 | | `default_difficulty_star` + `select_default_difficulty_star` | `0` (default), `99`, then `1`–`10` |
 | | `default_difficulty_sort` + `select_default_difficulty_sort` | `0` (default), `99`, `1` いつもどおり, `2` 未クリア優先, `3` 未フルコンボ優先, `4` 未ドンダフルコンボ優先 |
 
-See the pairing section above before writing any of the four: only the first pair is kept in sync by
-the page.
+Write the `select_*` member of any of these four; the plain-named field beside it is the server's
+own rendering of the stored value, not an input. See
+[the server reads `select_*`](#the-server-reads-select_-the-hidden-field-is-output-not-input) above.
 
 The 双打 setting is the one on this page with a stated side effect: turning it on makes 双打譜面 songs
 appear in the cabinet's folders and readable on Hiroba, their scores are excluded from the
@@ -239,7 +301,7 @@ one.
 One thing this page does *not* have: a `setting` field. `setting` is the form's `name` attribute
 (`<form name="setting" method="post" action="ajax/mypage_other.php">`), not something you post.
 
-## What a verified write did
+## What the executed writes did
 
 *Executed 2026-07-25.* Flipping `voice` from `1` to `0` and posting the whole set as above:
 
@@ -250,6 +312,25 @@ One thing this page does *not* have: a `setting` field. `setting` is the form's 
 The read-back showed `voice=0` and every other field untouched — no collateral reset, unlike the
 costume form. Writing the original set back restored it field for field. (That write's field set
 included the ◆ベストスコア block, which the page has since commented out; see above.)
+
+*Executed 2026-08-09*, from today's page — each write snapshotted first, read back after, and
+restored:
+
+| Change | Response | Fields that moved |
+|---|---|---|
+| `voice` `1` → `0` | `{"result":0,"errmsg":""}` | `voice`, and nothing else |
+| `select_default_difficulty_course` → `4` | `{"result":0,"errmsg":""}` | both `default_difficulty_course` members |
+| hidden `default_difficulty_star` → `5` alone | `{"result":0,"errmsg":""}` | none |
+| `select_default_difficulty_star` → `5`, course `0` | `{"result":25,"errmsg":"不明な値が設定されています。再度設定してください。"}` | none |
+| `select_default_difficulty_star` → `5`, course `4` | `{"result":0,"errmsg":""}` | both `default_difficulty_star` members |
+| whole set restored in **one** POST | `{"result":0,"errmsg":""}` | every changed field back at once |
+
+Three things this re-confirms or settles. **Single-field writes have no collateral effect at this
+endpoint** — the `voice` result reproduces July's on a page whose markup has since changed, and the
+`select_*` writes moved only their own pair. **A whole-set restore works in a single POST**; it does
+not need one request per field. And the restore was checked by an **independent re-read** of the form
+afterwards, which was byte-identical to the pre-write snapshot — this endpoint gives back exactly
+what you put in it.
 
 ## Result codes — one endpoint, twenty-two codes, one behaviour
 
@@ -262,11 +343,22 @@ it is barely a table at all:
 | `1`–`14`, `24`, `25`, `26`, `600`, `705`, `900`, `901`, `999` | **All twenty-two branches do the same thing**: `alert(data.errmsg)`. The handler distinguishes none of them. |
 | anything else | Gives up with a generic 失敗しました。 |
 
-So **`errmsg` is the contract here**, not the number. The only failure code ever observed is `600`
-パラメータが不正です。 A client should surface `errmsg` verbatim and must not map settings codes onto
-the meanings the [title or rename endpoints](Writing-Titles-and-Name) give the same numbers — at
-those endpoints `1` means "no title selected" and "input rejected" respectively, and neither is what
-`1` means here. See [result codes are per endpoint](Writing-Data#result-codes-are-per-endpoint).
+Two of those twenty-two have now been seen come back:
+
+| `result` | `errmsg` | Seen |
+|---|---|---|
+| `600` | パラメータが不正です。 | posting the plain serialised form (*executed*) |
+| `25` | 不明な値が設定されています。再度設定してください。 | a star the current course cannot have (*executed 2026-08-09*) |
+
+`25` is the first result this project has observed anywhere on this site outside `0`, `1` and `600`;
+every other code in the table is still only a branch label in `js/corner/*.js`. It is also the first
+evidence that a code here can mean something specific — the value was rejected, not the request
+shape — even though the handler treats it identically to the other twenty-one.
+
+So **`errmsg` is the contract here**, not the number. A client should surface `errmsg` verbatim and
+must not map settings codes onto the meanings the
+[title or rename endpoints](Writing-Titles-and-Name) give the same numbers — at those endpoints `1`
+means "no title selected" and "input rejected" respectively, and neither is what `1` means here. See [result codes are per endpoint](Writing-Data#result-codes-are-per-endpoint).
 
 Note also that `705` — stale `_tckt` everywhere else on the site — arrives here as just another
 `errmsg` alert. A client should still special-case it and re-GET the page for a fresh token rather
@@ -277,18 +369,20 @@ than retrying.
 - Read the whole form first. Posting a partial field set risks resetting everything you did not
   send to a default.
 - Send the two appended fields (`disp_level_self=0`, `disp_level_chassis=0`) and the five repeats, or
-  expect `600`.
-- **Know that the body you can build today is not the body that was verified.** The one accepted
-  write carried `pull_chassis`; today's page has no such control, so a body built from today's form
-  is one key short of the only shape the server is known to have accepted. That is not a reason to
-  invent the key — inventing fields is how you get `600` — but it is a reason to treat the first
-  settings write from today's page as an experiment, with the full previous field set stored and a
-  read-back, rather than as a routine change.
+  expect `600`. Do **not** add a `pull_chassis` key: today's page cannot produce one and the server
+  does not want one (*executed*).
+- **For a `select_*` / hidden pair, write the `select_*`** and post the hidden member back as served.
+  Writing the hidden member alone does nothing at all — including nothing visible in the response,
+  which is still `result: 0`.
 - Validate against the option values above before posting; the site accepts only these. Do not
-  generate tone ids as a range.
-- Read back after the POST and compare, as [Writing data](Writing-Data) requires.
+  generate tone ids as a range. **And validate the course/star pair against each other** — the server
+  does, and answers `25`.
+- Read back after the POST and compare, as [Writing data](Writing-Data) requires. `result: 0` here is
+  **not** proof that anything changed: the write of a hidden pair member returned `0` and moved zero
+  fields (*executed*).
 - Store the previous values — this form is the easiest place to make a change the user did not
-  intend, and the easiest to undo if you kept them.
+  intend, and the easiest to undo if you kept them. Undoing is cheap: the whole snapshot goes back in
+  **one** POST, verified field for field (*executed*).
 - The site's daily 定期メンテナンス is **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`).
   その他設定・編集 is **not** among the operations the FAQ says are blocked then — unlike the rename,
   the costume, the title and both favourite writes ([writing data](Writing-Data)). Whether this

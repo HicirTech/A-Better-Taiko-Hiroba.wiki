@@ -46,14 +46,32 @@ from JavaScript and are unexecuted. Do **not** blindly retry a POST — a duplic
 double-apply. Keep the rate conservative.
 
 **Send `X-Requested-With: XMLHttpRequest`.** Without it the ajax endpoints answer **HTTP 200 with an
-HTML error page** — `エラー / リクエストされたページは存在しません` — instead of JSON. A client that
-checks only the status code will read a success that never happened, and a JSON parser will throw on
-markup. Check the content type, not the status. *Live-session, no artifact kept*: the comparison was
-made while logged in and nothing on disk records the response body, so **which** endpoints were tried
-that way, and whether every ajax endpoint behaves so, is not recoverable from the evidence. The
-project treats it as settled and every client here sends the header. `tools/edge-capture/poke-ajax.mjs`
-keeps a `no-xrw` flag for exactly this comparison — but it POSTs for real, so re-establishing this
-means picking an endpoint whose write you are willing to make, and keeping the response this time.
+HTML error page** instead of JSON. *Executed 2026-08-09*, on `ajax/update_score.php`, with a valid
+`_tckt` in the body and the header omitted:
+
+```
+200   text/html; charset=utf-8   2296 bytes
+<h1>エラー</h1> + a bare <table>:  リクエストされたページは存在しません
+#login_form: absent
+```
+
+That is the site's own error shell ([page map](Page-Map)), served at status **200** with a
+`text/html` content type. A client that checks only the status code will read a success that never
+happened, and a JSON parser will throw on markup. **Check the content type, not the status.** The
+exact message is now quotable rather than paraphrased, and this is the first time the shell has been
+seen from an ajax endpoint rather than a page GET.
+
+**The rejected request did not perform the write.** The response is the error shell, not the
+endpoint's own `{"result":0,"back_url":…}`, so the handler was never reached and no refresh was
+spent. State that as what it is: an **inference from the body**, not something the site says. It
+matters because it makes the experiment cheap — `tools/edge-capture/poke-ajax.mjs` keeps a `no-xrw`
+flag for exactly this comparison and it does POST for real, but on the one endpoint it has been
+aimed at the POST cost nothing. The earlier instruction here, to re-establish this by picking an
+endpoint whose write you were willing to make, has been carried out; the answer is above.
+
+Still unchecked: **one** endpoint has been tested this way. Whether every ajax endpoint refuses the
+same way, and whether an endpoint that *does* reach its handler would still write, is unknown. Every
+client here sends the header.
 
 ## Is the body the form?
 
@@ -65,16 +83,28 @@ will send the wrong thing.
 
 | Write | Body is the form? | What the handler actually does | Source |
 |---|---|---|---|
-| My Don costume | **Yes** | `changeMydon` posts `$(this).serialize()` unchanged, to the pre-check and then to the save | `mydon.js` |
+| My Don costume | **Yes** | `changeMydon` posts `$(this).serialize()` unchanged, to the pre-check and then to the save | `mydon.js` + **executed** |
 | Donder name (rename) | **Yes** | `profileUpdate` posts `$(this).serialize()` | `dialog.js` |
 | Title | No | `titleComp` builds `{newTitle, _tckt, mode, getStatus}` — and `#newTitle` **has no `name` attribute**, so serialising the form would omit the only field that matters | `title.js` + captured `title-edit.html` |
-| Title parts | No | the handler reads the three slots **by id** and posts them under different names | see [titles and name](Writing-Titles-and-Name) |
+| Title parts | No | the handler reads the three slots **by id** and posts them under different names | JS + **executed** — see [titles and name](Writing-Titles-and-Name) |
 | Settings | No | `settingComp` posts `serialize()` **plus** two fields the form does not contain and five it repeats | `setting.js` |
 | 大好きな曲 | No | `favoriteSongComp` builds `{song_no, bsf, _tckt}` from three ids | `mydon.js` |
 | お気に入り folder | No | `myfavoriteComp` reads `#song_no_1` … `#song_no_30` by id and builds a 31-key object | `mydon.js` |
 
-All seven rows are read from site JS. The two **Yes** rows are the only places where "serialise the
-form and post it" is a correct implementation; everywhere else, read the handler.
+The two **Yes** rows are the only places where "serialise the form and post it" is a correct
+implementation; everywhere else, read the handler.
+
+**Five of the seven rows still rest on site JS alone. Two no longer do.** Executed 2026-08-09:
+
+- **Costume** — `tools/edge-capture/costume-write.mjs` posted exactly the eight-field set the form
+  serialises (plus `_tckt`) to the pre-check and then to the save, and the server accepted both and
+  wrote the value. The **Yes** is now an observation, not a reading of `mydon.js`.
+- **Title parts** — a body of `newTitle1`/`newTitle2`/`newTitle3` was understood and applied, which
+  is the point of the **No**: the form's inputs are *named* `newTitle10/11/12`, so serialising it
+  would have sent names the server has never been shown to accept.
+
+The other five rows say what the site's client would send; nothing has watched the server answer a
+body built the other way.
 
 ### Choose, then save — Hiroba's staging pattern
 
@@ -141,11 +171,13 @@ you whether it saved.**
 
 ## Every write endpoint
 
-Seven **areas** have been executed and captured — the refresh, the favourite folder, the costume,
-the title, the settings, the rename, and 大好きな曲 — across **eight distinct endpoints** and
-**eleven recorded request/response shapes** over ten rows (the table further down lists them). The rest are read
-from the site's own forms and JavaScript: endpoints and field names are certain, responses are only
-what the site's code branches on. See [To be verified](To-Be-Verified) for what that leaves open.
+Eight **areas** have been executed and captured — the refresh, the favourite folder, the costume,
+the title, the **title parts**, the settings, the rename, and 大好きな曲 — across **eight write
+endpoints** and **sixteen recorded request/response shapes** over fourteen rows (the table further
+down lists them). A ninth URL has been POSTed and is not a write endpoint at all:
+`ajax/update_player.php` answers a plain Apache 404. The rest are read from the site's own forms and
+JavaScript: endpoints and field names are certain, responses are only what the site's code branches
+on. See [To be verified](To-Be-Verified) for what that leaves open.
 
 | Area | POST | Body | Details |
 |---|---|---|---|
@@ -163,7 +195,7 @@ what the site's code branches on. See [To be verified](To-Be-Verified) for what 
 | Block / unblock | `ajax/friend_block_on.php` / `ajax/friend_block_off.php` | `taiko_no`, `_tckt` | [Friends](Friends-and-Players) |
 | Challenges | `ajax/challenge_send.php`, `ajax/challenge_respond.php`, `ajax/challenge_cancel.php` | see the page | [Competitions](Competitions-and-Challenges) |
 | Competitions | `ajax/compe_create.php`, `ajax/compe_entry.php`, `ajax/compe_cancel.php`, `ajax/compe_cancel_create.php` | see the page | [Competitions](Competitions-and-Challenges) |
-| Refresh score data | `ajax/update_score.php` (`update_player.php` is dead code — reported 404, response never logged) | `_tckt` | [Refreshing data](Refreshing-Data) |
+| Refresh score data | `ajax/update_score.php` (`update_player.php` is dead code — an executed POST answers a plain Apache 404) | `_tckt` | [Refreshing data](Refreshing-Data) |
 | Add a card | `card_add.php` | `accessCode`, `_tckt` | [Authentication](Authentication-and-Accounts) |
 
 `battle.js` (on disk since 2026-08-09) names **seven** endpoints, not two: `compe_create`,
@@ -241,7 +273,8 @@ alongside their slot; do not treat one as a site-wide key. *Captured.*
   anything not newly chosen will be taken off.
 
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
-other slots". *Site JS for the branch; executed for the `false` case, twice.*
+other slots". *Site JS for the branch; executed for the `false` case, every time it has been sent —
+`true` has never been seen.*
 
 ### The set rule, and when it is applied
 
@@ -276,27 +309,51 @@ inside `changeCostume`'s click handler, right after the clicked anchor's id is w
 — and from nowhere in the submit handler. *Site JS: the function is defined once and called once in
 `mydon.js`; captured: the costume page's inline script does not call it either, and `resetMydon`
 restores the `def_*` values without it.*
-That matters more than it sounds: it means the rule is a **client-side courtesy applied while you
-browse**, and a POST driven directly can carry any combination it likes straight to the server.
+That matters more than it sounds: the client rule is a **courtesy applied while you browse**, so a
+POST driven directly can carry any combination it likes **in the body** — but the body is not the
+outcome. **The server applies the set rule to what it stores regardless of what you send**, and the
+next paragraphs are the executed proof. Do not read "the client check is skippable" as "the rule is
+skippable".
 
 Two mechanisms, then, not one:
 
-- **The client rule** clears the other slots the moment you pick, so the body you would have sent
-  from the page is already consistent.
-- **The server rule** is separate and stricter than the body it was given. Executed: a directly
-  driven POST setting `costume_1=36` while carrying `costume_2…5` **unchanged** (`59/68/37/126`) —
-  a body `checkCostumes` would never have produced — was accepted, and the read-back came back with
-  all four at `0`, ぷちキャラ included. The server applied the set rule itself.
+- **The client rule** clears the other slots the moment you pick, so the body the page would have
+  sent is already consistent with what the server is going to store.
+- **The server rule** is separate, and it **ignores the body**. *Executed 2026-08-09*: a directly
+  driven POST set `costume_1` from `0` to `36` (an owned きぐるみ) while carrying
+  `costume_2=59&costume_3=68&costume_4=37&costume_5=126` — the four slots' **correct current
+  values**, a body `checkCostumes` would never have produced. The server accepted it, and the
+  read-back showed `costume_1=36` with all four others at **`0`**, ぷちキャラ included.
 
-So it cuts both ways: a set clears the four pieces, and any piece clears the set — and **ぷちキャラ
-is cleared too**, being `costume_5` inside the `case 1` list. If the arcade treats a petit chara as
+**Sending the other slots does not protect them.** This is the sharpest correction on the page. The
+rule is not "a write that omits a field clears it" — the fields were sent, at their right values,
+and were cleared anyway. There is no body you can construct that keeps them. The only defence is
+procedural:
+
+```
+snapshot all eight fields  →  write  →  read all eight back  →  write the old values back if needed
+```
+
+**The clear fires on *equipping*, not on *writing*.** *Executed*: the restore posted `costume_1=0`
+alongside the four original non-zero slots and **cleared nothing** — all five came back to their old
+values in a **single POST**. So the trigger is "**the `costume_1` you post** is non-zero", which
+mirrors `checkCostumes`'s own `if (value == 0) return;` guard, and **undo is one request**, not a
+two-step dance of unequipping first and re-dressing after.
+
+What is executed here is the `case 1` direction only: a set clears the four pieces, and **ぷちキャラ
+is cleared too**, being `costume_5` inside that list. The other direction — *any piece clears the
+set* — is still **site JS only**. The restore cannot settle it: it posted `costume_1=0` alongside
+four pieces, and a server applying `case 2…5` would have written the same `0` the body already
+carried, so the two hypotheses predict identical outcomes. If the arcade treats a petit chara as
 compatible with a set, the web does not.
 
 Colours are untouched by any of this — `color_body` / `color_limb` / `color_face` are separate
-fields, and a colour-only write leaves all five costume slots alone (executed).
+fields. *Executed*: a `color_face` `8`→`3` write moved **exactly one field**, with all five costume
+slots left alone.
 
-The pre-check is about something else entirely. `check_ip_kisekae` answered `false` in both writes,
-and "IP" reads as *intellectual property*: players report costumes refused with
+The pre-check is about something else entirely. `check_ip_kisekae` has answered `false` on every
+write it has preceded, including the きぐるみ one that went on to clear four slots — so it says
+nothing about the set rule. "IP" reads as *intellectual property*: players report costumes refused with
 「ご利用の国・地域では使用できません」, so collaboration items appear to be region-locked and this is
 the call that detects it. A UI that wants to warn before the user commits has to apply
 `checkCostumes` itself for the set rule, and rely on the pre-check only for the licensing one.
@@ -361,28 +418,45 @@ Result codes, from `mycommentComp` (*site JS*, none observed):
 
 ## What a captured write actually looks like
 
-**Eleven distinct request/response shapes** across eight endpoints have been executed against a real
-account and recorded — the ten rows below, plus a second shape at `ajax/mypage_other.php` (a
-`result: 0` with the appended fields and a `600` without them). That is a count of *distinct shapes*,
-not of requests: `ajax/mypage_song.php` was sent three times and `ajax/check_ip_kisekae.php` twice,
-each time with the same shape, so more requests were made than there are rows.
-Request bodies are `application/x-www-form-urlencoded`; every response came back
-`application/json`. Tokens and names are redacted here; field names are not.
+**Sixteen distinct request/response shapes** across nine URLs have been executed against a real
+account and recorded — the fourteen rows below, of which the `ajax/mypage_other.php` row carries
+three (`result: 0` with the appended fields, `600` without them, and `25` for a field combination the
+server rejects). That is a count of *distinct shapes*, not of requests: `ajax/mypage_song.php` was
+sent three times, `ajax/check_ip_kisekae.php` more than once, and `ajax/mypage_other.php` many times,
+each with an already-listed shape, so far more requests were made than there are rows.
+
+Request bodies are `application/x-www-form-urlencoded`. **Responses are not all JSON.** Fourteen of
+the sixteen shapes are `application/json`; two are `text/html`, and those two are the whole reason
+this page says to check the content type:
+
+| | Status | Content type |
+|---|---|---|
+| Endpoint missing (`update_player.php`) | **404** | `text/html; charset=iso-8859-1` |
+| Endpoint refusing (no `X-Requested-With`) | **200** | `text/html; charset=utf-8` |
+
+**Status catches neither reliably; content type catches both.** One rejection is HTML at a non-200
+status, the other is HTML at 200 — a client keyed on `status === 200` calls the first a failure and
+the second a success, and is wrong twice. Tokens, names and card numbers are redacted here; field
+names are not.
 
 | Endpoint | Body sent | Response |
 |---|---|---|
 | `ajax/update_score.php` | `_tckt=<32>` | `{"result":0,"back_url":"https://donderhiroba.jp/score_list.php?genre=1"}` |
+| `ajax/update_score.php`, **no `X-Requested-With`** | `_tckt=<32>` | **200 `text/html; charset=utf-8`, 2296 bytes** — the site's error shell, `<h1>エラー</h1>` + bare table, リクエストされたページは存在しません, no `#login_form`. Not JSON, and the endpoint's handler was never reached — inferred from the shell, see above |
+| `ajax/update_player.php` | `_tckt=<32>` | **404 `text/html; charset=iso-8859-1`, 220 bytes** — a plain Apache `<h1>Not Found</h1>`, not the site's shell. The endpoint does not exist |
 | `ajax/check_ip_kisekae.php` | the whole costume field set | `{"result":false}` |
 | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | `{"result":0,"errmsg":"更新しました。","_tckt":""}` |
 | `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
+| `ajax/change_mydon_profile.php`, **`mode=titleparts`** | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`** | `{"result":0,"mode":"titleparts","detail":{"value":"","value_name":"<the composed title>","_tckt":""},"err_reason":0,"err_message":""}` — note `detail.value` is the **empty string**, where `mode=title` returns a number ([titles and name](Writing-Titles-and-Name)) |
+| `ajax/change_mydon_profile.php`, **`mode=titleparts` clearing** | all three slots `0` | the same shape with `"value_name":""` — my page's title goes blank |
+| `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"<new name>","value_name":"<new name>","_tckt":"<fresh 32>"},…}` |
 | `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` (after staging) | `{"result":0,"errmsg":"更新しました。"}` |
 | `ajax/mypage_song.php` | `song_no=1383&bsf=0&_tckt=<32>` — **no staging needed** | `{"result":0}` — the site alerts 設定を更新しました。and goes to `mypage_top.php` |
 | `ajax/mypage_song.php`, clearing | `song_no=&bsf=&_tckt=<32>` — **no `song_del=1` needed** | the same; my page then reads 未設定 |
-| `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — and `{"result":600,"errmsg":"パラメータが不正です。"}` without them |
-| `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"<new name>","value_name":"<new name>","_tckt":"<fresh 32>"},…}` |
+| `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — `{"result":600,"errmsg":"パラメータが不正です。"}` without them — and `{"result":25,"errmsg":"不明な値が設定されています。再度設定してください。"}` for a field combination the server refuses |
 
-Six lessons came out of doing it, each of which would have been a bug in this project:
+Seven lessons came out of doing it, each of which would have been a bug in this project:
 
 - **`result: 0` does not mean the value was written.** The favourite-folder save returns success
   whether or not the slots were staged first. Sent without staging, it changes nothing and still
@@ -397,13 +471,19 @@ Six lessons came out of doing it, each of which would have been a bug in this pr
 - **The body is not the form** — for five of the seven writes; see the table above. Serialising the
   settings form and posting it returns `result: 600`; the page's handler appends two fields that are
   not in the form and repeats five that are. Read the submit handler, not just the markup, for
-  **every** endpoint: **four of the seven executed areas** turned out to need something the form does
+  **every** endpoint: **five of the eight executed areas** turned out to need something the form does
   not show — the folder (staging GETs), the settings (appended and repeated fields), the title (the
-  one field that matters has no `name` at all), and 大好きな曲's 解除 (which the page's own script
-  makes look like a one-step clear and which still needs the save).
-- **A write can change fields you did not ask it to.** Setting `costume_1` while posting the other
-  four slots unchanged came back with `costume_2…5` reset to `0`. Read back the **whole** field set
-  after a write, not just the field you meant to change, and keep the whole previous set for undo.
+  one field that matters has no `name` at all), the title parts (inputs named `newTitle10/11/12`,
+  posted as `newTitle1/2/3`), and 大好きな曲's 解除 (which the page's own script makes look like a
+  one-step clear and which still needs the save).
+- **A write can change fields you did not ask it to, and sending them does not save them.** Setting
+  `costume_1` while posting `costume_2…5` at their **correct current values** came back with all four
+  reset to `0`. The server does not read those fields as instructions; it re-derives them. Read back
+  the **whole** field set after a write, not just the field you meant to change, keep the whole
+  previous set, and expect to have to write it back.
+- **Not every answer is JSON, and not every failure has a failing status.** The two `text/html`
+  responses above are both rejections, at 404 and at 200. Branch on the content type first, parse
+  second.
 - **A field name from a form is not the field name the server wants.** The title endpoint takes
   `newTitle`; the `setTitle` in the form is a button state that is never posted. Posting it returns
   a validation-shaped error that points at the wrong thing. The title-parts form does the same in
@@ -414,7 +494,9 @@ Six lessons came out of doing it, each of which would have been a bug in this pr
 
 **There is no site-wide result table, and the same number means different things at different
 endpoints.** Everything below is *site JS* unless a row says otherwise: these are the codes the
-site's own handler branches on. Only `0`, `1` and `600` have ever been observed coming back.
+site's own handler branches on. **Only `0`, `1`, `25` and `600` have ever been observed coming
+back**; `25` is the newest, first seen at the settings endpoint on 2026-08-09. Every other number on
+this page is a branch label in `js/corner/*.js` that nobody has watched arrive.
 
 `1` alone means "no title selected" at the title endpoint, "a validation rejection carrying
 `err_message`" at the rename endpoint, "this song is not unlocked" at 大好きな曲, "the comment is too
@@ -452,7 +534,12 @@ which has been on disk since 2026-08-09. The same eight codes as the title write
 `0`, `3`, `1` 称号**が**選択されていません — the same wording as the title endpoint, *not*
 称号パーツが…, which an earlier version of this page had — `5` 選択した称号パーツは獲得していません,
 `6`, `705`, `900`/`901`. Only `5` is worded for parts. This was the weakest claim on the page until
-that file was read; it is now among the better-evidenced ones.
+that file was read; it is now among the better-evidenced ones — and **`0` is observed**, twice, on
+2026-08-09: once composing a title from three slots and once clearing it with all three at `0`. The
+response is the profile-endpoint shape (`mode`, `detail`, `err_reason`, `err_message`), not the
+`errmsg` shape. The other seven codes remain site JS. See
+[titles and name](Writing-Titles-and-Name) for what `detail` carries and why a composed title cannot
+be restored through `mode=title`.
 
 **Settings — `settingComp` in `setting.js`.** The handler branches on **twenty-two** codes —
 `1`–`14`, `24`, `25`, `26`, `600`, `705`, `900`, `901`, `999` — and **treats every one of them
@@ -462,8 +549,15 @@ this endpoint **`errmsg` is the contract**, not the number:
 | `result` | Meaning |
 |---|---|
 | `0` | Saved — the site alerts a fixed 設定を更新しました。and navigates, ignoring `errmsg` (**observed**: `errmsg` came back empty) |
-| any of the 22 | Show `errmsg`. The only one observed is `600` パラメータが不正です。 |
+| any of the 22 | Show `errmsg`. Two are now **observed**: `600` パラメータが不正です。and `25` 不明な値が設定されています。再度設定してください。 |
 | anything else | The site gives up with 失敗しました。 |
+
+`25` is worth its own note, because it is a different *kind* of rejection from `600`. `600` is what a
+malformed body gets — the wrong field set. `25` is what a **well-formed body with an illegal
+combination** gets: this endpoint validates fields against each other, not only one at a time, so a
+hand-built body can be refused for a pair that disagrees even when every field is individually a
+legal value. See [settings](Writing-Settings) for which pair, and for the executed sequence that
+turned the same value from refused into accepted.
 
 **大好きな曲 — `favoriteSongComp` in `mydon.js`.** Five branches, and `1` here is about unlocking:
 
@@ -499,7 +593,10 @@ disagrees. Surface it to the user as a partial success.
 - Read back after every write, **on the page that displays the saved state** — which is often not the
   edit page. Treat "not changed on read-back" as a failure, not a success, and `result: 3` as partial.
 - Store the previous value — the whole field set, where the form posts all of it — so every write is
-  undoable.
+  undoable. At the costume endpoint this is not a precaution but the **only** mechanism: the server
+  clears the other slots whatever the body says, and the snapshot is what puts them back.
+- **Check the content type of every response before parsing it.** Two executed rejections came back
+  as HTML, one of them at status 200.
 - No blind retry. One POST per intended change.
 - **Expect a daily window in which most of these are refused.** *Captured*, `other-faq.html`:
   定期メンテナンス runs **AM 5:00–AM 7:00 JST every day**, and the FAQ names what cannot be done then

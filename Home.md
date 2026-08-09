@@ -18,7 +18,9 @@ site's own HTML or posted to its own ajax endpoints.
 
 A claim on these pages is *meant* to say what it rests on, in one of four classes, strongest first:
 
-1. **Executed** — a request this project sent, with its body and its response recorded.
+1. **Executed** — a request this project sent, with its body and its response recorded. The records
+   live beside the captures, under `reference/executed-writes/`, and are **not published** for the
+   same reason the captured pages are not: they are writes made against a real account.
 2. **Captured** — read off something saved under `reference/`: **59** HTML pages in
    `hiroba-pages/` (three of them another player's), **10** scripts in `site-js/`, **12** crown
    icons, **19** `status_10_` option icons, **119** dan plate and label images, and a nine-file dump
@@ -29,6 +31,16 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
 
 Where a claim carries no class, that is a defect rather than a fifth class — read it as unverified
 and go and check it.
+
+**The ladder is worth having because claims climb it.** A round of executed writes on 2026-08-09
+moved several of this wiki's statements from rung 4 to rung 1: that title parts posts
+`newTitle1/2/3` and needs nothing staged, that the settings endpoint reads the `select_*` member of
+a paired field and never the hidden one, that the costume set rule is the *server's* and not the
+page script's, and that `ajax/update_player.php` really is a 404. Two of those arrived as
+corrections rather than confirmations — the costume rule is worse than the wiki described, and the
+"set both members" advice on the settings page was withdrawn outright. A claim read out of
+`js/corner/*.js` is a good hypothesis and nothing more, and the useful thing about saying so on
+every page is that it tells you which claims are worth the cost of an executed request.
 
 Where a page relies on the JavaScript rather than an observed call, it says so. Where something is
 unverified, the page marks it rather than dropping it. **[To be verified](To-Be-Verified) is the
@@ -68,14 +80,19 @@ Two habits follow, and they are the useful part:
   exactly that. A page that survives someone re-deriving its numbers is worth more than one that
   sounds certain.
 
-**Writes have been executed, not just read.** Seven **areas** — the ↻ refresh, the favourite folder,
-the My Don costume, the title, the settings, the rename, and 大好きな曲 — across **eight distinct
-endpoints** and **eleven recorded request/response pairs** over ten rows, each captured, read back, and restored to
-its previous value. 大好きな曲 has since been driven programmatically **both ways, set and cleared**,
-with the bodies and responses captured; it is no longer a save performed by hand. Several of those
-writes corrected something this wiki had wrong — that a `result: 0` means the value was written,
-that the POST body is the form, that a field name on a form is the field name the server wants. See
-[Writing data](Writing-Data).
+**Writes have been executed, not just read.** Eight **areas** — the ↻ refresh, the favourite folder,
+the My Don costume, the title, the **title parts**, the settings, the rename, and 大好きな曲 — across
+**eight write endpoints** and **sixteen distinct request/response shapes** over fourteen rows, each
+captured, read back, and restored to its previous value. A ninth URL has been POSTed and turned out
+not to be a write endpoint at all: `ajax/update_player.php` answers a plain Apache 404. **Those
+numbers are re-derived from the table on [Writing data](Writing-Data)** — that page owns them, and
+they are counts of *shapes*, not of requests, since several endpoints were sent repeatedly with an
+already-listed shape.
+
+Several of those writes corrected something this wiki had wrong — that a `result: 0` means the value
+was written, that the POST body is the form, that a field name on a form is the field name the
+server wants, and, newest, that sending a field at its correct value protects it (at the costume
+endpoint it does not).
 
 The pages were written from sessions on a maintainer's own account (region Hong Kong, which is how
 we know the JP server accepts overseas accounts), plus one other player's public pages, sampled
@@ -166,8 +183,9 @@ Nineteen pages besides this one.
   **Nineteen** live `ajax/*.php` write endpoints are named across this wiki — title / title parts /
   name (one endpoint, three `mode`s) and its pre-check, My Don and its pre-check, settings, the two
   favourites, follow and unfollow, block and unblock, three challenge endpoints, four competition
-  endpoints, and the ↻ refresh itself. (A twentieth name, `ajax/update_player.php`, answers 404 and
-  is dead code.) Outside that count sit `card_add.php`, which is not an ajax endpoint; the profile
+  endpoints, and the ↻ refresh itself. (A twentieth name, `ajax/update_player.php`, is dead code:
+  an **executed** POST answers a plain Apache 404, `text/html; charset=iso-8859-1`, not the site's
+  own error shell.) Outside that count sit `card_add.php`, which is not an ajax endpoint; the profile
   comment, whose endpoint URL is genuinely unknown; and `mypage_kisekae_favorite_save.php`, a GET
   carrying state that has never been fetched.
 

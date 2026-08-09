@@ -43,12 +43,16 @@ browser. Both are in [Authentication and accounts](Authentication-and-Accounts) 
 | Incremental | — | Not a rate limit but the main lever: fetch only what changed, using the score-list crown+score fingerprint to decide whether a detail page is worth re-fetching |
 | Resumable | — | An interrupted run picks up where it stopped, not from the start |
 
-**403 and 429 are guesses about a service we have never seen refuse anything.** The only non-200
-anyone has *reported* from Hiroba is a 404 on `ajax/update_player.php`, and even that response was
-never logged — nothing on disk holds a non-200 from this site at all. A lost session comes
-back as the login page, and a bad User-Agent comes back as **HTTP 200** with a shell page — both look
-like success to anything watching status codes. So a client that only watches for 403/429 may well be
-watching the wrong signal. Treat *any* unexpected response shape — a login page where data was
+**403 and 429 are guesses about a service we have never seen refuse anything.** Exactly one non-200
+has ever come back, and it is not a refusal: a plain Apache **404** on `ajax/update_player.php`, an
+endpoint that does not exist — executed and recorded on 2026-08-09. Neither status has ever been
+seen from a request the site declined to serve.
+
+**And the refusals it does make arrive as 200.** A lost session comes back as the login page. A bad
+User-Agent comes back as a shell page. An ajax POST without `X-Requested-With` comes back as the
+site's error page — that one is executed and recorded too. All three are HTTP 200, and all three
+look like success to anything watching status codes. So a client that only watches for 403/429 is
+watching a signal this site has never sent. Treat *any* unexpected response shape — a login page where data was
 expected, the browser-recommendation shell, a truncated body — as the stop condition, and keep the
 numeric statuses as one case among several.
 

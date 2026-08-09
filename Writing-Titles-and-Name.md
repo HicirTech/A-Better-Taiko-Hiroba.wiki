@@ -134,8 +134,8 @@ Anything outside this set falls through to a generic 更新に失敗しました
 ## Combine title parts — `mode=titleparts` on `mypage_titleparts_edit_sp.php`
 
 称号パーツ設定 — a **custom title**, built rather than picked. Captured 2026-08-09 as
-`title-parts-edit.html`; before that date every claim in this section was unverified, and several
-were wrong.
+`title-parts-edit.html`, and **executed the same day**: before 2026-08-09 every claim in this section
+was unverified, and several were wrong.
 
 ### Which file builds this write, and what it posts
 
@@ -169,8 +169,10 @@ field names anyway, but they agreed by luck rather than by evidence.
 [ part ] [ connector ] [ part ]
 ```
 
-Three slots. *Captured*, they are **hidden `<input>` elements, not `<select>`s**, and the form's
-`name` and the element's `id` disagree:
+Three slots, and that order — part, connector, part — is **confirmed by execution**, not only by the
+page's id order; see [what the executed writes did](#what-the-executed-writes-did). *Captured*, they
+are **hidden `<input>` elements, not `<select>`s**, and the form's `name` and the element's `id`
+disagree:
 
 | Slot | Element | Chosen from | Picked by |
 |---|---|---|---|
@@ -200,7 +202,9 @@ $('.title_parts_comp_1').text('(なし)');           // and _2, _3
 
 **So this page cannot be read for the current composition** — it is a blank composer every time. An
 older live-session note recorded the three slots holding `1380 / 3 / 1380`; the capture does not
-reproduce that, and the load-time reset says it cannot. Read the composed title from my page.
+reproduce that, and the load-time reset says it cannot. Read the composed title from my page — as a
+display string, which is all there is: the write's response carries no id either, so
+[the part ids are unrecoverable once written](#what-the-executed-writes-did).
 
 ### The parts and the connectors
 
@@ -214,10 +218,14 @@ reproduce that, and the load-time reset says it cannot. Read the composed title 
 
 - **Parts** are per account. The captured account owns **four** entries: `0` (なし), `1380`
   2021赤銀二段, `1716` 2024赤銀初段, `1842` 2025赤銀三段. `0` means an empty slot, and it is a real
-  list entry rather than a special case.
+  list entry rather than a special case — *executed*, the server accepts `0` in every slot and
+  all-zeros clears the title.
 - **Connectors: 47**, and the number is now confirmed rather than assumed. Values run `0`–`46`
   contiguously: `0` (なし), `1` (スペース), `2` は, `3` が, `4` な, `5` で, … `44` ←, `45` ⇔,
   `46` ※.
+- **Connector `1` is a full-width space.** *Executed*: the label reads `(スペース)`, and what the
+  server renders into the title is `　` (U+3000), not an ASCII space. The labels say what a connector
+  *is called*, not what it emits.
 
 `clicPart` and `clicConnect` are defined in the page's inline script. `clicConnect` assigns
 `#newTitle2` directly; `clicPart` instead registers a jQuery `delegate` on `ul.part_no_1` /
@@ -238,6 +246,83 @@ version of this section still cited `title.js`; that was the stale reading corre
 Nothing else — no `setTitle`, no `getStatus`, even though the form ships both. This is the second
 endpoint where the form's field names and the posted field names differ; see
 [Writing data](Writing-Data).
+
+### What the executed writes did
+
+*Executed 2026-08-09.* This write had never been made by this project; it has now been made twice,
+and read back on my page both times. The body was posted **directly, with no staging of any kind** —
+no filter POST back to the page, no `parts_chng`, no pre-check, nothing but the five fields above:
+
+```
+POST ajax/change_mydon_profile.php
+body: newTitle1=1380&newTitle2=1&newTitle3=1716&_tckt=<token>&mode=titleparts
+
+{"result":0,"mode":"titleparts",
+ "detail":{"value":"","value_name":"2021赤銀二段　2024赤銀初段","_tckt":""},
+ "err_reason":0,"err_message":""}
+```
+
+My page's title changed to `2021赤銀二段　2024赤銀初段` immediately. So both halves of the old
+caution here are settled: the response is known, and **a composed title needs nothing staged.**
+
+Four things the response tells you.
+
+**`detail.value` is the empty string — a composed title has no id.** Compare `mode=title` at the same
+endpoint, which answers `"value":791`. This is the most consequential fact on this page, because of
+what it lines up with:
+
+- the composer page [zeroes its three slots on load](#the-page-always-opens-empty), so it cannot be
+  read for the current composition;
+- my page shows the composed title only as a **display string** (`2021赤銀二段　2024赤銀初段`);
+- and the write's own response carries no id either.
+
+**There is therefore no read path anywhere on the site back to the three part ids.** Once a composed
+title is set, nothing will tell you which parts and which connector made it. A client that writes one
+must **persist `newTitle1/2/3` itself, at write time**, or the composition is unrecoverable — it can
+only be rebuilt by a human recognising the string. Do not plan to re-read it later.
+
+**Slot order is part, connector, part** — confirmed by execution, not just by the page's id order:
+`newTitle1=1380` (2021赤銀二段), `newTitle2=1` (the connector), `newTitle3=1716` (2024赤銀初段)
+produced exactly that reading order.
+
+**Connector `1`, labelled `(スペース)`, is a full-width space `　` (U+3000)**, not an ASCII space.
+`value_name` came back with U+3000 between the two parts. Anything matching a my-page title back
+against part labels — which is the only matching available, per the paragraph above — has to expect
+the full-width character.
+
+**`detail._tckt` is empty here too**, with `err_reason: 0` and `err_message: ""`.
+
+### Clearing a composed title, and the empty-slot encoding
+
+*Executed 2026-08-09.* One request settled both:
+
+```
+body: newTitle1=0&newTitle2=0&newTitle3=0&_tckt=<token>&mode=titleparts
+
+{"result":0,"mode":"titleparts","detail":{"value":"","value_name":"","_tckt":""},
+ "err_reason":0,"err_message":""}
+```
+
+My page's title became empty.
+
+- **`0` is the empty-slot encoding**, as the form's `value=0` default implied and as the `0` (なし)
+  entry in the parts list implied. The server accepts it in every slot.
+- **All zeros is "clear the title"**, and `value_name` comes back `""`.
+
+That closes the gap the previous section opens. A composed title has no id and so cannot be restored
+with `mode=title`, but it *can* be cleared — you do not have to keep an ordinary title id in reserve
+just to have a way out.
+
+### The route back, executed
+
+Restoring an ordinary title over a composed one was done this way, and it worked:
+
+1. `POST ajax/check_ip_title.php` with `mode=title&newTitle=791` → `{"result":false}`
+2. `POST ajax/change_mydon_profile.php` with `mode=title`, `newTitle=791`, `_tckt` →
+   `{"result":0,"mode":"title","detail":{"value":791,"value_name":"…","_tckt":""},"err_reason":0,"err_message":""}`
+
+My page showed the ordinary title again. This is the executed backing for the live-session note below
+that `mode=title` replaces a composed title: the two really are alternatives for one profile slot.
 
 ### Browsing the parts
 
@@ -293,12 +378,12 @@ what gets saved.
 ### Result codes
 
 *Site JS, `titlepartsComp` in **`title_parts.js`** — the file this page loads, on disk since
-2026-08-09. Eight codes, the same set as the title write. Every row below is a branch the site's
-handler takes; **none has been seen come back.***
+2026-08-09. Eight codes, the same set as the title write. Every row is a branch the site's handler
+takes; **only `0` has been seen come back**, the other seven remain JS-only.*
 
 | `result` | Meaning |
 |---|---|
-| `0` | 設定を更新しました |
+| `0` | 設定を更新しました (**observed** twice — one composition, one clear) |
 | `3` | Saved, but the game-server sync failed |
 | `1` | 称号**が**選択されていません — the title endpoint's wording, verbatim, not 称号パーツが… |
 | `5` | 選択した称号パーツは獲得していません — you do not own that part |
@@ -306,16 +391,15 @@ handler takes; **none has been seen come back.***
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
 
-Only `5` is worded for parts. Anything outside the set falls through to 更新に失敗しました。
+Only `5` is worded for parts. Anything outside the set falls through to 更新に失敗しました。 The
+observed successes carried `err_reason: 0` and `err_message: ""`; no failure has been seen at this
+mode, so which of the seven the server actually uses is still unknown.
 
-**Never executed by this project.** No response has been seen, and it is unknown whether a composed
-title needs anything staged.
-
-One live-session observation worth keeping: **`mode=title` replaces a composed title.** After setting
-an ordinary title id, the profile showed that title and the parts page read `(なし)(なし)(なし)`. The
-two are alternatives for one profile slot, not layers. (Given that the page zeroes its slots at load
-anyway, the `(なし)(なし)(なし)` half of that observation is not evidence of anything — the profile
-half is.)
+**`mode=title` replaces a composed title.** *Executed* for the replacement itself — the
+[route back](#the-route-back-executed) above put an ordinary title over a composed one and my page
+showed it. An older live-session note added that the parts page then read `(なし)(なし)(なし)`; given
+that the page zeroes its slots at load anyway, that half is not evidence of anything. The two are
+alternatives for one profile slot, not layers.
 
 ## Screenshots
 
@@ -413,27 +497,40 @@ inside the window has been seen, so what the endpoints return then is unknown.
 
 ## The response
 
-JSON, shared by `mode=name` and `mode=title`. A real captured response, setting title `791`:
+JSON, and the same shape for all three modes — all three have now been executed. A real response,
+setting title `791`:
 
 ```json
 {"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},
  "err_reason":0,"err_message":""}
 ```
 
-and a successful rename:
+a successful rename:
 
 ```json
 {"result":0,"mode":"name","detail":{"value":"<new name>","value_name":"<new name>",
  "_tckt":"<a fresh 32-char token>"},"err_reason":0,"err_message":""}
 ```
 
+and a successful title-parts composition:
+
+```json
+{"result":0,"mode":"titleparts","detail":{"value":"","value_name":"2021赤銀二段　2024赤銀初段",
+ "_tckt":""},"err_reason":0,"err_message":""}
+```
+
 `detail.value_name` is the display name of what was set — use it for the confirmation message
 instead of re-deriving it. `err_reason` accompanies `err_message` on a rejection.
 
-`detail._tckt` behaves **differently per mode**: a successful rename returned a fresh 32-character
-token, a successful title change returned `""`. *Both executed, once each.* So it can be used to
-chain rename writes but must not be assumed present — when it is empty, re-GET a page for a new
-token.
+**`detail.value` is not the same kind of thing per mode.** `mode=title` returns the title **id**
+(`791`), `mode=name` returns the new name, and `mode=titleparts` returns **`""`** — a composed title
+has no id, which is why it cannot be read back or restored by id. See
+[what the executed writes did](#what-the-executed-writes-did).
+
+`detail._tckt` also behaves **differently per mode**: a successful rename returned a fresh
+32-character token, while a successful `title` and both successful `titleparts` writes returned `""`.
+*All executed.* So it can be used to chain rename writes but must not be assumed present — when it is
+empty, re-GET a page for a new token.
 
 ### Result codes — the rename endpoint's own
 

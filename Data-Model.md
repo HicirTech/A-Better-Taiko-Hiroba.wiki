@@ -214,6 +214,63 @@ Never served, in any of the captures:
 
 The vocabulary accepts all four; nothing has confirmed them.
 
+## Where the model is right, and now for a reason: `title` is a string
+
+`Profile.title` in `packages/core/src/hiroba-models/player.ts` is a plain `string`. That was a
+reading decision — my page renders the title as text and nothing else — and it has now been
+vindicated from the writing side, which is a stronger footing than the one it was made on.
+
+*Executed 2026-08-09.* `ajax/change_mydon_profile.php` answers `detail.value` differently per mode:
+`791` — a number — for `mode=title`, and **`""`** for `mode=titleparts`
+([titles and name](Writing-Titles-and-Name)). A composed title has no id. Three things line up
+behind that and they close every route back:
+
+- the composer page zeroes its three slots at load, so it cannot be read for the current
+  composition;
+- my page carries the composed title only as a display string;
+- and the write's own response carries no id either.
+
+**So there is no read path anywhere on the site from a composed title back to its three part ids.**
+
+That makes `string` not merely adequate but the only representation that holds every state the slot
+can be in — an ordinary title (id *and* name), a composed one (name only), and cleared (the empty
+string, *executed*: all three slots `0` and my page's title goes blank). A future `titleId: number`
+added beside it would not be a harmless enrichment: it would be null or `0` for exactly the state a
+client is most likely to have produced itself, and **nothing on the site could ever refill it**. A
+model field that cannot be reconstructed from the source is worse than no field, because a reader
+takes its absence for "no title" rather than "not knowable".
+
+What follows for anything that *writes* a composition: `newTitle1/2/3` has to be persisted **at
+write time**, by the writer, because it is unrecoverable afterwards. The model has nowhere to put
+that today — no entity holds a title's provenance. It belongs with the other deliberate deferrals
+below rather than being smuggled into `Profile`, whose job is to say what the page shows.
+
+## Where the round trip is not symmetric: costume
+
+The tree above marks Costume as `mypage_kisekae.php (read and write)`, and
+`packages/core/src/hiroba-models/costume.ts` says the same in its own words — that the page later
+takes the write, "so the shape is read and written unchanged". **The shape is unchanged; the
+values are not**, and the doc comment reads as a promise the endpoint does not make.
+
+*Executed 2026-08-09* ([writing data](Writing-Data)): a POST set `costume_1` from `0` to `36` while
+carrying `costume_2=59&costume_3=68&costume_4=37&costume_5=126` — the four other slots' **correct
+current values**. The server accepted it and stored `costume_1=36` with all four others at `0`. The
+rule is not "a field you omit gets cleared"; the fields were sent, correctly, and were cleared
+anyway. There is no body that keeps them.
+
+Two consequences for the model, both about what a `Costume` value *means*:
+
+- **A `Costume` you sent and a `Costume` you read back are not the same object**, and the read-back
+  is the authority. Anything that treats the posted shape as the new state — an optimistic local
+  update, a cache written from the request rather than the response — will hold four fields that are
+  wrong, on a page that will not contradict them until it is fetched again.
+- **The pre-write snapshot is the only undo**, so it is load-bearing storage rather than a
+  precaution. It restores in a single POST (*executed*), because the clear fires on the `costume_1`
+  you post being non-zero.
+
+Colours are outside this: a `color_face` write moved exactly one field (*executed*). The asymmetry
+belongs to the five costume slots alone.
+
 ## Where the model breaks: dan conditions
 
 The model holds `DanCondition { name, requirement, achieved }` — one name, one threshold, one
@@ -346,6 +403,20 @@ the next pass, which is why four of those names are spelled out here:
   somewhere with no shape to put them in. Two of those fields, `open_status` and
   `disp_achievement`, also govern how much of *another* player's profile is readable, which is the
   subject of the section above. Deferring it is defensible; leaving it off this list was not.
+
+  **And whatever eventually shapes it has to admit a failure the rest of this wiki has no example
+  of: fields that are only legal in combination.** *Executed 2026-08-09*: posting
+  `select_default_difficulty_star=5` while the stored course was `0` came back
+  `{"result":25,"errmsg":"不明な値が設定されています。再度設定してください。"}` and moved nothing;
+  the same star, after the course was set to `4`, was accepted ([settings](Writing-Settings)). `25`
+  is a new result code — before this the only codes ever observed on this site were `0`, `1` and
+  `600` — and it is a different *kind* of rejection from `600`: the body was well formed and every
+  field individually legal. So a settings model cannot validate field by field against an option
+  list, and a validation error cannot be attributed to one field. The pair, not the field, is the
+  unit the server checks. (The same page's `select_*` / hidden pairs are a second reason not to
+  model these as flat name/value pairs: only the `select_*` member is read, the plain-named one
+  being the server's rendering of stored state — so the *read* of these four settings and the
+  *write* of them are different field names for one value.)
 
 - **The login and card layer**, which is the omission this pass found. The entity tree above starts
   at `Player`, keyed by taiko number, and `Player` holds **nothing but that number** — one field, no

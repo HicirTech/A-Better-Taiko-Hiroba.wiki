@@ -66,13 +66,31 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Rewards / campaign | `campaign_top.php?campaign_id=<n>` | Opened bare it returns パラメータが不正です. `index.php` links `campaign_id=41` | capture (the bare error) + linked (the real form) |
 | FAQ / terms / about | `other_faq.php`, `other_agreement.php`, `other_about.php` | Static. `other_about.php` is a 「ドンだーひろばで出来ること」 banner on the logged-out page | capture (`other_faq.php`) + linked (the other two) |
 
-Errors come as one page shape, heading `エラー`, with two bodies. `パラメータが不正です。` means a
-missing or invalid parameter — captured for `rank_list.php` without `taiko_no`, `dan_detail.php`
-bare, and `campaign_top.php` bare. `指定されたページは存在しません。` means the page or value does
-not exist — captured for `dan_detail.php?dan=16` and `?dan=19`, which are byte-identical apart from
-the per-response GTM nonce. `mypage_comment.php` was seen returning the same body in a live session;
-that one has no capture. Recognise the shape rather than treating it as "page removed" — but the two
-bodies do distinguish "bad request" from "nothing there".
+Errors come as one page shape — heading `エラー`, a bare `<table>` in `#content`, `caution_640.png`,
+no `#login_form` — with **three** known bodies:
+
+| Message | Means | Triggered by | Evidence |
+|---|---|---|---|
+| `パラメータが不正です。` | a missing or invalid parameter | `rank_list.php` without `taiko_no`, `dan_detail.php` bare, `campaign_top.php` bare | capture ×3 |
+| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` and `?dan=19` — byte-identical apart from the per-response GTM nonce; `mypage_comment.php` | capture ×2 + live |
+| `リクエストされたページは存在しません。` | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
+
+The third is new on two counts, and both matter for where a client expects this shell to turn up.
+It is the **first error-shell response ever seen from an ajax endpoint** rather than a page GET — so
+the shell is not a property of the HTML pages, it is what the site serves whenever it declines to
+route a request. And it is the **first triggered by a header** rather than by a parameter, so the
+shell can arrive for a request whose URL and body are entirely correct. Full account in
+[writing data](Writing-Data).
+
+Recognise the shape rather than treating it as "page removed". The bodies do distinguish the cases —
+"bad request", "nothing there", and now "refused" — but there is no reason to believe three is the
+ceiling, so key a detector on the **shell**, and read the message only to explain what happened.
+
+**A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
+404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
+chrome (*executed* 2026-08-09). That is the web server answering below the application, and it means
+the URL does not exist; the shell above means the URL exists and said no. See
+[refreshing data](Refreshing-Data) for the two side by side.
 
 ## Generated images
 
@@ -152,7 +170,7 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | What you change | Edit page (GET, for `_tckt`) | POST target | Evidence |
 |---|---|---|---|
 | Title | `mypage_title_edit.php` | `ajax/check_ip_title.php`, then `ajax/change_mydon_profile.php` (`mode=title`, field `newTitle`) | capture + executed |
-| Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` | capture + JS (never executed) |
+| Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` (`mode=titleparts`, fields `newTitle1/2/3`) | capture + executed |
 | Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) | capture + executed |
 | My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` | capture + executed |
 | Costume wardrobe (きせかえタンス) | `mypage_kisekae.php` | `mypage_kisekae_favorite_save.php?cos1=…&cos5=` — a plain GET navigation, not an ajax call | linked (the page itself was never opened) |
@@ -167,7 +185,8 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) | live |
 
 `ajax/update_player.php` is deliberately absent from that table. `update.js` ships a plugin that
-posts to it, but no page binds the plugin and the endpoint was reported to answer a 404 in a live session whose response was never logged — see
+posts to it, but no page binds the plugin, and an **executed** POST (2026-08-09) answers a plain
+Apache 404 — the response is on record now, not a live-session recollection. See
 [Refreshing data](Refreshing-Data).
 
 ## The site's own JavaScript

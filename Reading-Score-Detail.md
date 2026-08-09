@@ -199,16 +199,24 @@ answer.
 ### Bad parameters — the trap
 
 Ask for a page with a missing or malformed parameter and the site returns a **site-wide error page**
-that is not shaped like anything else:
+that is not shaped like anything else. The shape — re-confirmed 2026-08-09:
 
-- `<h1>エラー</h1>` in the header, and a bare `<table>` in `#content` holding `caution_640.png` and
-  **パラメータが不正です。**
+- `<h1>エラー</h1>` in the header, and a bare `<table>` in `#content` holding `caution_640.png` and a
+  one-line message.
 - **No `#error`**, no `.contentBox`, no `.errorArea` — none of the not-played markers.
 - **No `form#login_form`**, so the logged-out guard passes it straight through.
 
-The consequence: every parser downstream then reports a **missing marker** for whatever it asked
-for, which is true but useless — the real cause is the request, not the markup. Recognise the error
-page explicitly, before asking for fields.
+**Detect on the shell, never on the message.** Those three bullets are the detector:
+`<h1>エラー</h1>` + the bare table + no `#login_form`. The message inside is for the *explanation*,
+not the test. Three bodies are known — `パラメータが不正です。`, `指定されたページは存在しません。`
+and, since 2026-08-09, `リクエストされたページは存在しません。` (which the site returns when it
+refuses a request outright, not when a page is missing) — and there is no reason to think three is
+the ceiling. The full list lives in the [page map](Page-Map); a parser that enumerates it will fall
+through on the fourth one the site adds and report a missing marker instead of an error page.
+
+The consequence of missing it: every parser downstream then reports a **missing marker** for
+whatever it asked for, which is true but useless — the real cause is the request, not the markup.
+Recognise the error page explicitly, before asking for fields.
 
 `dan-detail-noparam.html` and `rank-list-noparam.html` are byte-identical apart from the Google Tag
 Manager nonce, which is what makes it site-wide rather than per-page. No `score_detail.php`
