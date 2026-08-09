@@ -228,16 +228,82 @@ rank_list.php?genre=<1-8>&taiko_no=<T>&rank=<1|2|3>
 `パラメータが不正です。` — the same error the site gives for any missing parameter, which is worth
 recognising as a shape rather than reading as "the page is gone".
 
-The page is a per-genre song list (~200 KB) where each level cell links to one chart's table:
+The page is a per-genre song list (~180 KB) where each level cell links to one chart's table:
 
 ```
 rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1|2|3
 ```
 
-`rank_detail.php` is the actual ranking: position, player name and score, ten at a time. Both pages
-carry the site's own warning that **rankings update once a day at 10:00 JST and show yesterday** —
-「前日までのランキングです。本日のプレイ結果は明日反映されるよ。」 So a ranking never matches a
-score you just set, and re-fetching it more than daily is wasted.
+> **Verified 2026-08-09 against captures**, which corrected three things this page used to say.
+
+**`rank_list.php` carries no score data at all.** It is `score_list.php`'s template with the anchors
+and images swapped: same `li.contentBox.songLisrArea<genre>`, same `.songName`, same ura padding —
+but the level image is `status_10_b4…b0_640.png`, a fixed **difficulty plaque** (level 1→`b4` …
+5→`b0`), identical whether or not you have played the chart. No crown, no rank, no played flag. So
+the score list's parser cannot read it (its anchors are `rank_detail.php`, and `crown_button_` never
+matches), and more to the point there is nothing here worth parsing: the same genre's
+`score_list.php` already gives every song, chart and ura flag. **Synthesise the `rank_detail.php`
+URLs from the song list you already hold rather than fetching this page.**
+
+**The staleness warning is on `rank_detail.php` only** — not on `rank_list.php`, which the earlier
+text claimed. `rank_list.php` carries a different, site-wide banner about the 10:00 update time that
+`score_list.php` also shows.
+
+### `rank_detail.php` — the table
+
+```
+ul.rankingDetailArea                    exactly one; its absence is the missing marker
+└── li.rankingDetailChild               exactly ten
+    ├── .rankingDetailRank > span       "8955位"
+    ├── .rankingDetailMydon > a[href]   ./user_profile.php?taiko_no=<T>   ← the only id
+    ├── .rankingDetailScore
+    │   ├── span                        the player name (leading/trailing tabs — trim)
+    │   └── text node                   "950180点"  (no thousands separators)
+    └── .rankingDetailMore > a[href]    ./score_detail.php?…  — OPTIONAL, often absent
+```
+
+The chart the table belongs to is **not** in the rows. It is in the header block:
+`div.songNameBox<genre> h2.songNameFont<genre>` for the title — note `.songName` does not exist on
+this page — with the difficulty from `icon_course02_<level>_640.png` and ura from an
+`icon_ura_640.png` beside it. The `song_no` and `level` are spelled out in the paging hrefs.
+
+**Which table you are holding is stated in the page:** `<input type="hidden" id="rank" value=N>`,
+`1` Japan / `3` world (`2`, the prefecture, has not been captured). Read it rather than remembering
+the request URL. The banner image is a poor second signal — Japan's is `rank_title_all_640.png`.
+
+**Ties do not share a position.** Two rows at 1015060点 read `2位` and `3位`. Position is a row
+index, not a competition rank: expect no gaps and do not de-duplicate on it.
+
+**`.rankingDetailMore`'s anchor is conditional and the rule is unknown.** On one Japan page rows 1,
+5, 6 and 9 lack it; on the world page all ten have it. Not "friends only" and not "self only" — most
+likely the other player's 公開設定, unproven. The `div` is always emitted, so its emptiness carries
+no meaning either; treat the link as optional and never use it to find row boundaries.
+
+### It does not open on page 1
+
+**`rank_detail.php` with no `page` returns the page containing your own rank.** Fetched for a chart
+where this account sits at 8955th, it answered rows **8951–8960**, with `←page=895` / `→page=897`
+arrows and a separate 「ベスト10」 button back to `page=1`. A caller that fetches the URL
+`rank_list.php` prints and assumes it has the top ten will be wrong. Ask for `page=1` explicitly, and
+read every position out of the row.
+
+`taiko_no` is **required by `rank_list.php`** and **optional on `rank_detail.php`** — the site's own
+paging links drop it, along with `genre`, and add `area=0`:
+
+```
+rank_detail.php?rank=1&area=0&song_no=1061&level=5&page=2
+```
+
+Paging is `.buttonArea.rankButton li.arrow.left|right a[href]`. There are **no page numbers and no
+total** — nothing on the page says how many players are ranked. On the first page the `li.arrow.left`
+is still emitted but holds no anchor, so **the missing `<a>`, not a missing `<li>`, is the signal**.
+
+Your own row is not marked in any way — no class, no attribute. Match the `taiko_no` in
+`.rankingDetailMydon a[href]` against your own.
+
+Not yet seen: an **empty** ranking table (every capture returned a full ten), the last page's markup,
+and anything at `rank=2`. `rank_list.php` links every level cell unconditionally, so it gives no hint
+about which charts have a table.
 
 ## For this project
 

@@ -87,8 +87,29 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   One untested route remains: a **second card on the same Bandai Namco ID** searching for the
   first. With the plate reader this is a cross-check, no longer a need.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **`rank_detail.php` row markers.** The table's content is known; the selectors are not.
+- **What `.rankingDetailMore`'s anchor depends on.** It is present on some ranking rows and not
+  others — not "friends only", not "self only". The other player's 公開設定 is the obvious
+  candidate. Settle it by cross-referencing a few of those taiko numbers against their
+  `user_profile.php`. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What an empty ranking table renders.** Every capture returned a full ten rows, and
+  `rank_list.php` links every level cell whether or not anyone has ranked it, so nothing says what a
+  chart with no entries looks like. A brand-new song's `rank_detail.php` would settle it — as would
+  the last page of any long table, whose markup (no next arrow) is also unseen.
   → [Dan and rankings](Reading-Dan-and-Rankings)
+- **The prefecture ranking, `rank=2`.** Never captured. Its `#rank` value and banner name are
+  inferred from the other two, and whether an account with no registered prefecture gets an error, an
+  empty table or a fallback is unknown. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What a dan board renders for an account with no dan at all**, and why `dan_detail.php?dan=15`
+  shows its first 課題曲 while hiding the other two as `？？？`. One unearned dan on one account is
+  the whole sample. A second unearned dan (`dan=14`) on the same account would settle the second
+  question cheaply. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What a populated `mypage_block_list.php` row looks like.** The captured list is empty; the row
+  shape (`.friendblocklist`, `img.pict_player`, a sibling `input[name=taiko_no]`) is read from the
+  page's own JavaScript and has never been seen rendered.
+  → [Friends and players](Friends-and-Players)
+- **Whether `user_profile.php` omits blocks for a player with 成績表示 off**, and what an *unset*
+  大好きな曲 looks like on someone else's page. The one captured profile is fully open with a
+  favourite set. → [Friends and players](Friends-and-Players)
 - **What a public profile exposes at the *closed* settings.** The open case is now verified —
   identity, the full crown/rank panel, the favourite song, no medal — but every `open_status` /
   `disp_achievement` combination below fully-open is still unseen. Only matters for reading
