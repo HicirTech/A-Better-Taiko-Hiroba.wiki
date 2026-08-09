@@ -107,7 +107,7 @@ case.*
 
 ### Result codes — the title endpoint's own
 
-*Site JS, `titleComp` in `title.js`.* Eight branches. **There is no `2` here**, unlike the rename
+*Site JS, `titleComp` in `title.js`.* Eight codes. **There is no `2` here**, unlike the rename
 table; see [result codes are per endpoint](Writing-Data#result-codes-are-per-endpoint).
 
 | `result` | Meaning |
@@ -333,9 +333,10 @@ personal information such as your real name.*
 Rename can be closed off temporarily — the page passes a `normal_maint` flag into the dialog
 (`rename('#dialog', '<name>', <tckt>, '0')`), and `1` makes it refuse with
 「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error. *Captured*: my page
-passed `'0'`. The same dialog ships on other pages (the 大好きな曲 editor, the favourite-folder
-editor) with an **empty** name and an **empty** `normal_maint` — there it prefills nothing and the
-guard never trips, so my page is the one to drive.
+passed `'0'`. The dialog's markup ships on other pages too, but only the **大好きな曲 editor**
+actually invokes `rename(…)`, and there it passes an **empty** name and an **empty** `normal_maint`,
+so it prefills nothing and the guard never trips. The favourite-folder editor carries the dialog and
+binds `renameConfirm` but never opens it. **My page is the one to drive.**
 
 **Names are filtered, and the message is not reliable.** *Executed*: one candidate name was
 rejected —
@@ -390,7 +391,7 @@ token.
 
 ### Result codes — the rename endpoint's own
 
-*Site JS, `profileUpdate` in `dialog.js`.* Seven branches. Compare with the title table above: this
+*Site JS, `profileUpdate` in `dialog.js`.* Seven codes. Compare with the title table above: this
 one has a `2` and no `5`/`6`.
 
 | `result` | Meaning |

@@ -5,22 +5,45 @@ This is the part a WebView-based login depends on, so it is worth getting exactl
 
 ## The login flow
 
+*Executed end to end on 2026-08-09, on a machine that had never logged in before. Every hop below
+was walked, not inferred.*
+
 ```
 donderhiroba.jp (logged out)
-      │  click ログイン
+      │  the page holds one button: a GET form to ./login_process.php with hidden mode=exec
       ▼
-login.php  ──submit ログイン form──▶  Bandai Namco ID OAuth
-                                       (bandainamcoid.com / account-api.bandainamcoid.com)
-      │  email + password
+login.php
+      │  GET login_process.php  →  redirects out
+      ▼
+account.bandainamcoid.com/login.html?client_id=nbgi_taiko&…&prompt=login
+      │  #mail + #pass, optional #retention-c ("keep me signed in"), submit #btn-idpw-login
+      ▼
+account.bandainamcoid.com/passkeyInfo.html      ← an interstitial, not an error
+      │  #btn-next ("Later").  #btn-create would create a passkey — never do that for the user
       ▼
 login_select.php   ← the card-select page (family group)
-      │  POST login_select.php  (fields: id_pos, mode)
+      │  POST login_select.php  (id_pos=<n>, mode=exec)
       ▼
 index.php  (logged-in home)  ──▶  every feature page
 ```
 
-Endpoints seen in the flow: `login.php`, `login_select.php`, `login_process.php`, and the Bandai
-Namco ID hosts above (fields `login_id` / `password`, app id `nbgi_taiko`).
+Four things this diagram exists to stop you getting wrong:
+
+- **`login.php` does not hold the credential form.** It holds one button, and the hop out is a
+  **GET** to `login_process.php`.
+- **The ID form's fields are `#mail` and `#pass`.** An earlier version of this page said
+  `login_id` / `password`; nothing on disk supports those names.
+- **The host is `account.bandainamcoid.com`.** `account-api.bandainamcoid.com`, also named earlier,
+  appears in no capture and in no executed hop.
+- **The return path has an interstitial.** A WebView login built without handling `passkeyInfo.html`
+  stalls there looking like a hang. Decline it; creating a passkey is a change to the user's Bandai
+  Namco account and is never ours to make.
+
+No captcha and no device check appeared on this login. That is one login from one address; it is not
+a promise that neither exists.
+
+Endpoints in the flow: `login.php`, `login_process.php`, `login_select.php`, and the Bandai Namco ID
+host above (app id `nbgi_taiko`).
 
 ## The session cookie
 
@@ -106,7 +129,9 @@ The mental model that the schema follows:
 BnidSession (one Bandai Namco ID)  1 ────< many  Account (one card = one taiko number)
 ```
 
-- A single Bandai Namco ID can link **up to 3 Taiko cards** (Bandai Namco's "family group").
+- A single Bandai Namco ID can link **up to 3 Taiko cards** (Bandai Namco's "family group"). The
+  card-select page states it itself — カードは最大3枚まで登録できます。 — which is where this comes
+  from; it is the site's claim, not a measurement.
 - The verified account had **1 card**: one nickname, one 12-digit taiko number, region **Hong Kong**
   (a country/region, not a Japanese prefecture — the JP server accepts overseas accounts).
 - So `session(BNID) : account(taiko_no)` is **one-to-many**. Switching the active account within the

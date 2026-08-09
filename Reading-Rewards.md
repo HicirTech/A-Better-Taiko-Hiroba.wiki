@@ -7,7 +7,7 @@ you check the target is actually owned — with one caveat for costumes, below, 
 change how you use them.
 
 **Captured pages:** `reward-top.html`, `reward-kisekae.html` (`?type=1`), `reward-title.html`,
-`reward-title-parts.html` (`reward_title.php?type=1`), `reward-song.html`, `reward-tone.html`,
+`reward-title-parts.html` (`reward_title.php?type=1`; the tab links back to the titles list as `?type=0`, not bare), `reward-song.html`, `reward-tone.html`,
 `reward-ura.html` — all seven, one account, 2026-08-09, kept as private reference.
 
 ## The pages
@@ -57,15 +57,17 @@ Two details in that snippet are easy to get wrong:
 - **`<li class="clearfix">` is not universal.** Kisekae and both title tabs use it; **song, tone and
   ura use a bare `<li>`**. Select on the row's contents (`span.rewardtext`, or `li` inside
   `div.dprewardList`), not on `clearfix`.
-- **Every locked row ends its text span with an empty `<br><b></b>`; no owned row does.** True on
-  all 764 locked rows across the captures (754 title, 10 kisekae) and on none of the 407 owned ones.
-  A curiosity rather than a marker to rely on — the badge is cleaner — but it is a reliable tell
-  that the row shape itself differs between the two states.
+- **Every locked row ends its text span with an empty `<b></b>`; no owned row does.** True on all
+  764 locked rows across the captures (754 title, 10 kisekae) and on none of the 407 owned ones —
+  but **the literal differs by catalogue**: kisekae rows are exactly `<br><b></b>`, while the 754
+  title rows are `<br />` then a newline and eight tabs before `<b></b>`. Matching the kisekae
+  literal finds 10 of 764. A curiosity rather than a marker to rely on — the badge is cleaner.
 
 ### Ownership markers, strongest first
 
-1. **The `rewardgeticon` badge** (`icon_clear_640.png`). Present on every owned row, on every one of
-   the seven pages; absent from every locked row. **This is the only discriminator that works
+1. **The `rewardgeticon` badge** (`icon_clear_640.png`). Present on every owned row of every
+   catalogue that has rows — `reward_top.php` is a menu and has none — and absent from every locked
+   row. **This is the only discriminator that works
    everywhere.**
 2. **The `rewardicon` src carrying `cos=<id>`** — costumes only, and only when owned. A locked
    costume's icon is the generic `cos_icon_non_640.png` silhouette, so a locked costume can be

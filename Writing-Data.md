@@ -53,7 +53,8 @@ capture tool keeps a deliberate `no-xrw` mode for exactly this comparison.
 ## Is the body the form?
 
 This is the single most useful fact for implementing any of these, and none of it is visible in the
-markup. **For exactly two of the seven writes the POST body is the serialised form. For the other
+markup. **For exactly two of the seven executed-or-captured writes the POST body is the serialised
+form. For the other
 five it is a field set the page's own handler assembles by hand**, and serialising the form instead
 will send the wrong thing.
 
@@ -339,7 +340,9 @@ Result codes, from `mycommentComp` (*site JS*, none observed):
 
 ## What a captured write actually looks like
 
-Ten request/response pairs across eight endpoints were executed against a real account and recorded.
+Eleven request/response pairs across eight endpoints were executed against a real account and
+recorded, over ten rows below — `ajax/mypage_other.php` has two, a `result: 0` with the appended
+fields and a `600` without them.
 Request bodies are `application/x-www-form-urlencoded`; every response came back
 `application/json`. Tokens and names are redacted here; field names are not.
 
@@ -409,7 +412,7 @@ today's site this table is the rename's:
 | `705` | Stale page — re-GET for a fresh `_tckt`, do not retry the same POST |
 | `900` / `901` | Maintenance |
 
-**Title — `titleComp` in `title.js`** (`mode=title`). Seven branches, and **there is no `2`**:
+**Title — `titleComp` in `title.js`** (`mode=title`). Eight codes, and **there is no `2`**:
 
 | `result` | Meaning |
 |---|---|
@@ -422,7 +425,7 @@ today's site this table is the rename's:
 | `900` / `901` | Maintenance |
 
 **Title parts — `titlepartsComp` in `title_parts.js`**, which is the file that page actually loads and
-which has been on disk since 2026-08-09. Eight branches, the same set as the title write:
+which has been on disk since 2026-08-09. The same eight codes as the title write:
 `0`, `3`, `1` 称号パーツが選択されていません, `5` 選択した称号パーツは獲得していません, `6`, `705`,
 `900`/`901`. This was the weakest claim on the page until that file was read; it is now among the
 better-evidenced ones.

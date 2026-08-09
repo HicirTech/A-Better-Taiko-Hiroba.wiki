@@ -21,7 +21,8 @@ Three facts, and that is the whole evidence base.
 - **Nothing on disk records how that went.** No log, no refusal, no rate-limit response, no
   confirmation of a clean run. "It seems to work" is the strongest honest statement, and it is not
   evidence of a limit.
-- **The site allows its own refresh 10 seconds.** `update.js` sets `timeout: 10000` on
+- **The site allows its own refresh 10 seconds — on one of its two callers.** `update.js` sets
+  `timeout: 10000` on
   `ajax/update_score.php` and 3000 on the other two plugins. That is the site telling us how long it
   expects its own slowest call to take, which is the one number here that came from Hiroba rather
   than from us. See [Refreshing data](Refreshing-Data).
@@ -41,8 +42,9 @@ browser. Both are in [Authentication and accounts](Authentication-and-Accounts) 
 | Incremental | — | Not a rate limit but the main lever: fetch only what changed, using the score-list crown+score fingerprint to decide whether a detail page is worth re-fetching |
 | Resumable | — | An interrupted run picks up where it stopped, not from the start |
 
-**403 and 429 are guesses about a service we have never seen refuse anything.** The only non-200 this
-project has ever recorded from Hiroba is the 404 on `ajax/update_player.php`. A lost session comes
+**403 and 429 are guesses about a service we have never seen refuse anything.** The only non-200
+anyone has *reported* from Hiroba is a 404 on `ajax/update_player.php`, and even that response was
+never logged — nothing on disk holds a non-200 from this site at all. A lost session comes
 back as the login page, and a bad User-Agent comes back as **HTTP 200** with a shell page — both look
 like success to anything watching status codes. So a client that only watches for 403/429 may well be
 watching the wrong signal. Treat *any* unexpected response shape — a login page where data was

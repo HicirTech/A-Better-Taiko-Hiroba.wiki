@@ -84,7 +84,8 @@ describes *other* players; see below for why you cannot reach your own.
 
 **`段位なし` breaks the pattern.** Every other value reads `<name>(<tier>)`; a player with no dan
 reads `段位：段位なし`, with no parentheses at all. A regex requiring the brackets fails on it. The
-six tiers, and nothing else, appear across 600 collected rows: 赤クリア, 赤フルコン, 赤ドンダフル,
+six tiers, and nothing else, appear across 600 rows collected in a live sweep — a count from that
+run, not something re-checkable on disk: 赤クリア, 赤フルコン, 赤ドンダフル,
 金クリア, 金フルコン, 金ドンダフル — note the site abbreviates フルコン and ドンダフル. With
 `段位なし` that is exactly the seven states the model carries.
 
