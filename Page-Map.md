@@ -396,8 +396,13 @@ than to annotate**: it is an exception list, so a growing corpus does not merely
 
   How you *do* find the end differs per endpoint, and only one of the four announces it: the ranking
   pager's right arrow `<li>` emits no `<a>` ([dan and rankings](Reading-Dan-and-Rankings)); the recent
-  feed just stops after page **200** with no marker at all; `history_mynews.php`'s and
-  `user_search.php`'s last pages have never been reached.
+  feed just stops after page **200** with no marker at all. `history_mynews.php`'s and
+  `user_search.php`'s last pages have still never been *fetched* — but both **announce their own
+  depth**: every autopager list page renders `current.page >= N` into its inline config, where `N` is
+  the page count capped at 10 (mynews **3**, a single-row search **1**, a multi-page search and the
+  200-page recent feed both **10**). That is a fifth way to find the end, it needs no walking, and it
+  is the one the site's own client uses
+  ([reading: history](Reading-History#the-page-tells-you-its-own-depth-and-this-one-says-three)).
 - `area` — the **prefecture** on `rank_detail.php` (and echoed onto `score_detail.php` links). Every
   capture before 2026-08-09 had it as `0`; it is now known to be **caller-controlled, 1–47**, with
   `area=0` meaning "resolve mine" — the server rewrites it into every link on the response — and
@@ -415,7 +420,13 @@ than to annotate**: it is an exception list, so a growing corpus does not merely
   `score_detail.php` links of your **own** `history_mynews.php`, where the `taiko_no` in the link is
   your own card. Both blocks are the same `li.newslist` / `img.newsli.icon` markup, so the parameter
   travels with that template rather than with whose data it is. A client must not read it as an
-  ownership flag. Whether the server needs it is unknown; those pages always send it. See
+  ownership flag. **The server does not need it** — *executed 2026-08-09, and on disk*: two
+  `score_detail.php?taiko_no=<other player>&song_no=1061&level=5&genre=1` requests carrying **neither
+  `other=1` nor `mode=0`** returned a full detail page for the open player (9,599 B, `crown_large_3`,
+  `best_score_rank_8`, 1014560点) and the closed-profile shell for the private one — the same two
+  branches the decorated links reach. So `other=1` is link-template decoration. *(Proved for
+  `score_detail.php` only; `score_list.php?taiko_no=` and `dan_top.php?taiko_no=` without it are
+  untried.)* See
   [Friends and players](Friends-and-Players).
 - `mode=0` — rides alongside `other=1` on every one of those `score_detail.php` links (11 across the
   two pages), and alongside `area=0` on the three `.rankingDetailMore` links out of `rank_detail.php`.

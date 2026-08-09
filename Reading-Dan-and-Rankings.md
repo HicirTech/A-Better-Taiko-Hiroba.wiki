@@ -514,9 +514,13 @@ How it was settled, in three steps:
 **no `best_rank_score_*` panel** at all. So the anchor tracks `open_status`, and `disp_achievement` is
 a separate switch that changes what the profile shows without touching the link.
 
-*Does not settle:* six players, one date. Nothing here enumerates `open_status`'s values, and an
-intermediate setting (friends-only, say) has never been observed — this account follows none of the
-sampled players, so what a *friend* of a closed player sees is untested.
+*Does not settle:* six players, one date. An intermediate setting (friends-only, say) has never been
+observed — this account follows none of the sampled players, so what a *friend* of a closed player
+sees is untested. *(This line used to add "nothing here enumerates `open_status`'s values". Something
+did: `settings.html`'s `<select name="open_status">` offers exactly `0` 設定しない (default) and `1`
+設定する, written out on [settings](Writing-Settings) and [friends and players](Friends-and-Players).
+[Home](Home) cites this exact sentence as the canonical case of the wiki asking on one page what it
+answers on another — the correction reached two pages and missed this, the third.)*
 
 The `div.rankingDetailMore` itself is emitted on **every one of the 117 rows across the 24 real
 `rank_detail.php` captures** (*recounted 2026-08-09 over the widened corpus — it said 111 rows and

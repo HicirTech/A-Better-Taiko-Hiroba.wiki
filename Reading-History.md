@@ -77,8 +77,38 @@ autopager. *Captured 2026-08-09*: `?page=2` serves ten different rows and links 
 **An over-range `page` is silently clamped to page 1.** *Executed*: `?page=99999` returns page 1's
 ten rows and a `next` link to `page=2`, differing from the page-1 capture only in the GTM `nonce` and
 the `css/style.css?dt=` deploy stamp. So — exactly as on `rank_detail.php` — **a walker cannot find
-the end of this feed by overshooting.** How deep it actually goes is still unmeasured; nobody walked
-to the end, and unlike the recent feed nothing here says where it is.
+the end of this feed by overshooting.**
+
+#### The page tells you its own depth, and this one says three
+
+**It is not unmeasured after all — the number was rendered into every capture.** *Re-derived from
+disk 2026-08-09.* Every autopager list page carries an inline `$.autopager` config whose `load`
+callback hides the pager at a **server-rendered constant**:
+
+```js
+load: function(current, next) {
+    if (current.page >= 3) { $( '#pager' ).hide(); } else { $( '#pager' ).show(); }
+}
+```
+
+**All four `history_mynews.php` captures carry `>= 3`.** The constant is data-driven, not a template
+literal, and the proof is that *one template emits two values*: `user_search.php` renders `>= 10` on
+the multi-page `area_id`/`dan_id` searches and `>= 1` on the three single-row keyword searches. Across
+the 31 captures that carry the pattern it tracks the result set exactly — `0` on all three empty lists
+(`friend_list`, `mypage_block_list`, `challenge_history`), `1` on every list that fits one page
+(`friend_request_list` 2 rows, `friend_wait_list` 1 row, the three 1-row searches), `10` on
+`history_recent_score.php`, whose true depth is **200** and which therefore shows the value is capped
+at 10.
+
+**So `N` = min(total pages, 10), and `history_mynews.php` reports 3 — below the cap, so it is the real
+total: three pages, at most 30 events.** That replaces "nobody walked it and nothing says where it
+is". It also generalises: **any autopager list on this site self-reports its depth up to ten pages,
+at read time, without walking anything.**
+
+*What would settle it outright:* one GET of `history_mynews.php?page=3`, which on this reading is the
+last page and should carry no `#pager` (see the `user_search.php` pager note in
+[friends and players](Friends-and-Players)). Read `3` instead as a hard "last 30 news items" cap and
+the practical answer is the same; what is *not* in doubt is that the site tells you the number.
 
 ### Its ordering is evidenced, not assumed — and the evidence has a known ceiling
 

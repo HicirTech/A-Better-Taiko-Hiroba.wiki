@@ -65,9 +65,24 @@ are on disk** (nine at the top level of `hiroba-pages/`, five under `other-playe
   your own parameters instead of following the anchor.
 - **An over-range `page` is silently clamped to page 1**, like every other paged endpoint here:
   `area_id=29&page=9999` came back byte-identical to page 1 apart from the GTM `nonce`, still
-  offering `page=2` as next. **You cannot find the last page by overshooting**, and what the last
-  page actually looks like is still unobserved — nobody walked a filter to its end, so whether it
-  mimics the ranking pager's empty arrow or simply stops emitting `next` is unknown.
+  offering `page=2` as next. **You cannot find the last page by overshooting.**
+- **The empty-arrow branch is impossible here, and the page reports its own depth.** *Re-derived from
+  disk 2026-08-09; this used to read "whether it mimics the ranking pager's empty arrow or simply
+  stops emitting `next` is unknown".* Two things settle most of it:
+  - **`user_search.php` has no arrow markup at all** — `class="arrow"` occurs in **0 of the 14**
+    captures, against 2 per `rank_detail.php` page. The ranking pager's end signal cannot occur on
+    this template, so that half of the question was never open.
+  - **A single-page result omits the whole `#pager` container** — no `#pager`, no `rel="next"`
+    anywhere (three 1-row keyword searches), against both present on all six multi-page captures.
+  - **And the site's own client does not detect the end from a missing `next`.** Its inline
+    `$.autopager` config hides the pager on `current.page >= N`, where **`N` is the rendered page
+    count** — `10` on the `area_id`/`dan_id` searches, `1` on the single-row ones. So read `N`:
+    it is the endpoint telling you its depth, capped at 10 (see
+    [reading: history](Reading-History#the-page-tells-you-its-own-depth-and-this-one-says-three)).
+
+  *Still unobserved:* the **last page of a multi-page** result. Because the client relies on `N`
+  rather than on the pager's absence, the server may well keep emitting `next` there — so do not
+  assume a multi-page walk ends by the link disappearing. Use `N`.
 - **Ordering is by ascending taiko number.** *Live observation at fetch time only* — the captures
   redact every taiko number to `000000000000`, so **this one cannot be re-derived from disk**, unlike
   everything else in this section. What the captures do still show is that page 1 and page 2 share
@@ -401,7 +416,9 @@ missing the block entirely — that simply has not occurred in 19 captures.
 
 Outbound links from this page carry **`&other=1`** — all five of them:
 `score_list.php?taiko_no=<T>&other=1`, `dan_top.php?taiko_no=<T>&other=1`, and the three
-score-detail links in the news block. Whether the server requires it is unknown; the page always
+score-detail links in the news block. **The server does not require it** (*executed 2026-08-09*: a
+`score_detail.php?taiko_no=…` with neither `other=1` nor `mode=0` renders another player's page in
+full, and a closed profile still reaches its 非公開 shell — see [page map](Page-Map)); the page always
 sends it. **Do not read it as "this is someone else's data"** — your own `history_mynews.php` emits
 the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
 

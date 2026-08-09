@@ -261,11 +261,12 @@ An earlier version of this page described a `looksLikeLoginPage` helper comparin
 `total_score` occur zero times on all five of the capture account's detail captures; パスワード occurs zero times in
 `logged-out.html`. Do not write a detector to that shape.
 
-One caveat, and it is honest rather than alarming: `logged-out.html` is what **`mypage_top.php`**
-returns while logged out. **A detail request while logged out has never been captured.** The
-assumption that it answers with the same login page is reasonable — every logged-out fetch anyone
-has made did — but the way to settle it is to fetch `score_detail.php` with no session and keep the
-answer.
+One caveat that **has since been closed, and this paragraph outlived it by one round.**
+`logged-out.html` is what **`mypage_top.php`** returns while logged out, and a detail request's
+logged-out answer used to be an assumption. It was fetched and kept: `score_detail.php` with no
+session lands on `login.php` at 200 with an 8,036-byte body carrying `#login_form`, saved as
+`score-detail-loggedout-1178-lvl4.html` (*executed 2026-08-09*). The assumption was right, and it is
+no longer an assumption — the section above tabulates both logged-out captures.
 
 ### Bad parameters — the trap
 

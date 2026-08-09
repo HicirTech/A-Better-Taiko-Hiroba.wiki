@@ -65,7 +65,15 @@ affect other people.
   called — and they affect other people, so they stay uncalled until there is a reason.
   → [Friends and players](Friends-and-Players),
   [Competitions and challenges](Competitions-and-Challenges)
-- **`ajax/compe_create.php` fields** and the `status` values of `ajax/challenge_respond.php`.
+- ~~**`ajax/compe_create.php` fields** and the `status` values of `ajax/challenge_respond.php`.~~
+  **Both were already written out on the page this entry links to** — the wiki asking on one page
+  what it answers on another, again. `compe_create.php`'s body is tabulated in full (`compename`,
+  `song_cnt`, `song_no_1..3` each with `_level`/`_song_speed`/`_doron_flg`/`_abecobe_flg`/
+  `_song_random`, then `member_count`, `member_area`, `title`, `compe_days`, `comment`, `competag[]`,
+  `_tckt`), and `status` is **1 accept / 2 decline**, read off the clicked element's `jq_status`.
+  Both re-derive from `reference/site-js/battle.js`. What is genuinely open is the entry directly
+  above this one — the **response shapes**, which JS cannot give — and whether `compe_form.php`, never
+  captured, ships fields the handler ignores.
   → [Competitions and challenges](Competitions-and-Challenges)
 - **The profile comment's endpoint URL is genuinely unknown**: the handler reads it off the form's
   own `action`, and no capture holds the form — the page that would host it, `mypage_comment.php`,
@@ -130,14 +138,22 @@ affect other people.
   count.** Related and also open: page 200 is a *full* page with a live `rel="next"`, so nobody has
   seen a partial final page, and the feed may have no end marker at all.
   → [Reading: history](Reading-History)
-- **How deep `history_mynews.php` goes.** Ten rows a page, pages 1 and 2 captured, `page=99999`
-  clamps to page 1 (*executed 2026-08-09*) — so, as everywhere else on this site, **overshooting
-  cannot find the end**. It has to be walked, and nobody has. Its rows carry no dates and no ids, so
-  a walker has nothing but page numbers to hold on to. → [Reading: history](Reading-History)
-- **Where `user_search.php`'s results end.** 20 rows a page and `page=9999` clamps to page 1
-  (*executed 2026-08-09*), so the same problem: the last page has never been reached, and whether it
-  signals itself the way the ranking pager does — an arrow `<li>` with no `<a>` — or simply stops
-  emitting a next link is unobserved. Also unprobed: all four values of `friend_id`.
+- ~~**How deep `history_mynews.php` goes.**~~ **Answered from disk 2026-08-09, no request needed —
+  every capture had the number in it.** The inline `$.autopager` config hides the pager at
+  `current.page >= N`, and `N` is server-rendered: all four mynews captures say **3**, so the feed is
+  **three pages, at most 30 events**. The constant is data-driven, not a template literal — the same
+  `user_search.php` template emits `10` on multi-page searches and `1` on single-row ones — and it is
+  capped at 10, which `history_recent_score.php` shows by reporting 10 for a 200-page feed. What is
+  left is a confirmation, not a question: one GET of `?page=3`.
+  → [Reading: history](Reading-History#the-page-tells-you-its-own-depth-and-this-one-says-three)
+- **Where `user_search.php`'s results end** — *mostly answered from disk 2026-08-09, and one half of
+  the question was never open.* The ranking pager's empty-arrow branch **cannot** occur here:
+  `class="arrow"` appears in **0 of the 14** `user_search.php` captures. A single-page result omits
+  the entire `#pager` container (three 1-row captures, no `#pager` and no `rel="next"`). And the
+  site's own client detects the end from the rendered page count `N`, not from a missing link — so
+  **read `N`**. *Genuinely still open:* the last page of a *multi-page* result has never been seen,
+  and since the client leans on `N`, the server may keep emitting `next` there. Also unprobed: all
+  four values of `friend_id` (their *meanings* are listed on the friends page).
   → [Friends and players](Friends-and-Players)
 - **`history_recent_score.php`'s row order — and it can never be settled from a capture of that
   page.** *Narrowed 2026-08-09.* `history_gettitle.php` **is** now proved reverse-chronological from

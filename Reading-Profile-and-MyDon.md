@@ -227,8 +227,11 @@ told you not to round it away; that was the right instinct, and the 双打 secti
 answer. Two hypotheses were tested and rejected on the way there, and both stay rejected: it is
 *not* the three songs added since the July catalogue snapshot — 1497, 1498 and 1514 are uncrowned at
 every level — and it is *not* a per-song rather than per-chart rule for ura, since 33 songs are
-silver at both level 4 and level 5, not 3. [To be verified](To-Be-Verified) still carries this as an
-open question; it is not one, and that entry belongs to a page this one does not own.
+silver at both level 4 and level 5, not 3. *(This used to end "[To be verified](To-Be-Verified) still
+carries this as an open question". It does not — the entry was deleted when the residual was
+explained, and what survives there is the **methodology** lesson under "How things get verified": an
+identity that balances proves the errors cancelled, not that there were none. The cross-reference
+outlived the deletion it was describing.)*
 
 ### The panel counts ranked charts, not crowned ones
 
