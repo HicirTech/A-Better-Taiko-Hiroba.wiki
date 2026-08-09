@@ -16,11 +16,14 @@ Four evidence classes, strongest first — the same ladder as
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`.
 
-**Where "executed" is written down matters.** One session's log survives as a file:
-`reference/executed-writes/2026-08-09.md`, twelve requests with bodies, responses and read-backs. It
-covers `update_player.php`, `update_score.php` without `X-Requested-With`, seven settings writes, the
-costume writes, the two `mode=titleparts` writes and the `mode=title` / `check_ip_title` restores.
-Anything sourced to it can be re-read line by line.
+**Where "executed" is written down matters.** One day's log survives as a file:
+`reference/executed-writes/2026-08-09.md`, **29** requests with bodies, responses and read-backs,
+each write snapshotted before and read back after, and every one restored. It covers
+`update_player.php`, `update_score.php` without `X-Requested-With`, the settings writes (including
+all four `select_*` / hidden pairs and a same-body course/star), the costume writes in both
+directions, `mode=titleparts` composing, clearing and refused, the `mode=title` / `check_ip_title`
+restores, the wardrobe preset endpoint, and four renames. Anything sourced to it can be re-read line
+by line.
 
 **The rest of the executed claims on this page have no second copy.** The *successful* refresh, the
 rename, 大好きな曲, the お気に入り folder and July's settings write were all executed, and their
@@ -120,6 +123,11 @@ will send the wrong thing.
 The two **Yes** rows are the only places where "serialise the form and post it" is a correct
 implementation; everywhere else, read the handler.
 
+**An eighth write is not on that table because the question does not apply to it.** The
+きせかえタンス preset (`ajax/mypage_kisekae_favorite_save.php`) has **no form anywhere on its page**:
+the six values are written into the inline script as server-side literals and the handler posts an
+object literal. There is nothing to serialise, correctly or otherwise.
+
 **The Source column is site JS for how the *handler* works — but the Yes/No answer itself is
 executed on five of the seven rows.** An earlier version of this page said five rows "still rest on
 site JS alone", which under-claimed the evidence; here is what is actually on the wire.
@@ -215,13 +223,16 @@ you whether it saved.**
 
 ## Every write endpoint
 
-Eight **areas** have been executed and captured — the refresh, the favourite folder, the costume,
-the title, the **title parts**, the settings, the rename, and 大好きな曲 — across **eight write
-endpoints** and **sixteen recorded request/response shapes** over fourteen rows (the table further
-down lists them). A ninth URL has been POSTed and is not a write endpoint at all:
-`ajax/update_player.php` answers a plain Apache 404. The rest are read from the site's own forms and
-JavaScript: endpoints and field names are certain, responses are only what the site's code branches
-on. See [To be verified](To-Be-Verified) for what that leaves open.
+**Nine** areas have been executed and captured — the refresh, the favourite folder, the costume,
+the title, the **title parts**, the settings, the rename, 大好きな曲, and (new on 2026-08-09) the
+**きせかえタンス preset** — across **nine write endpoints** and **nineteen recorded request/response
+shapes** over seventeen rows (the table further down lists them). A tenth URL has been POSTed and is
+not a write endpoint at all: `ajax/update_player.php` answers a plain Apache 404. The rest are read
+from the site's own forms and JavaScript: endpoints and field names are certain, responses are only
+what the site's code branches on. See [To be verified](To-Be-Verified) for what that leaves open.
+
+One caution about that count of areas: the preset write was executed as a **deliberate no-op**, so it
+proves the endpoint's shape and not its effect. See [the wardrobe](#the-wardrobe--mypage_kisekae_favorite_savephp).
 
 | Area | POST | Body | Details |
 |---|---|---|---|
@@ -231,6 +242,7 @@ on. See [To be verified](To-Be-Verified) for what that leaves open.
 | Donder name | `ajax/change_mydon_profile.php` | `mode=name`, `oldName`, `newName`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
 | My Don costume / colours | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | below |
 | Costume pre-check | `ajax/check_ip_kisekae.php` | the serialised costume form | below |
+| きせかえタンス preset | `ajax/mypage_kisekae_favorite_save.php` | `fav` (`1`\|`2`), `cos1…cos5` — **no `_tckt`**, and `result` comes back as the string `"0"` | [below](#the-wardrobe--mypage_kisekae_favorite_savephp) |
 | Game & profile settings | `ajax/mypage_other.php` | the form (25 pairs) plus 7 appended | [Settings](Writing-Settings) |
 | 大好きな曲 | `ajax/mypage_song.php` | `song_no`, `bsf`, `_tckt` | [Favourite songs](Writing-Favorite-Songs) |
 | お気に入り 30 | `ajax/myfavorite_song.php` | `song_no_1…30`, `_tckt` | [Favourite songs](Writing-Favorite-Songs) |
@@ -390,25 +402,59 @@ The other is "`costume_1` *changes* to a non-zero value". Both predict the obser
 because whenever `costume_1` is already non-zero the other four slots are already `0` and a clear
 would be invisible. Nothing turns on which is right, but do not quote it as settled.
 
-What is executed here is the `case 1` direction only: a set clears the four pieces, and **ぷちキャラ
-is cleared too**, being `costume_5` inside that list. The other direction — *any piece clears the
-set* — is still **site JS only**. The restore cannot settle it: it posted `costume_1=0` alongside
-four pieces, and a server applying `case 2…5` would have written the same `0` the body already
-carried, so the two hypotheses predict identical outcomes. If the arcade treats a petit chara as
-compatible with a set, the web does not.
+What that establishes is the `case 1` direction: a set clears the four pieces, and **ぷちキャラ is
+cleared too**, being `costume_5` inside that list.
+
+### The reverse branch is the browser's rule, not the server's
+
+`$.checkCostumes` has a second branch — *any of slots 2–5 chosen zeroes `costume_1`*. **The server
+does not have it.** *Executed 2026-08-09*, with `costume_1=36` (an owned きぐるみ) already equipped
+and slots 2–5 therefore all `0`:
+
+```
+POST ajax/check_ip_kisekae.php   → {"result":false}
+POST ajax/change_mydon.php
+body: color_body=8&color_limb=8&color_face=8&costume_1=36&costume_2=59&costume_3=0&costume_4=0&costume_5=0
+      → {"result":0,"errmsg":"更新しました。","_tckt":""}
+```
+
+An independent re-read of all eight fields afterwards: `costume_1` still `36`, `costume_2` still
+**`0`**. **Nothing moved.** The server neither zeroed `costume_1` (the client rule's prediction) nor
+stored the piece (the naive prediction) — it re-derived the same state it already held, and reported
+success.
+
+Three things come out of that, and the middle one is the one to carry away:
+
+- **The server's set rule is one-directional.** "Slot 1 holds a set ⇒ slots 2–5 are `0`" is enforced
+  whatever the body says; the converse is a courtesy the page's own script performs while you browse,
+  and the endpoint has never heard of it. This is the same regularity as the forward case — the
+  server ignores what you send and re-derives — seen from the other side.
+- **`result: 0` with 更新しました。 can mean *nothing at all was written*.** This is the **second**
+  endpoint on which a request that plainly asked for a change was accepted and did nothing — the
+  first being the [favourite folder](Writing-Favorite-Songs) saved without staging. (A third, milder
+  form exists at the settings endpoint, where writing the ignored member of a paired field also moves
+  zero fields.) Different endpoints, different causes, one indistinguishable response. A success code
+  on this site is an acknowledgement that the request was accepted, and nothing more. **Read back.**
+- **The pre-check answer is now recorded per write.** An earlier version of this page noted that three
+  costume writes had been made while only two `{"result":false}` answers were written down, so
+  "`check_ip_kisekae` answered `false` before the きぐるみ write specifically" was not established.
+  It is now: the 2026-08-09 log pairs each save with its own pre-check, and the きぐるみ write's
+  pre-check answered **`{"result":false}`**.
+
+*Executed on slot 2 only.* Slots 3, 4 and 5 were not tried, and neither was a body naming two pieces
+at once.
 
 Colours are untouched by any of this — `color_body` / `color_limb` / `color_face` are separate
 fields. *Executed*: a `color_face` `8`→`3` write moved **exactly one field**, with all five costume
 slots left alone.
 
 The pre-check is about something else entirely. `check_ip_kisekae` has never answered anything but
-`false`, and three costume writes were made on 2026-08-09 while only **two** `false` answers were
-written down — so the record does not say which of the three it accompanied, and **"it answered
-`false` before the きぐるみ write specifically" is not established**. What is established is weaker
-and still enough: a `false` pre-check does not stop the set rule from firing, because the tool sends
-the pre-check every time and the きぐるみ write went through and cleared four slots regardless. Treat
-the pre-check as saying nothing about the set rule; re-run the きぐるみ write with the pre-check's
-answer recorded if you want the stronger statement. "IP" reads as *intellectual property*: players report costumes refused with
+`false` — **including immediately before the きぐるみ write that cleared four slots**, which the
+2026-08-09 log now records pairwise, save by save. An earlier version of this paragraph said that
+could not be established because three writes had been made and only two `false` answers written
+down; the later run recorded each pre-check beside its own save, and the answer was `false` every
+time. So a `false` pre-check does not stop the set rule from firing, and the pre-check says nothing
+about the set rule at all. "IP" reads as *intellectual property*: players report costumes refused with
 「ご利用の国・地域では使用できません」, so collaboration items appear to be region-locked and this is
 the call that detects it. A UI that wants to warn before the user commits has to apply
 `checkCostumes` itself for the set rule, and rely on the pre-check only for the licensing one.
@@ -430,16 +476,56 @@ mypage_kisekae_favorite_save.php?cos1=<costume_1>&cos2=…&cos3=…&cos4=…&cos
 ```
 
 *Captured, from `costume.html`'s inline script.* Note it takes the **live picker values**, not the
-`def_*` ones, and note the `_save` in its name: a GET that carries state and is called "save" should
-be treated as a possible **write** until proven otherwise. The page itself has never been fetched,
-so what it renders, whether it stores a preset on that GET, and how a stored set is applied back are
-all unknown.
+`def_*` ones.
 
-Settling it needs a deliberate, consented request, and **it is not a free one.** Passing the
-account's *current* values cannot change what the Don is wearing — nothing here touches
-`ajax/change_mydon.php` — but if the URL does what its name says, it will still add a wardrobe entry,
-and this project has no way to read the wardrobe back or delete from it. So: treat it as a write,
-ask first, and expect to leave a preset behind.
+**The `_save` in the name is misleading: that GET is a viewer and stores nothing.** *Captured
+2026-08-09* — the URL was fetched carrying the account's own current values, and the page it renders
+is きせかえタンス, three panels:
+
+1. 今のきせかえセット — the query string echoed into one preview image,
+   `imgsrc_mydon.php?face=8&body=8&limb=8&cos1=…&cos5=…`, and nothing else;
+2. preset slot 1 — its own preview, `<a class="button red set" fav="1">登録する</a>` and
+   `<a class="button red" href="mypage_kisekae.php?fav=1">きせかえる</a>`;
+3. preset slot 2 — the same two buttons with `fav="2"`.
+
+It stored nothing: slot 1's preview still showed the set it already held (`cos5=239`) **after** a GET
+carrying `cos5=126`. Neither slot moved.
+
+**The write is a ninth ajax endpoint, and it breaks two site-wide patterns.** From the page's own
+inline script, and *executed 2026-08-09*:
+
+```
+POST ajax/mypage_kisekae_favorite_save.php
+body: fav=1&cos1=0&cos2=59&cos3=68&cos4=37&cos5=239        ← no _tckt
+200 application/json
+{"result":"0"}
+```
+
+| | |
+|---|---|
+| Body | `fav`, `cos1`…`cos5`. `fav` ∈ {`1`, `2`} — **there are exactly two preset slots** |
+| `_tckt` | **none.** This is the only write on the site that takes no token (the title pre-check takes none either, but it is a check, not a write) |
+| `result` | the **string `"0"`**, not the number `0`. Every other endpoint returns a number |
+| Other codes (*site JS*) | `2`/`3` partial failure, `900`/`901` maintenance |
+
+Both oddities cost a client something. The site's own handler compares `data.result == 0` — loose
+equality — so the string passes there; **a client using `===` reads a success as a failure.** And a
+client that asserts "every write carries `_tckt`" as an invariant will refuse to build this body.
+
+**What the executed write does and does not prove.** It was deliberately a no-op: slot 1's *own*
+current values posted back to slot 1, and the タンス page re-read afterwards was byte-identical to
+the one before it apart from the CSP nonce. **A no-op write cannot show that the body's `cos` values
+are what gets stored** — "wrote the body" and "wrote nothing" have the same outcome here. What it
+does show is that the endpoint answers, takes no token, returns a string, and **did not overwrite
+slot 1 with the set currently being worn** (`cos5=126`), which was the plausible failure mode.
+
+Slot 2 was left alone on purpose: it is empty, and nothing on the site is known to empty a slot
+again, so writing to it is a change that cannot be undone.
+
+**Applying a stored set is `mypage_kisekae.php?fav=<1|2>`** — a plain GET navigation, from the page's
+own buttons. That answers this wiki's old "how is a stored set applied back" question. *Not fetched:*
+it is a **state-changing GET** — it would redress the Don — and it was left alone for the same reason
+the wardrobe write was kept to a no-op.
 
 ## Profile comment — undocumented, endpoint unknown
 
@@ -473,15 +559,16 @@ Result codes, from `mycommentComp` (*site JS*, none observed):
 
 ## What a captured write actually looks like
 
-**Sixteen distinct request/response shapes** across nine URLs have been executed against a real
-account and recorded — the fourteen rows below, of which the `ajax/mypage_other.php` row carries
+**Nineteen distinct request/response shapes** across ten URLs have been executed against a real
+account and recorded — the seventeen rows below, of which the `ajax/mypage_other.php` row carries
 three (`result: 0` with the appended fields, `600` without them, and `25` for a field combination the
-server rejects). That is a count of *distinct shapes*, not of requests: `ajax/mypage_song.php` was
-sent three times, `ajax/check_ip_kisekae.php` more than once, and `ajax/mypage_other.php` many times,
-each with an already-listed shape, so far more requests were made than there are rows.
+server rejects). That is a count of *distinct shapes*, not of requests: `ajax/mypage_other.php` was
+sent more than twenty times on 2026-08-09 alone, `ajax/mypage_song.php` three times and
+`ajax/check_ip_kisekae.php` more than once, each with an already-listed shape, so far more requests
+were made than there are rows.
 
-Request bodies are `application/x-www-form-urlencoded`. **Responses are not all JSON.** Fourteen of
-the sixteen shapes are `application/json`; two are `text/html`, and those two are the whole reason
+Request bodies are `application/x-www-form-urlencoded`. **Responses are not all JSON.** Seventeen of
+the nineteen shapes are `application/json`; two are `text/html`, and those two are the whole reason
 this page says to check the content type:
 
 | | Status | Content type |
@@ -505,17 +592,27 @@ names are not.
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
 | `ajax/change_mydon_profile.php`, **`mode=titleparts`** | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`** | `{"result":0,"mode":"titleparts","detail":{"value":"","value_name":"<the composed title>","_tckt":""},"err_reason":0,"err_message":""}` — note `detail.value` is the **empty string**, where `mode=title` returns a number ([titles and name](Writing-Titles-and-Name)) |
 | `ajax/change_mydon_profile.php`, **`mode=titleparts` clearing** | all three slots `0` | the same shape with `"value_name":""` — my page's title goes blank |
+| `ajax/change_mydon_profile.php`, **`mode=titleparts` refused** | `newTitle1=<a part id the account does not own>`, the other two `0` | `{"result":5,"mode":"titleparts","detail":{"value":"","value_name":"","_tckt":""},"err_reason":0,"err_message":""}` — **`detail` is the same empty shape a success returns**, and `err_message` is empty, so only `result` says it failed. Nothing changed and nothing needed restoring |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"<new name>","value_name":"<new name>","_tckt":"<fresh 32>"},…}` |
+| `ajax/change_mydon_profile.php`, **`mode=name` refused** | the same four fields, a name the filter dislikes | `{"result":1,"mode":"name","detail":{"value":"<the rejected name>","value_name":"<the same>","_tckt":""},"err_reason":0,"err_message":"不適切用語は使用できません"}` — the one place on this endpoint where `err_message` carries text |
+| `ajax/mypage_kisekae_favorite_save.php` | `fav=1&cos1=…&cos5=…` — **no `_tckt`** | `{"result":"0"}` — the `result` is a **string**, unique on this site |
 | `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` (after staging) | `{"result":0,"errmsg":"更新しました。"}` |
 | `ajax/mypage_song.php` | `song_no=1383&bsf=0&_tckt=<32>` — **no staging needed** | `{"result":0}` — the site alerts 設定を更新しました。and goes to `mypage_top.php` |
 | `ajax/mypage_song.php`, clearing | `song_no=&bsf=&_tckt=<32>` — **no `song_del=1` needed** | the same; my page then reads 未設定 |
 | `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — `{"result":600,"errmsg":"パラメータが不正です。"}` without them — and `{"result":25,"errmsg":"不明な値が設定されています。再度設定してください。"}` for a field combination the server refuses |
 
-Seven lessons came out of doing it, each of which would have been a bug in this project:
+Nine lessons came out of doing it, each of which would have been a bug in this project:
 
-- **`result: 0` does not mean the value was written.** The favourite-folder save returns success
-  whether or not the slots were staged first. Sent without staging, it changes nothing and still
-  answers 更新しました — see [favourite songs](Writing-Favorite-Songs).
+- **`result: 0` does not mean the value was written**, and this is now the most-repeated finding on
+  the page. Three separate causes have produced it:
+  - the favourite-folder save answers 更新しました whether or not the slots were staged first
+    ([favourite songs](Writing-Favorite-Songs));
+  - a costume body the server's own set rule contradicts is accepted with 更新しました and
+    [changes nothing](#the-reverse-branch-is-the-browsers-rule-not-the-servers);
+  - the settings endpoint accepts a write of the member of a pair it does not read, and moves zero
+    fields ([settings](Writing-Settings)).
+
+  Three endpoints, three mechanisms, one indistinguishable response. **Read back.**
 - **Read back through the parameter that loads current state.** `favorite_song_select.php` opens
   empty — a "choose a new set" form — unless you ask for `?init=1`, which fills it with the saved
   folder and its ids. Reading the bare URL back makes every save look like a failure. Getting this
@@ -526,7 +623,7 @@ Seven lessons came out of doing it, each of which would have been a bug in this 
 - **The body is not the form** — for five of the seven writes; see the table above. Serialising the
   settings form and posting it returns `result: 600`; the page's handler appends two fields that are
   not in the form and repeats five that are. Read the submit handler, not just the markup, for
-  **every** endpoint: **five of the eight executed areas** turned out to need something the form does
+  **every** endpoint: **five of the nine executed areas** turned out to need something the form does
   not show — the folder (staging GETs), the settings (appended and repeated fields), the title (the
   one field that matters has no `name` at all), the title parts (inputs named `newTitle10/11/12`,
   posted as `newTitle1/2/3`), and 大好きな曲's 解除 (which the page's own script makes look like a
@@ -544,14 +641,24 @@ Seven lessons came out of doing it, each of which would have been a bug in this 
   a validation-shaped error that points at the wrong thing. The title-parts form does the same in
   reverse — inputs named `newTitle10/11/12`, read and posted under other names, because the handler
   goes by **id**. Read the handler; the markup lies.
+- **The write conventions have exceptions, and one endpoint breaks two at once.**
+  `ajax/mypage_kisekae_favorite_save.php` takes **no `_tckt`** and answers with `result` as the
+  **string `"0"`**. A client that asserts "every write carries a token" cannot build the body, and one
+  that tests `data.result === 0` reads its success as a failure. The site's own script gets away with
+  `==`. Do not code the pattern as an invariant.
+- **A refusal can be shaped exactly like a success.** `mode=titleparts` refusing an unowned part
+  answers `result: 5` with `detail` in the *same* empty shape a successful clear returns, and with
+  `err_reason: 0` and `err_message: ""`. Nothing but the number distinguishes them, and the number
+  has no text to go with it — the wording lives in the site's JavaScript, so a client must carry its
+  own message table.
 
 ## Result codes are per endpoint
 
 **There is no site-wide result table, and the same number means different things at different
 endpoints.** Everything below is *site JS* unless a row says otherwise: these are the codes the
-site's own handler branches on. **Only `0`, `1`, `25` and `600` have ever been observed coming
-back**; `25` is the newest, first seen at the settings endpoint on 2026-08-09. Every other number on
-this page is a branch label in `js/corner/*.js` that nobody has watched arrive.
+site's own handler branches on. **Only `0`, `1`, `5`, `25` and `600` have ever been observed coming
+back** — `25` at the settings endpoint and `5` at `mode=titleparts`, both first seen on 2026-08-09.
+Every other number on this page is a branch label in `js/corner/*.js` that nobody has watched arrive.
 
 `1` alone means "no title selected" at the title endpoint, "a validation rejection carrying
 `err_message`" at the rename endpoint, "this song is not unlocked" at 大好きな曲, "the comment is too
@@ -589,10 +696,12 @@ which has been on disk since 2026-08-09. The same eight codes as the title write
 `0`, `3`, `1` 称号**が**選択されていません — the same wording as the title endpoint, *not*
 称号パーツが…, which an earlier version of this page had — `5` 選択した称号パーツは獲得していません,
 `6`, `705`, `900`/`901`. Only `5` is worded for parts. This was the weakest claim on the page until
-that file was read; it is now among the better-evidenced ones — and **`0` is observed**, twice, on
-2026-08-09: once composing a title from three slots and once clearing it with all three at `0`. The
-response is the profile-endpoint shape (`mode`, `detail`, `err_reason`, `err_message`), not the
-`errmsg` shape. The other seven codes remain site JS. See
+that file was read; it is now among the better-evidenced ones — **`0` is observed** twice on
+2026-08-09 (composing a title from three slots, and clearing it with all three at `0`) and **`5` is
+observed once**, by posting a part id the account does not own. The response is the profile-endpoint
+shape (`mode`, `detail`, `err_reason`, `err_message`), not the `errmsg` shape — and on the `5` branch
+`err_reason` is `0` and `err_message` is `""`, so the client must supply the wording itself. The
+other **six** codes remain site JS. See
 [titles and name](Writing-Titles-and-Name) for what `detail` carries and why a composed title cannot
 be restored through `mode=title`.
 

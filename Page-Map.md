@@ -44,17 +44,17 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Profile / my page | `mypage_top.php` | Nickname, title, region, dan label, score summary, My Don, favourite songs | capture ×3 (07-24, 08-08, 08-09) |
 | My Don costume | `mypage_kisekae.php` | Costume slots 1–5, colours, preview image | capture |
 | Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination | capture, all eight genres |
-| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record | capture ×3 (played, not played, cross-check) |
-| Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** | capture (`rank=1`; the bare-parameter error too) |
-| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=0` and `&page=N` | The actual table: position, name, score. The three inbound and outbound shapes differ and none is a superset: `rank_list.php`'s links carry `taiko_no` and **no** `area`; `score_detail.php`'s link carries `taiko_no` **and** `area=0`; the page's own tab and paging links carry `area=0` and **drop** `taiko_no`. *Captured*, counted across the three ranking captures and the three score-detail ones | capture ×3 |
+| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record. Also takes `mode` and `area`, both undocumented and both only ever seen as `0` | capture ×6 — played ×2, never played, **played-but-uncleared ×2**, and another player's |
+| Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required**. At `rank=2` it carries no banner at all and lists the same 181 songs as `rank=1` | capture ×2 (`rank=1`, `rank=2`; the bare-parameter error too) |
+| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=<1-47>` and `&page=N` | The actual table: position, name, score. The three inbound and outbound shapes differ and none is a superset: `rank_list.php`'s links carry `taiko_no` and **no** `area`; `score_detail.php`'s link carries `taiko_no` **and** `area=0`; the page's own tab and paging links carry `area` and **drop** `taiko_no`. *Captured*, counted across the ranking captures and the score-detail ones | capture ×16 — all three `rank` values, a last page, an over-range `page`, an over-range `area`, and a chart with no table |
 | Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
-| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, 15; plus 16, 19 and bare as errors) |
+| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, **14**, 15; plus 16, 19 and bare as errors) |
 | History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
 | History — titles | `history_gettitle.php` | Titles obtained, with approximate dates | capture (08-09) |
-| History — songs | `history_recent_score.php` | Recently played songs with count blocks; paginated | capture ×3, including page 2 |
+| History — songs | `history_recent_score.php[?page=N]` | Recently played songs with count blocks; paginated, five to a page | capture ×12 — pages 1 (three dates), 2–10 and **30**; every one five rows with a live `rel="next"` |
 | Rewards menu | `reward_top.php` | Links to the five catalogues. The only reward page with no ↻ | capture |
 | Rewards | `reward_kisekae.php[?type=2..5]`, `reward_title.php?type=0\|1`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained | capture ×6 |
-| Other player | `user_profile.php?taiko_no=T` | Another card's public page | capture ×1 |
+| Other player | `user_profile.php?taiko_no=T` | Another card's public page — or a short 非公開 page if they closed it | capture ×7 (four open, three closed; 2026-08-09) |
 | Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers | capture ×3 |
 | Block list | `mypage_block_list.php` | Blocked players (the captured one is empty) | capture |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` | capture (a results page) |
@@ -67,24 +67,37 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | FAQ / terms / about | `other_faq.php[?category=<n>&answer=<n>]`, `other_agreement.php`, `other_about.php` | Static, in the sense of carrying no account data — the FAQ does take parameters, see below. On the logged-out page `other_about.php` is reached from an **image banner with an empty `alt`** (`don_nani_banner_640.png`), captioned `ドンだーひろばで出来ることを紹介するよ！` in a sibling `<div>`; there is no anchor text to match on | capture (`other_faq.php`) + linked (the other two) |
 
 Errors come as one page shape — heading `エラー`, a bare `<table>` in `#content`, `caution_640.png`,
-no `#login_form` — with **three** known bodies:
+no `#login_form` — with **four** known bodies:
 
 | Message | Means | Triggered by | Evidence |
 |---|---|---|---|
 | `パラメータが不正です。` | a missing or invalid parameter | `rank_list.php` without `taiko_no`, `dan_detail.php` bare, `campaign_top.php` bare | capture ×3 |
-| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` and `?dan=19` — byte-identical apart from the per-response GTM nonce; `mypage_comment.php` | capture ×2 + live |
+| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `?dan=19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×5 + live |
 | `リクエストされたページは存在しません。` | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
+| `※プロフィール非公開のため閲覧できません` | that player has their profile closed | `score_detail.php?taiko_no=<a player whose `open_status` is closed>` | capture, 2026-08-09 |
 
-The third is new on two counts, and both matter for where a client expects this shell to turn up.
-It is the **first error-shell response ever seen from an ajax endpoint** rather than a page GET — so
-the shell is not a property of the HTML pages, it is what the site serves whenever it declines to
-route a request. And it is the **first triggered by a header** rather than by a parameter, so the
-shell can arrive for a request whose URL and body are entirely correct. Full account in
-[writing data](Writing-Data).
+The third was new on two counts when it arrived, and both still matter for where a client expects
+this shell to turn up. It is the **first error-shell response ever seen from an ajax endpoint** rather
+than a page GET — so the shell is not a property of the HTML pages, it is what the site serves
+whenever it declines to route a request. And it is the **first triggered by a header** rather than by
+a parameter, so the shell can arrive for a request whose URL and body are entirely correct. Full
+account in [writing data](Writing-Data).
+
+The fourth adds a third reason a shell can arrive: **the request was fine and the answer belongs to
+someone who said no.** That one is not a client bug and must not be retried
+([friends and players](Friends-and-Players)).
 
 Recognise the shape rather than treating it as "page removed". The bodies do distinguish the cases —
-"bad request", "nothing there", and now "refused" — but there is no reason to believe three is the
-ceiling, so key a detector on the **shell**, and read the message only to explain what happened.
+"bad request", "nothing there", "refused" and "not yours to see" — but there is no reason to believe
+four is the ceiling, so key a detector on the **shell**, and read the message only to explain what
+happened.
+
+> **Match on the message, never on the size and never on the status.** All four are HTTP **200**.
+> The 指定されたページ shell is ~2.2 KB and the プロフィール非公開 one ~2.3 KB — close enough that a
+> length test is a coin flip — and every one of them carries a per-response Google Tag Manager
+> `nonce`, so two fetches of the *same* shell need not be the same length either. Byte-identity does
+> hold once the nonce is discounted: `dan-detail-noparam.html` and `rank-list-noparam.html` differ
+> only there, which is what makes the shell site-wide rather than per-page.
 
 **A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
 404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
@@ -94,16 +107,50 @@ the URL does not exist; the shell above means the URL exists and said no. See
 
 ## Generated images
 
-| URL | Keyed by | Evidence |
-|---|---|---|
-| `imgsrc_dani.php?taiko_no=T&dan=N&img=0` | the card and the dan | capture (referenced by `dan_top.php`) + the PNGs were fetched |
-| `imgsrc_danlabel.php?taiko_no=T` | the card | capture + fetched |
-| `imgsrc_titleplate.php[?taiko_no=T]` | the card — **bare on your own my-page**, with `taiko_no` on someone else's | capture (referenced only) |
-| `imgsrc_tokenplate.php?id=<hex>` | an opaque id printed in the page | capture (referenced only) |
-| `imgsrc_kisekae.php?cos=N&type=T` | **not the card** — a costume item and its slot. No taiko number appears in it, and `mypage_kisekae.php` and `reward_kisekae.php` reference the identical URLs | capture (referenced only) |
-| `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>` | the card | capture (referenced only) |
+| URL | Keyed by | Needs a session? | Evidence |
+|---|---|---|---|
+| `imgsrc_dani.php?taiko_no=T&dan=N&img=0` | the card and the dan | **no** | capture + fetched, with and without a cookie |
+| `imgsrc_danlabel.php?taiko_no=T` | the card | **no** | capture + fetched, with and without |
+| `imgsrc_titleplate.php?taiko_no=T` | the card | **no** | capture (referenced) + fetched, with and without |
+| `imgsrc_tokenplate.php?id=<hex>` | an opaque id printed in the page | **no** | capture (referenced) + fetched, with and without |
+| `imgsrc_titleplate.php` **bare** (your own my-page) | *who you are* | **yes** | fetched both ways — cookie-less it renders a blank default plate |
+| `imgsrc_kisekae.php?cos=N&type=T` | a costume item and its slot — no taiko number in it | **yes** | fetched both ways — cookie-less it is a 43-byte 1×1 GIF |
+| `imgsrc_mydon.php?face=&body=&limb=&cos1=…&cos5=` | nothing but the outfit you pass it | **yes** | capture (`mypage_kisekae_favorite_save.php` uses it for all three previews) + fetched both ways |
+| `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>` | the card, off-host | **no** (200 cookie-less; see below) | capture (referenced) + fetched cookie-less |
 
-Four things to keep straight.
+### The split, and how to tell which side you are on
+
+**Settled 2026-08-09.** Each URL above was fetched twice: once from outside the browser with no
+cookie and a full browser User-Agent, once from inside the logged-in page with `credentials:"include"`,
+and the two bodies hashed.
+
+**Every generated image keyed by an explicit id in the query string is public and byte-identical with
+or without a cookie.** SHA-256 equal on all four of `imgsrc_dani.php`, `imgsrc_danlabel.php`,
+`imgsrc_titleplate.php?taiko_no=`, `imgsrc_tokenplate.php?id=` — and the cookie-less bytes are real
+content, not a decoy: the `dani` one renders that player's 四段 plate, blue and unstamped.
+
+**Every generated image keyed only by *who you are*, or by entitlement state, needs the session — and
+the cookie-less form degrades to a placeholder, not an error.** Bare `imgsrc_titleplate.php` answers
+**200** with a blank default plate (5547 B against the session's 15648 B). `imgsrc_kisekae.php` and
+`imgsrc_mydon.php` answer **200 `image/gif`, 43 bytes** — a 1×1 GIF.
+
+> **So a caller must check the content type and the size, never the status.** There is no 403 to
+> catch anywhere in this table, and a 43-byte GIF parses as a perfectly valid image.
+
+The practical consequence is worth stating on its own: the plate set — **nineteen** `imgsrc_dani.php`
+fetches plus a `danlabel`, the heaviest read this project makes — is **public, cacheable and
+shareable across accounts, and spends no session budget**, as long as `taiko_no` is passed
+explicitly. The costume and wardrobe images are not.
+
+*Does not settle:* one `dan`, one `taiko_no`, one token-plate id, one `cos`/`type` pair, one date. It
+does not show whether a token-plate id is session-scoped (one id, read off an existing capture, still
+resolved — suggestive, not proof), and it does not show whether Hiroba rate-limits cookie-less image
+traffic at volume; nineteen plates were **not** fetched that way. The off-host `img.taiko-p.jp` case
+is "200 without a cookie", **not** "byte-identical" — the in-page comparison fetch fails with
+`TypeError: Failed to fetch` because the host sends no CORS header, so the byte comparison is blocked
+by the browser rather than refused by the server.
+
+Four more things to keep straight.
 
 **The My Don art is off-host.** Every capture that shows a My Don renders it as
 `src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>"` — 75 `<img>` tags across
@@ -123,17 +170,16 @@ block instead (`.friendMydonImgArea img` on a list row — see
 [Friends and players](Friends-and-Players)), or by `img[src*="kind=mydon"]`, and treat
 `customd_mydon` as one page's decoration rather than the marker.
 
-There is **no `imgsrc_mydon.php` in any capture.** That name exists only in `js/corner/mydon.js`,
-where `attrMydonImageSrc` builds `imgsrc_mydon.php?face=&body=&limb=&cos1=…&cos5=` — a live *preview*
-while you are editing a costume, built from the form's current values rather than from a taiko
-number. So the two are different endpoints doing different jobs, and a client that wants a player's
-My Don wants the `img.taiko-p.jp` one. Read the URL off the page rather than composing it.
-
-**Whether these need a session is untested.** Every image this project has ever fetched went through
-`tools/edge-capture/fetch-image.mjs`, which fetches from inside a logged-in page. Nothing on disk
-says what any of them returns without a cookie. The `img.taiko-p.jp` URL is a separate case only in
-that a `donderhiroba.jp` cookie would not be sent to another host at all — it has still never been
-fetched by us.
+**`imgsrc_mydon.php` is a second, on-host My Don, and it is not a substitute for the first.** It
+takes `?face=&body=&limb=&cos1=…&cos5=` and renders **whatever outfit you pass it** — no taiko number
+appears in it, so it cannot render "that player's My Don"; it renders *an* outfit. `mydon.js` builds
+it as a live preview while you edit a costume, and *captured 2026-08-09* the きせかえタンス page
+(`mypage_kisekae_favorite_save.php`) serves three of them, one per wardrobe panel. (An earlier
+version of this paragraph said the name appears in **no** capture; that was true until that page was
+fetched.) It is useful for exactly one thing this project cares about — **previewing a costume before
+writing it**, at an endpoint that rewrites slots you did not ask about
+([writing data](Writing-Data)). A client that wants a player's actual My Don wants the
+`img.taiko-p.jp` one. Read the URL off the page rather than composing it.
 
 `imgsrc_dani` and `imgsrc_danlabel` carry state that exists **nowhere in the HTML**: what the plate
 and label say has to be read out of the pixels ([Dan and rankings](Reading-Dan-and-Rankings)).
@@ -173,7 +219,7 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` (`mode=titleparts`, fields `newTitle1/2/3`) | capture + executed |
 | Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) | capture + executed |
 | My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` | capture + executed |
-| Costume wardrobe (きせかえタンス) | `mypage_kisekae.php` | `mypage_kisekae_favorite_save.php?cos1=…&cos5=` — a plain GET navigation, not an ajax call | linked (the page itself was never opened) |
+| Costume wardrobe (きせかえタンス) | `mypage_kisekae_favorite_save.php?cos1=…&cos5=` — a **viewer**; the query string is only echoed into a preview image and nothing is stored | `ajax/mypage_kisekae_favorite_save.php`, POST `fav`+`cos1…cos5`, **no `_tckt`**, `result` a string. Applying a stored set is `mypage_kisekae.php?fav=<1\|2>`, a state-changing GET (not fetched) | capture + executed |
 | Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` | capture + executed |
 | 大好きな曲 | `portal_favorite_song_select.php` (+ `?song_del=1` to clear) → picker → back with `session_flg=1` | `ajax/mypage_song.php` | capture + executed |
 | お気に入り 30 | `favorite_song_select.php?init=1` to load current; **adding** a song is a POST to `form_data.php` with `list_type=song` and `favorite_param=song_no_N` (the slot rides in the body, not the query); **removing** one is a GET to `favorite_song_select.php?session_flg=1&song_no=S` | `ajax/myfavorite_song.php`, body `song_no_1…30` + `_tckt` (only what was staged) | capture + executed |
@@ -242,9 +288,18 @@ is its bare-parameter error.)
 - `session_flg=1` — marks a return from the song picker; it stages state rather than reading it.
 - `page` — 1-based pagination. Used by `history_recent_score.php`, `history_mynews.php`,
   `rank_detail.php` and `user_search.php`, and by nothing else in the captures. `score_list.php` has
-  no pagination at all.
-- `area` — appears on `rank_detail.php` and `score_detail.php` links, always as `area=0` in every
-  capture. What another value does is unknown; it has never been requested.
+  no pagination at all. **`rank_detail.php` clamps an over-range `page`** — `page=99` on a four-row
+  table came back byte-identical to `page=1` — so overshooting never signals the end; read the right
+  arrow's missing `<a>` ([dan and rankings](Reading-Dan-and-Rankings)). Whether
+  `history_recent_score.php` clamps too is untested; it was walked to page 30 and was still going.
+- `area` — the **prefecture** on `rank_detail.php` (and echoed onto `score_detail.php` links). Every
+  capture before 2026-08-09 had it as `0`; it is now known to be **caller-controlled, 1–47**, with
+  `area=0` meaning "resolve mine" — the server rewrites it into every link on the response — and
+  `area=48` answering the error shell. **It is not a JIS code**: the banner art names the prefecture,
+  and `26` is 東京都 while `13` is 鹿児島県. Any prefecture's table is readable by any account.
+- `fav` — `1` or `2`, the きせかえタンス preset slot. On `ajax/mypage_kisekae_favorite_save.php` it
+  says which slot to write; on `mypage_kisekae.php?fav=N` it **applies** that slot to the Don, which
+  makes that GET state-changing. Two slots exist and no third value has been tried.
 - `other=1` — **not a marker that the target is someone else's data**, despite the name. It is on
   all five outward links of the captured other-player profile (`score_list.php`, `dan_top.php`, and
   three `score_detail.php` links in its news block) — but *captured*, it is also on **all eight**

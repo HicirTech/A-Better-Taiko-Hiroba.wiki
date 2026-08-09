@@ -58,12 +58,21 @@ default ([settings](Writing-Settings)). Their scores are excluded from the 総�
 the rankings, and both halves of that are visible on disk: the panel reconciles exactly once they
 are dropped ([profile](Reading-Profile-and-MyDon)), and `rank_list.php?genre=1` lists 181 songs
 against this page's 182, omitting song 1238 【双打】 紅
-([dan and rankings](Reading-Dan-and-Rankings)). At the default setting the same eight rows would
-presumably be absent, taking the table to 181 / 121 / 64 / 88 / 171 / 617 / 75 / 43 and the totals
-to 1360 / 1152 — **presumably, because no capture of a score list with `double_song_disp=0`
-exists.** Saving one page from an account at the default would settle it. Either way a client that
-compares two accounts', or two days', catalogues must not read a difference of eight as songs
-arriving or leaving.
+([dan and rankings](Reading-Dan-and-Rankings)). At the default setting the same eight rows are
+absent, taking the table to 181 / 121 / 64 / 88 / 171 / **617** / 75 / 43 and the totals to
+1360 / 1152.
+
+**That is now measured on one genre and predicted for the rest.** *Executed 2026-08-09*: the setting
+was written to `0`, `score_list.php?genre=6` captured, and the setting restored. Genre 6 went from
+769 blocks / 148 ura / **621** distinct `song_no` / 5 【双打】 blocks to 764 / 147 / **617** / **0**,
+and back again. A line-by-line diff of the two `song_no` lists differs in exactly the five 双打
+blocks and nowhere else, order included; the restored list is line-identical to the baseline. So the
+rows are **removed, not blanked** — there is no empty placeholder to notice — and 617 is the measured
+figure, not the arithmetic one. Genres 1 and 5 hold the other three 双打 songs and were **not**
+fetched at `0`; their numbers above are still arithmetic.
+
+Either way a client that compares two accounts', or two days', catalogues must not read a difference
+of eight as songs arriving or leaving.
 
 That the numbers move is not a guess — it has been measured once. Against the July catalogue
 snapshot in `ai-context/reference/song-catalogue/`, this read gained **three songs and lost none**:
@@ -175,6 +184,44 @@ contained the image.
 
 The suffix is the **score rank** on that chart, 2–8, with `0` where there is none.
 
+### The seven ranks have names, and no Hiroba page says them
+
+Until 2026-08-09 this wiki carried the ranks as bare numbers, and a client built from it could only
+ever show a digit. The names are in the icons:
+
+| Suffix | Icon | Name |
+|---|---|---|
+| `2` | white/silver 粋 on a black diamond | 白粋 |
+| `3` | copper 粋 | 銅粋 |
+| `4` | silver-blue 粋 | 銀粋 |
+| `5` | gold 雅 on a black blossom | 金雅 |
+| `6` | pink 雅 | 桃雅 |
+| `7` | purple 雅 | 紫雅 |
+| `8` | rainbow 極 | 虹極 |
+
+Three tiers — 粋 (2–4) → 雅 (5–7) → 極 (8) — with the colour rising inside each tier.
+
+**Footing, stated plainly: this is read off the pictures.** The seven files
+`image/sp/640/best_score_rank_<N>_640.png` were fetched on 2026-08-09 (each 128×96, kept in
+`reference/rank-icons/`) and the kanji in each is directly legible; the colour word is a description
+of the image, and the resulting ladder is the one the game itself is publicly documented to use.
+**No page on Hiroba names them in text**: the icons carry no `alt`, the profile panel exposes only
+class names like `best_rank_score_6`, and the crown filenames only the digit. So a client that wants
+to show a name has no choice but to carry this table itself — there is nothing to parse it out of.
+
+A useful by-product of that fetch: all seven answered **200 with no cookie and no session**, which
+confirms that static art under `image/sp/640/` is public. Generated `imgsrc_*.php` images are a
+separate question with a split answer — see [page map](Page-Map#generated-images).
+
+> **A word of caution about 良, because it has already caused a misreading.** 良 in this wiki always
+> means the **good-hit judgment count** — `.good_cnt` on [score detail](Reading-Score-Detail),
+> `score_name_good` on [history](Reading-History), `txt_score_001` on
+> [dan and rankings](Reading-Dan-and-Rankings). It is **not** a score rank and it is not the bottom of
+> the ladder above; the bottom of the ladder is 白粋. A sentence on
+> [to be verified](To-Be-Verified) once read "full-comboed a chart without reaching 良", meaning
+> "without reaching the lowest rank", and it was reasonably read as "without ever getting a 良 hit" —
+> which sent someone looking for a state that does not exist. Say 白粋 when you mean the rank.
+
 Cross-checked against detail pages on two charts, both reproducible from disk:
 
 | Chart | Score list | Detail page |
@@ -208,13 +255,27 @@ Two things this settles and one it does not:
   inferred from a crown or the other way round.
 - **`donderfull` carries an ordinary rank suffix**, `crown_button_donderfull_8_640.png` (40 rows)
   and `_7_` (3 rows), on a real page — no longer an inference from the filename namespace.
-- **`gold_0` has not been observed.** An earlier version of this page asserted it alongside
-  `played_0`. `played_0` is real (18 rows); `gold_0` does not appear once in the 6,368 charts still
-  on disk. The original sweep covered both accounts' full eight genres — 11,564 charts — and found
-  none either, but **six of the second account's genre pages were deleted for data minimisation**,
-  so only 6,368 of that is still re-checkable. Absence is not disproof in either case; a gold crown
-  with no rank may simply be a state neither player holds. A parser must still accept it: `0` means
-  "no rank" for every crown, and refusing it would fail a whole genre.
+- **`gold_0` has not been observed, and the shape of its absence is now measured.** An earlier
+  version of this page asserted it alongside `played_0`. `played_0` is real (18 rows); `gold_0` does
+  not appear once in the 6,368 charts still on disk. The original sweep covered both accounts' full
+  eight genres — 11,564 charts — and found none either, but **six of the second account's genre pages
+  were deleted for data minimisation**, so only 6,368 of that is still re-checkable.
+
+  What the own account's eight genre pages do say, de-duplicated by `(song_no, level)`
+  (*re-derived 2026-08-09*):
+
+  | crown | rank suffixes it carries, with counts |
+  |---|---|
+  | `gold` | **5**: 34 · **6**: 152 · **7**: 138 · **8**: 8 — nothing below 5 |
+  | `silver` | 2: 4 · 3: 20 · 4: 169 · 5: 261 · 6: 89 · 7: 9 |
+  | `played` | **0**: 16 · 2: 24 · 3: 45 · 4: 30 · 5: 1 |
+
+  So `_0` co-occurs **only** with `played`, and a gold crown on this account never scores below
+  金雅. That makes the missing state specific rather than mysterious: `gold_0` would be a **full combo
+  that scored below 白粋**, the lowest rank there is. Whether that is reachable at all — whether a
+  full-comboed chart can score that low — is unknown, and it is a question about the game rather than
+  about the site. A parser must still accept it: `0` means "no rank" for every crown, and refusing it
+  would fail a whole genre.
 
 Never served in the ten pages on disk: any `_1` or `_9`, `gold_0/2/3/4`, `donderfull_0/2..6`,
 `silver_0`, `played_6/7/8`. They are accepted by the vocabulary and unseen.
@@ -282,11 +343,12 @@ is unobserved.
 
 ## Still open
 
-- **What this page lists for an account with `double_song_disp` at its default (表示しない).** Every
-  genre capture on disk is from an account that has the setting *on*, so the eight 【双打】 songs
-  above are in every count this page states. One genre page saved at the default settles both the
-  counts and whether the omission is total.
-- Whether `crown_button_gold_0` is ever served.
+- **Genres 1 and 5 at `double_song_disp=0`.** Genre 6 was captured with the setting off and its five
+  双打 songs are simply gone (above). The other three 双打 songs live in genres 1 and 5, which were
+  not fetched in that state — so the per-genre figures for those two are still arithmetic. Two more
+  captures during one write settle it.
+- Whether `crown_button_gold_0` is ever served **anywhere** — i.e. whether a full combo can score
+  below 白粋 at all. On this account gold never falls below 金雅 and `_0` appears only on `played`.
 - Whether `_1` and `_9` rank suffixes exist at all, on any crown.
 - What the page looks like for an account whose `disp_achievement` / `disp_achievement_type` differ
   from the captured one — every capture on disk was read at the defaults. Also unsettled: whether

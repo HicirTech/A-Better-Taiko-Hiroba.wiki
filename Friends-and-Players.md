@@ -155,11 +155,12 @@ never appears as text in your own session; reading your own dan stays with the
 [dan pages](Reading-Dan-and-Rankings).
 
 An **open** profile shows almost the same markers the own my-page uses — **almost**, and the
-exception costs a parser the whole page. (Everything below is read from the single captured
-other-player profile in `reference/hiroba-pages/other-player/`. That player is **not** followed by
-this account — the page renders a `friendFollowOn` form labelled フォローする — and their profile is
-open anyway, which is the point: the search finds strangers, and an open profile is readable without
-any relationship. What a *followed* player's profile adds, if anything, is unobserved.)
+exception costs a parser the whole page. (The markers below were read from one captured other-player
+profile; `reference/hiroba-pages/other-player/` now holds **seven**, six of them added 2026-08-09.
+None of the seven players is followed by this account — the pages render a `friendFollowOn` form
+labelled フォローする — and three of them are open anyway, which is the point: the search finds
+strangers, and an open profile is readable without any relationship. What a *followed* player's
+profile adds, if anything, is still unobserved.)
 
 - `#mydon_area` with title, name, `国・地域` and `太鼓番` as text — but the **dan is an image here
   too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
@@ -175,6 +176,12 @@ any relationship. What a *followed* player's profile adds, if anything, is unobs
 >
 > This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
 > single account: your own page is spelled right.
+>
+> *Widened 2026-08-09:* the corpus now holds **three** other-player profiles that carry a score
+> panel, and **all three** spell it `silver_crown_coun`, with `gold_crown_count` and
+> `donderful_crown_count` correct beside it. Three accounts, one page type — so it is the template,
+> not one account's oddity. (The other four captured profiles carry no panel at all: three are
+> closed, and the fourth is open with 成績表示 off.)
 >
 > *Correction, 2026-08-09:* an earlier version of this note also claimed the wrapper classes differ
 > (`total_panel_crown_display` here against `total_panel` / `total_panel_c` on my page). **They do
@@ -260,6 +267,34 @@ Two bits of malformed markup here, absent from my page: a doubled quote in the �
 What it shows depends on that player's プロフィール公開設定 (`open_status`) and 成績表示
 (`disp_achievement`) — see [settings](Writing-Settings). A player who never opened their profile
 shows very little, and that is the correct, expected result, not a parse failure.
+
+### A closed profile, and what closes with it
+
+**Captured 2026-08-09**, six players sampled off a ranking table — three open, three closed.
+
+A **closed** profile renders a short page (≈9.2–9.5 KB) carrying `※プロフィール非公開`, and with it
+goes everything identifying or numeric: **no 太鼓番, no 大好きな曲, no score panel.** An **open** one
+(≈12.9–14.5 KB) carries all three. Six for six.
+
+**It closes their score pages too.** `score_detail.php?taiko_no=<a closed player>&song_no=…&level=…`
+answers the site's error shell reading **`※プロフィール非公開のため閲覧できません`** — a *fourth*
+message body for that shell ([page map](Page-Map)), at status 200 like the rest. The same request for
+an open player returns a real detail page.
+
+**And that is what the ranking tables' `.rankingDetailMore` anchor tracks.** The anchor is emitted
+exactly for the open players and omitted for the closed ones, on six of six, and the omission is not
+the site withholding something — the link would land on the refusal above. The property travels with
+the player, not the row or the table. Full working on
+[dan and rankings](Reading-Dan-and-Rankings#rankingdetailmores-anchor-tracks-the-other-players-open_status).
+
+**`open_status` and `disp_achievement` are separable, and one player shows it.** One of the three open
+players has a readable profile *and* a readable score detail *and* **no `best_rank_score_*` panel at
+all**. So the profile can be open with the achievement display off; the anchor follows `open_status`
+and ignores `disp_achievement`.
+
+*Six players, one date.* Nothing here enumerates `open_status`'s values — the open/closed split was
+read off one string — and no **intermediate** state (friends-only, say) has been observed. This
+account follows none of the six, so what a *friend* of a closed player sees is untested.
 
 Their score list is reachable the same way every score page is: `score_list.php?taiko_no=T`. That is
 what the `taiko_no` parameter is for, and it is the one place where a fetch pulls another person's

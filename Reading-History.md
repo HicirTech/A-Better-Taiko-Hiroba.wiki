@@ -184,7 +184,10 @@ of *this* page taken weeks apart: song 1061 level 5 reads `crown_03` at `929400�
 table says.
 
 **`crown_01` and `crown_04` have never appeared in captured markup.** `crown_04` rests on icon art:
-the fill of `crown_04` matches `crown_large_3`, and average non-black/non-white RGB was compared
+the fill of `crown_04` matches `crown_large_3` — which is itself now **served**, on another player's
+donderful chart ([score detail](Reading-Score-Detail)), so the thing it is being matched *against* is
+no longer an icon file either. That firms one end of the comparison and leaves the other where it
+was: no recent-plays row has ever carried `crown_04`. Average non-black/non-white RGB was compared
 pixel-wise for the middle pair (`crown_02` (218,190,58) against `crown_large_2` (227,198,58);
 `crown_03` (164,196,196) against `crown_large_1` (171,205,205)) — see
 `ai-context/reference/crown-icons/`. `crown_01` rests on nothing but elimination: it is the only
@@ -280,15 +283,31 @@ what earlier prose only asserted:
   so strictly they are two reads of a feed that appears not to have moved between them, rather than
   one atomic ten-row read. **That the ten rows have no overlap is evidence they are two adjacent
   pages; it is not evidence the feed held still**, and nothing here distinguishes the two.
-- **`page=3` exists.** Page 2's pager holds
-  `<a href="history_recent_score.php?page=3" rel="next">`, so the walk continues past two. How far
-  back it goes is still unmeasured — walking it costs a request per page, and nobody has had a
-  reason to yet.
-- **`rel="prev"` is absent**, on page 2 as on page 1 — grep finds it on none of the three captures.
-  Do not rely on it to detect where you are. The page number is the only reliable cursor.
+- **`rel="prev"` is absent**, on page 2 as on page 1, and on every page fetched since. Do not rely on
+  it to detect where you are. The page number is the only reliable cursor.
 
 An earlier version of this page called five rows "the whole page" and treated the feed as a fixed
 window; it is not one.
+
+#### How deep it goes: at least 150 charts, and it was still going
+
+*Captured 2026-08-09.* Pages 3–10 and page **30** were fetched, one request each at a fixed 1600 ms
+gap, on top of the two already on disk.
+
+- **Every page fetched — 1, 2, 3…10, and 30 — returned exactly five rows** and a live
+  `<a href="history_recent_score.php?page=N+1" rel="next">もっと見る</a>`.
+- Page 30's five rows are ordinary played charts and its pager links `page=31`.
+- Pages run **26.8–27.5 KB** each, so a walk costs roughly **27 KB and one request per five charts**.
+
+So the feed reaches **at least 150 charts** and does not end at 30. **It was not shown to end
+anywhere** — the walk was stopped at page 30 by a hard cap set before it started, not because
+anything on page 30 said stop. Nothing is known about what the last page looks like, whether an
+over-range `page` clamps the way [`rank_detail.php` does](Reading-Dan-and-Rankings), or whether the
+feed is bounded at all.
+
+That is the number the "walk pages instead of eight genre lists" argument needs: a client that has
+been away long enough to miss 150 charts is still cheaper here (30 requests, ~800 KB) than a full
+genre sweep, and one that has missed five is enormously cheaper.
 
 ## For this project
 
@@ -297,7 +316,9 @@ window; it is not one.
   one page replaces eight genre lists and several detail pages. Where the last five plays are not
   enough, page back — each further page is another five at the same fidelity, and a sync that has
   been away a while can walk pages until it meets something it already knows, instead of falling
-  back to the genre lists.
+  back to the genre lists. **The measured price is one request and ~27 KB per five charts**, and the
+  feed has been walked to at least 150 charts without ending — so the walk is bounded by what the
+  client already knows, not by the feed.
 - The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
   page needs the catalogue in hand first. `history_mynews.php` is the exception: its rows carry
   `song_no` and `level` outright, at ten events per page, so it can say *which charts* changed
@@ -310,8 +331,11 @@ window; it is not one.
 
 - What `crown_01` and `crown_04` look like in a served row.
 - What the サポート譜面 cell holds when the option is on.
-- How deep `history_recent_score.php` and `history_mynews.php` page, and whether either ever emits
-  `rel="prev"`.
+- Where `history_recent_score.php` ends. It was walked to page 30 — 150 charts, still five rows and
+  still a live `rel="next"` — and stopped there deliberately. What the last page looks like, and
+  whether an over-range `page` clamps or errors, is unknown.
+- How deep `history_mynews.php` pages. Only its page 1 has ever been fetched.
+- Whether either feed ever emits `rel="prev"`. Neither has, on any capture.
 - Why `history_gettitle.php` logs the same title, on the same date, more than once.
 - Whether the four owned-but-unlogged titles simply predate the log's 2022/01/14 start, or whether
   some routes to a title never write a row. A second account, or any account whose oldest row is
@@ -320,25 +344,62 @@ window; it is not one.
 
 Further open questions about these pages are collected in [To be verified](To-Be-Verified).
 
-## The two feeds do not order the same way, and neither is proven
+## Row order: one tab proves itself, one cannot, and they contradict each other
 
-Both this page and the ニュース tab are described above as newest-first, and the captures do not
-support holding both at once.
+### `history_gettitle.php` — proved, from its own timestamps
 
-Four plays appear in both feeds, matched by score, so the same events are in each. In ニュース they
-run 桂月 (927780), シル・ヴ・プレジデント (950180), 闇の魂 (944480), Extreme End (818270). In the
-recent feed, reading page 1 then page 2, they run Extreme End, … 桂月 | シル・ヴ・プレジデント, …
-闇の魂. A personal best is set at the moment the chart is played, so the order best-scores are
-obtained must be a subsequence of the order charts are played — and `[桂月, シル・ヴ, 闇の魂, EE]`
-is not a subsequence of `[EE, …, 桂月, シル・ヴ, …, 闇の魂]`.
+*Captured.* Every row carries a date, so this tab can be checked against itself, and it was: all
+**229** dated rows are **non-increasing in document order**, running 2026/08/04 down to 2022/01/14
+(checked programmatically — descending true, ascending false). That is a hard fact about one feed,
+and it establishes that "newest first" is at least the site's convention on the one tab where the
+convention is visible.
 
-So at least one of three things is false: ニュース is newest-first, the recent feed is
-newest-first, or the two recent captures are one contiguous window. Nothing on disk says which —
-the captures were taken about two hours apart, and neither page carries a timestamp to arbitrate.
+### `history_recent_score.php` — corroborated, and it cannot be proved from a capture
 
-**Until it is settled, do not use either feed's row order as a clock.** Use it to find *which*
-charts changed, then read the values from the row itself. Settling it needs two captures of both
-tabs taken back to back, with a known play in between.
+The rows carry **no date and no ordinal**, so nothing internal orders them. **No capture of this page
+can ever settle its order**, however many are taken; only evidence from outside the page can speak to
+it. Two kinds exist, and both point the same way:
+
+- **Positional, across captures.** 燎原ノ舞 sat at **position 1** on 2026-07-26 and sits at
+  **position 37** today — pushed down by 36 charts, which is what a newest-first feed does. The two
+  charts that sat *below* it in July are not in today's top 50 either, consistent with them having
+  been pushed past 50. Two charts moved *up* relative to it, which requires that they were replayed
+  since — and one of them, 1061, is independently recorded on this wiki as having changed score
+  between the July and August captures.
+- **The user's own testimony**, from playing the account: the feed is newest-first.
+
+**Record that as testimony plus corroboration, not as proof, and note that it is a weaker footing
+than the `gettitle` result above.** It is consistent with newest-first and inconsistent with no
+ordering at all. It does **not** exclude the finer rule that is probably the real one — *ordered by
+the most recent play of that chart, ties broken arbitrarily* — which the RAGING FIRE pair below
+hints at and nothing here separates.
+
+Two structural facts the deep walk did settle:
+
+- **Rows are per chart, not per play, and are deduplicated.** 零の交響曲 appears at position 10 and
+  again at position 149, but they are **different charts** — 裏鬼 (`icon_ura_640` + `icon_course02_5`)
+  and 鬼 (`icon_course02_4`), with different counts and different options. No chart was seen twice in
+  150 rows.
+- **Two difficulties of one song land in adjacent positions** (RAGING FIRE at 26 and 27), which is
+  what a per-session play order would produce.
+
+### The two feeds still contradict each other
+
+Four plays appear in both this feed and ニュース, matched by score, so the same events are in each. In
+ニュース they run 桂月 (927780), シル・ヴ・プレジデント (950180), 闇の魂 (944480), Extreme End
+(818270). In the recent feed, reading page 1 then page 2, they run Extreme End, … 桂月 |
+シル・ヴ・プレジデント, … 闇の魂. A personal best is set at the moment the chart is played, so the
+order best scores are obtained must be a subsequence of the order charts are played — and
+`[桂月, シル・ヴ, 闇の魂, EE]` is not a subsequence of `[EE, …, 桂月, シル・ヴ, …, 闇の魂]`.
+
+So at least one of three things is false: ニュース is newest-first, the recent feed is newest-first,
+or the two recent captures are one contiguous window. The evidence above leans on the recent feed
+being newest-first, which pushes the doubt onto the other two — but that is a lean, not a result.
+**`history_mynews.php` was not re-fetched on 2026-08-09**, so the two tabs have still never been
+compared with a known play in between, which is what would settle it.
+
+**Until then, do not use either feed's row order as a clock.** Use it to find *which* charts changed,
+then read the values from the row itself.
 
 ## Screenshot
 

@@ -21,10 +21,15 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
 1. **Executed** — a request this project sent, with its body and its response recorded. The records
    live beside the captures, under `reference/executed-writes/`, and are **not published** for the
    same reason the captured pages are not: they are writes made against a real account.
-2. **Captured** — read off something saved under `reference/`: **59** HTML pages in
-   `hiroba-pages/` (three of them another player's), **10** scripts in `site-js/`, **12** crown
-   icons, **19** `status_10_` option icons, **119** dan plate and label images, and a nine-file dump
-   of the song catalogue. Re-checkable offline.
+2. **Captured** — read off something saved under `reference/`: **99** HTML pages in
+   `hiroba-pages/` (**11** of them another player's), **10** scripts in `site-js/`, **12** crown
+   icons, **19** `status_10_` option icons, **7** score-rank icons, **119** dan plate and label
+   images, and a nine-file dump of the song catalogue. Re-checkable offline.
+
+   *The page count grew from 59 to 99 on 2026-08-09.* Several pages here say things like "across the
+   59 captured pages" — those are **measurements taken over the corpus as it stood at the time**, and
+   they are still true of what they counted. Re-running one over the larger corpus is welcome; taking
+   "59" as the current size is not.
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`. **Authoritative for endpoints, field names and result
    codes, but it says what the site *sends*, not what the server *answers*.**
@@ -32,15 +37,20 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
 Where a claim carries no class, that is a defect rather than a fifth class — read it as unverified
 and go and check it.
 
-**The ladder is worth having because claims climb it.** A round of executed writes on 2026-08-09
-moved several of this wiki's statements from rung 4 to rung 1: that title parts posts
-`newTitle1/2/3` and needs nothing staged, that the settings endpoint reads the `select_*` member of
-a paired field and never the hidden one, that the costume set rule is the *server's* and not the
-page script's, and that `ajax/update_player.php` really is a 404. Two of those arrived as
-corrections rather than confirmations — the costume rule is worse than the wiki described, and the
-"set both members" advice on the settings page was withdrawn outright. A claim read out of
-`js/corner/*.js` is a good hypothesis and nothing more, and the useful thing about saying so on
-every page is that it tells you which claims are worth the cost of an executed request.
+**The ladder is worth having because claims climb it.** Rounds of executed writes on 2026-08-09 moved
+several of this wiki's statements from rung 4 to rung 1: that title parts posts `newTitle1/2/3` and
+needs nothing staged, that the costume set rule is the *server's* and not the page script's, that
+`ajax/update_player.php` really is a 404, and that turning 双打譜面 off removes those songs from the
+score list rather than blanking them.
+
+**And climbing the ladder is not the same as being confirmed.** Several of those arrived as
+corrections, and one of them corrected a claim this page had itself used as an example of the ladder
+working: an earlier version of this paragraph said the executed writes had established *that the
+settings endpoint reads the `select_\*` member of a paired field and never the hidden one*. Writing
+the two pairs that had not been written found that **one of the four is the other way round**. Two
+executions, both genuine, and the rule read off them was still wrong — because two of four is a
+sample, not a structure. A claim read out of `js/corner/*.js` is a good hypothesis and nothing more;
+a claim read off two executions is a better one, and still a hypothesis about the other two.
 
 Where a page relies on the JavaScript rather than an observed call, it says so. Where something is
 unverified, the page marks it rather than dropping it. **[To be verified](To-Be-Verified) is the
@@ -79,6 +89,28 @@ network fact of the moment, and what disk holds is the 19 icons; `login_select.p
 saved as HTML. Each of those says so where it is claimed — which is the system working — but "any
 claim" was still the wrong word.
 
+**The two newest errors are not broken promises but broken claims, and they are the same family as
+every other one on this list.** Both fell on 2026-08-09, to requests rather than to re-reading:
+
+- **A "structural rule" that turned out to be 3–1.** [Settings](Writing-Settings) said the server
+  reads the `select_*` member of a paired field and treats the plain-named hidden one as output. Two
+  of the four pairs had been written; the page called that structural, on the reasonable ground that
+  one of the two was a control that moved zero fields. Writing the other two found that
+  `double_song_disp` reads the **hidden** member and ignores the select entirely — writing the select
+  alone is a no-op that still answers `result: 0`. The advice the page gave (*send both members with
+  the value you mean*) survives; the reason it gave for that advice does not. It had been kept as
+  belt and braces for pairs nobody had tested, and it was the only thing standing between a client
+  and a silently ignored write.
+- **A claim published from inference that one request refuted.**
+  [Dan and rankings](Reading-Dan-and-Rankings) told client authors that a synthesised
+  `rank_detail.php` URL for a 【双打】 chart "is a request for a table that does not exist" — inferred
+  from `rank_list.php` omitting those songs, published as a rule, and admitted in its own last
+  sentence to have never been tried. It was tried: the table is real, ten rows, 17 KB. What survives
+  is the narrower true thing — the **list** omits 双打, the per-chart tables do not.
+
+Neither was carelessness, and neither was found by re-reading the prose. One was found by writing the
+two cases nobody had written; the other by making the one request the claim said would fail.
+
 So what this page promises is this, and it is narrower and true: **on the two strongest rungs, a
 claim re-derives from disk unless its own page says otherwise.** Every executed request is recorded
 under `reference/executed-writes/`; a *captured* claim can be recounted against
@@ -99,20 +131,23 @@ Two habits follow, and they are the useful part:
   exactly that. A page that survives someone re-deriving its numbers is worth more than one that
   sounds certain.
 
-**Writes have been executed, not just read.** Eight **areas** — the ↻ refresh, the favourite folder,
-the My Don costume, the title, the **title parts**, the settings, the rename, and 大好きな曲 — each
-captured, read back, and restored to its previous value. They run across **eight write endpoints**
-and **sixteen distinct request/response shapes** over fourteen rows. A ninth URL has been POSTed and
-turned out not to be a write endpoint at all: `ajax/update_player.php` answers a plain Apache 404.
-**Those numbers are re-derived by counting the table on [Writing data](Writing-Data)** — that page
-owns them, and they are counts of *shapes*, not of requests, since several endpoints were sent
-repeatedly with an already-listed shape. The two non-restorable rows are the rejections: the 404 and
-the missing-header shell wrote nothing to restore.
+**Writes have been executed, not just read.** **Nine** areas — the ↻ refresh, the favourite folder,
+the My Don costume, the title, the title parts, the settings, the rename, 大好きな曲, and the
+きせかえタンス preset — each captured, read back, and restored to its previous value. They run across
+**nine write endpoints** and **nineteen distinct request/response shapes** over seventeen rows. A
+tenth URL has been POSTed and turned out not to be a write endpoint at all:
+`ajax/update_player.php` answers a plain Apache 404. **Those numbers are re-derived by counting the
+table on [Writing data](Writing-Data)** — that page owns them, and they are counts of *shapes*, not
+of requests, since several endpoints were sent repeatedly with an already-listed shape. The
+non-restorable rows are the rejections — the 404, the missing-header shell, the refused title part
+and the refused rename — which wrote nothing to restore. The newest area is also the weakest: the
+preset write was made as a deliberate no-op, so its shape is known and its effect is not.
 
 Several of those writes corrected something this wiki had wrong — that a `result: 0` means the value
-was written, that the POST body is the form, that a field name on a form is the field name the
-server wants, and, newest, that sending a field at its correct value protects it (at the costume
-endpoint it does not).
+was written (three endpoints now answer `0` to a write that moves nothing), that the POST body is the
+form, that a field name on a form is the field name the server wants, that sending a field at its
+correct value protects it (at the costume endpoint it does not), and that every write on the site
+carries a token and answers with a number (one takes no token and answers with a string).
 
 The pages were written from sessions on a maintainer's own account (region Hong Kong, which is how
 we know the JP server accepts overseas accounts), plus one other player's public pages, sampled
@@ -201,19 +236,22 @@ Nineteen pages besides this one — count the `.md` files in the wiki checkout, 
   writes break its first step — one has no edit page at all, one was a bare POST with no preceding
   GET — and both wrote correctly, so nothing here says Hiroba *requires* a GET first
   ([writing data](Writing-Data) makes the distinction).
-  **Nineteen** live `ajax/*.php` write endpoints are named across this wiki — title / title parts /
-  name (one endpoint, three `mode`s) and its pre-check, My Don and its pre-check, settings, the two
-  favourites, follow and unfollow, block and unblock, three challenge endpoints, four competition
-  endpoints, and the ↻ refresh itself. (Re-derived by counting the distinct `ajax/*.php` names in
-  this wiki's own pages: twenty, less the dead one below.) (A twentieth name, `ajax/update_player.php`, is dead code:
-  an **executed** POST answers a plain Apache 404, `text/html; charset=iso-8859-1`, not the site's
-  own error shell.) Outside that count sit `card_add.php`, which is not an ajax endpoint; the profile
-  comment, whose endpoint URL is genuinely unknown; and `mypage_kisekae_favorite_save.php`, a GET
-  carrying state that has never been fetched.
+  **Twenty** live `ajax/*.php` write endpoints are named across this wiki — title / title parts /
+  name (one endpoint, three `mode`s) and its pre-check, My Don and its pre-check, the きせかえタンス
+  preset, settings, the two favourites, follow and unfollow, block and unblock, three challenge
+  endpoints, four competition endpoints, and the ↻ refresh itself. (Re-derived by counting the
+  distinct `ajax/*.php` names in this wiki's own pages: twenty-one, less the dead one below.)
+  (`ajax/update_player.php` is dead code: an **executed** POST answers a plain Apache 404,
+  `text/html; charset=iso-8859-1`, not the site's own error shell.) Outside that count sit
+  `card_add.php`, which is not an ajax endpoint; the profile comment, whose endpoint URL is genuinely
+  unknown; and `mypage_kisekae.php?fav=<1|2>`, a **state-changing GET** that applies a stored costume
+  preset and has deliberately not been fetched.
 
   **"Almost" is load-bearing**, and each exception is executed: the rename has **no edit page** —
   its form is a dialog inside my page; 大好きな曲 was written by a **bare POST with no preceding GET
-  of any kind**; and the title pre-check `ajax/check_ip_title.php` carries **no `_tckt`** at all,
-  its whole body being `mode` and `newTitle`. Keep the pattern anyway — it is cheap, and it is what
-  caught the favourite-folder endpoint answering success to a write it discarded. See
+  of any kind**; the title pre-check `ajax/check_ip_title.php` carries **no `_tckt`** at all, its
+  whole body being `mode` and `newTitle`; and the きせかえタンス preset write carries no `_tckt`
+  either — the only *write* on the site that does not — while answering with `result` as the string
+  `"0"` rather than a number. Keep the pattern anyway — it is cheap, and it is what caught the
+  favourite-folder endpoint answering success to a write it discarded. See
   [Writing data](Writing-Data).

@@ -5,14 +5,18 @@
 
 | File | Chart |
 |---|---|
-| `score-detail-played.html` | song 1178, level 4, genre 1 — played |
-| `score-detail-1370-lvl4.html` | song 1370, level 4, genre 6 — played |
+| `score-detail-played.html` | song 1178, level 4, genre 1 — played, cleared |
+| `score-detail-1370-lvl4.html` | song 1370, level 4, genre 6 — played, cleared |
 | `score-detail-not-played.html` | song 1515, level 4, genre 1 — never played |
+| `score-detail-1209-lvl3-uncleared.html` | song 1209, level 3, genre 1 — **played, never cleared** (2026-08-09) |
+| `score-detail-1465-lvl5-uncleared.html` | song 1465, level 5, genre 6 — **played, never cleared** (2026-08-09) |
+| one under `other-player/` | song 1061, level 5 — **another player's**, donderful (2026-08-09). Filenames there carry real taiko numbers, so they are not quoted here |
 
 **Model:** `Score` at detail fidelity — see [Data model](Data-Model)
 
 One chart's full record: high score, rank, crown, note counts, and the play options that were on.
-Everything below is read off those three captures unless it says otherwise.
+Everything below is read off those captures unless it says otherwise — and where a claim was
+measured on the three that existed before 2026-08-09, it says so.
 
 ## The anchor example
 
@@ -70,33 +74,47 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 
 The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_640` images inside
 `.optionImage`, padded with `blank_640.gif` in the unused slots — four slots, four images, on each
-of the three captures (one option and three blanks on the two played charts, four blanks on the
-not-played one). Three pages is the whole sample, so read the slots you are given rather than
-requiring four.
+of the three captures this was counted on (one option and three blanks on the two played charts,
+four blanks on the not-played one). Read the slots you are given rather than requiring four; the
+three 2026-08-09 captures were not recounted for this.
 
 ### How much of each vocabulary has actually been seen here
 
-- **Crown.** Only `crown_large_1` and `crown_large_2` have ever appeared in captured markup, on
-  this page or any other. `crown_large_0` and `crown_large_3` are known **only from the icon
-  filenames** — both files were fetched into `ai-context/reference/crown-icons/`, and the art reads
-  as no-crown and rainbow. A page showing either would settle them; the account these captures come
-  from holds no donderful crowns, so the `_3` case needs another player's chart.
-- **Rank.** On a detail page only `best_score_rank_5` and `_6` have been seen. `_7` appears on the
-  [recent-plays page](Reading-History). The **2–8** range is not read off this page at all — it
-  comes from the [score list](Reading-Score-List), whose crown filenames carry suffixes `2` through
-  `8` across 6,368 captured charts, with `0` for "no rank". Treat 2–8 as the vocabulary and accept
-  anything numeric.
-- **"Absent when never ranked" is unverified for a played chart.** The not-played capture has no
-  rank image, but it also has no play. The score list serves `crown_button_played_0` — played, no
-  rank — on 18 rows, so the state exists; capturing the detail page of one of those charts would
-  settle whether the image is absent or shows a zero.
+- **Crown — all four values are now served.** *Captured 2026-08-09*: `crown_large_0` on two
+  played-but-uncleared charts of the capture account, and `crown_large_3` on another player's
+  donderful chart (song 1061 level 5, beside `best_score_rank_8` and 1014560点). Until that day only
+  `_1` and `_2` had ever appeared in markup and the other two were known from the icon files alone
+  (still in `ai-context/reference/crown-icons/`). The whole `crown_large_0..3` vocabulary is
+  therefore observed — on this page type, once each for the two new ones, on one date.
+- **Rank.** On a detail page only `best_score_rank_5`, `_6` and now `_8` have been seen — `_8` on the
+  other player's page above. `_7` appears on the [recent-plays page](Reading-History). The **2–8**
+  range is not read off this page at all — it comes from the [score list](Reading-Score-List), whose
+  crown filenames carry suffixes `2` through `8` across 6,368 captured charts, with `0` for "no
+  rank". Treat 2–8 as the vocabulary and accept anything numeric. What those seven ranks are *called*
+  is [on the score list page](Reading-Score-List#the-seven-ranks-have-names-and-no-hiroba-page-says-them);
+  no page names them.
+- **On a played-but-unranked chart the rank image is absent, not zero.** *Captured 2026-08-09*, and
+  this replaces an open question. Both new captures are charts the genre lists show as
+  `crown_button_played_0` — played, no rank — and **neither page contains a `best_score_rank_*` image
+  at all**. So "absent when never ranked" now holds for a played chart, not only for a never-played
+  one. Two charts, one account, one date.
 
 ### Three things on the page that a loose selector will catch
 
-- **`div.ranking`** sits inside `.scoreDetailTable` *above* `.high_score`, and holds an image plus
-  `<span>---位</span>`. It is on all three captures and is `---位` on all three, played or not, so
-  nothing is known about what it shows when it is populated. A generic "div containing an img and a
-  span" scan picks it up as if it were a count block. Read counts by their class, never by shape.
+- **`div.ranking`** sits inside `.scoreDetailTable` *above* `.high_score`, and holds an image plus a
+  `<span>`. A generic "div containing an img and a span" scan picks it up as if it were a count
+  block. Read counts by their class, never by shape.
+
+  **It has now been seen populated.** *Captured 2026-08-09*: on all **four** of the capture account's
+  detail pages it reads `---位`, played or not, cleared or not — and on another player's page it
+  reads **`16位`**, beside their 1014560点 and `crown_large_3`. So the span is a ranking position, and
+  `---位` is its empty form rather than a fixed string. The backing image is
+  `ranking_all_back_640.png` on all five, and `all` is the same token the **Japan** ranking banner
+  uses (`rank_title_all_640.png`), so this is most likely the Japan position — *inferred from a
+  filename, not observed.* Why the capture account reads `---位` on every chart is untested; the
+  obvious guess is that an overseas account holds no Japan placement (the same guess
+  [dan and rankings](Reading-Dan-and-Rankings) makes about where `rank_detail.php` opens), and it is
+  still a guess.
 - **The section blocks below repeat the main record's classes and image family** — see below.
 - **`status_10_` is not exclusively a play-option prefix.** `status_10_b0`…`b4` are *difficulty*
   icons used on `rank_list.php` and in [settings](Writing-Settings): `b0` ura, `b1` oni, `b2` 松,
@@ -188,6 +206,31 @@ with the same classes as a played one, all reading `0点` / `0回`, plus `.optio
 `blank_640.gif` slots and the `div.ranking` showing `---位`. A parser that decides "not played"
 because a field is missing will decide wrong; nothing is missing except the crown and rank images.
 
+#### Three states, and how they separate
+
+*Captured 2026-08-09*, once the two played-but-uncleared charts were fetched:
+
+| | never played | played, uncleared | played, cleared |
+|---|---|---|---|
+| `img.crown` | **absent — zero of them** | `crown_large_0` | `crown_large_1`…`_3` |
+| `img.best_score_icon` | absent | **absent** | `best_score_rank_<N>` |
+| `div#error.errorArea` | **present**, 未プレイまたは同期中です。 | absent | absent |
+| `.stage_cnt` | `0回` | `1回` | `4回` on 1370 |
+| `.clear_cnt` | `0回` | `0回` | `3回` on 1370 |
+| `.high_score` | `0点` | a real score | a real score |
+| `.section_crown` blocks | 0 | 0 | 5 on 1370 |
+
+So on **this page** the never-played state is separated twice over — by the error block, and by there
+being no `img.crown` element at all — and neither depends on the play count. `crown_large_0` plus a
+non-zero `.stage_cnt` still works and is now backed by served markup rather than by the icon files,
+which is what [data model](Data-Model) rests its played/never-played rule on. Two uncleared charts,
+one account, one date; nothing here says a *never*-played chart can never emit `crown_large_0` on
+some other build.
+
+The two uncleared pages also have **zero** `.section_crown` blocks. That is consistent with sections
+appearing only where there is section data, but an uncleared chart has no cleared sections, so these
+captures cannot separate that from "sections need a clear".
+
 ### Logged out
 
 A logged-out request returns the login page. The reliable marker is **`form#login_form`** — the form
@@ -218,11 +261,18 @@ that is not shaped like anything else. The shape — re-confirmed 2026-08-09:
 
 **Detect on the shell, never on the message.** Those three bullets are the detector:
 `<h1>エラー</h1>` + the bare table + no `#login_form`. The message inside is for the *explanation*,
-not the test. Three bodies are known — `パラメータが不正です。`, `指定されたページは存在しません。`
-and, since 2026-08-09, `リクエストされたページは存在しません。` (which the site returns when it
-refuses a request outright, not when a page is missing) — and there is no reason to think three is
-the ceiling. The full list lives in the [page map](Page-Map); a parser that enumerates it will fall
-through on the fourth one the site adds and report a missing marker instead of an error page.
+not the test. **Four** bodies are known — `パラメータが不正です。`,
+`指定されたページは存在しません。`, `リクエストされたページは存在しません。` (which the site returns
+when it refuses a request outright, not when a page is missing) and, since 2026-08-09,
+`※プロフィール非公開のため閲覧できません`, which is what
+`score_detail.php?taiko_no=<a player with a closed profile>` answers
+([friends and players](Friends-and-Players)). There is no reason to think four is the ceiling. The
+full list lives in the [page map](Page-Map); a parser that enumerates it will fall through on the
+fifth one the site adds and report a missing marker instead of an error page.
+
+**And do not tell them apart by size or by status.** All of them are HTTP **200**, and the two
+2.2–2.3 KB shells differ by a couple of dozen bytes — close enough that a length test would be a coin
+flip, and the per-response GTM `nonce` moves the length anyway. Match on the message.
 
 The consequence of missing it: every parser downstream then reports a **missing marker** for
 whatever it asked for, which is true but useless — the real cause is the request, not the markup.
@@ -287,9 +337,12 @@ only in [settings](Writing-Settings) (`default_tone_setting`) and the
 
 - What a logged-out `score_detail.php` request returns. Settled by fetching one without a session.
 - What `score_detail.php` returns with a missing or malformed parameter. Settled by fetching one.
-- What `div.ranking` shows when it is not `---位`, and what populates it.
-- `crown_large_0` and `crown_large_3` in a served page.
-- Whether the rank image is absent or zero on a played-but-unranked chart.
+- **Which** table `div.ranking`'s position belongs to. It is populated once, at `16位`, on another
+  player's page; that it is the Japan table is read off the backing image's filename.
+- What a **reduced** detail page is missing, and why. *Captured 2026-08-09*: another player's
+  `score_detail.php?taiko_no=…` keeps `div.ranking`, `.high_score` and the count classes but ships
+  **no `.stage_cnt` and no `.clear_cnt`** and **no `.section_crown`** blocks. One page, one player —
+  enough to say a parser must not require those, not enough to say what governs them.
 - Whether the `a`-code probe still returns exactly 19 files.
 
 ## Screenshots

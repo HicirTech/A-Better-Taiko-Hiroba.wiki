@@ -135,9 +135,17 @@ prose predates the sweep and still says 赤ドンダフル has no row text):
   at all. The two labels with no row text in either file are one sweep account and the capture
   account's own. So the thin tiers are 赤フルコン and 赤ドンダフル, one label each. Do not read the
   tier off a label anyway; see point 4 below.
-- **Neither image endpoint needs a session.** A plain HTTPS request with a browser User-Agent and
-  no cookie returns byte-identical plates — `taiko_no` selects whose state to render, and the
-  bytes are public. Sampling many accounts costs nothing but politeness.
+- **Neither image endpoint needs a session, and that is now measured rather than assumed.**
+  *Captured 2026-08-09*: `imgsrc_dani.php?taiko_no=…&dan=9&img=0` and
+  `imgsrc_danlabel.php?taiko_no=…` were fetched twice each — once from outside the browser with no
+  cookie and a full browser User-Agent, once from inside the logged-in page with
+  `credentials:"include"` — and the two answers are **identical to the SHA-256** (16730 B and
+  4967 B respectively). `taiko_no` selects whose state to render; the bytes are public. So the
+  nineteen-plate read is **cacheable and shareable across accounts and costs no session budget**, as
+  long as `taiko_no` is passed explicitly — see [page map](Page-Map#generated-images), which sets out
+  which generated images behave this way and which do not. Sampling many accounts costs nothing but
+  politeness — and whether Hiroba rate-limits cookie-less image traffic at volume is untested;
+  nineteen plates were **not** fetched that way.
 - **The "no data" answer is a 43-byte 1×1 GIF** — a real one is on disk, `GIF89a` 1×1, for an
   account whose search row reads `段位なし`. The same 43 bytes were seen for a taiko number that
   does not exist; that half is a 2026-07-26 live-session note with nothing on disk behind it. Either
@@ -272,8 +280,23 @@ placeholders. It is not an error and must not be read as one:
 | song titles | real | song 1 real; songs 2–3 `？？？`, genre class `noclear`, **level icon element absent entirely** |
 
 `0` is what an unpassed dan prints for its total — never blank — so a reader that wants "unpassed" to
-be an absence must map it deliberately, and `head_error` is the honest signal to map from. Why song 1
-shows while 2–3 hide is unknown from one page.
+be an absence must map it deliberately, and `head_error` is the honest signal to map from.
+
+#### The `？？？` is a property of 十段, not of not having passed it
+
+*Captured 2026-08-09*, and it retires the obvious explanation. `dan_detail.php?dan=14` (九段) was
+fetched on the same account, which has not passed it either: same `スコアが登録されてないドン！`, same
+total of `0`, same `-回` counts, same `----/--/-- --:--:--` timestamp — **and it names all three
+課題曲** (闇の魔法少女 / 雲の彼方の大地の風 / タベルナ2000). Zero occurrences of `？？？` in the
+document.
+
+Two unearned dan on one account, identical no-record markers, and only 十段 hides songs. So the
+masking is **that dan's own property** — which matches the arcade, where 十段's second and third
+課題曲 are hidden — and not a consequence of the player's progress. A reader must therefore accept
+`？？？` as a legitimate song title on any dan, and must not treat it as a signal about the account.
+
+*Does not settle*: why 十段 masks them, whether an account that has **passed** 十段 sees the real
+names, or whether any other dan masks. Only dan 1, 9, 14, 15, 16 and 19 have ever been fetched.
 
 One selector trap in that table: `scoreDetailTableNoClear` **contains** `scoreDetailTable` as a
 substring, so `[class*="scoreDetailTable"]` — or any prefix match — hits the unpassed page too.
@@ -356,9 +379,10 @@ but the level image is `status_10_b4…b0_640.png`, a fixed **difficulty plaque*
 the score list's parser cannot read it (its anchors are `rank_detail.php`, and `crown_button_` never
 matches), and there is very little here worth parsing: the same genre's `score_list.php` already
 gives every song, chart and ura flag. **Synthesise the `rank_detail.php` URLs from the song list you
-already hold rather than fetching this page — but subtract the 双打 songs first.**
+already hold rather than fetching this page — and do *not* subtract the 双打 songs: this page omits
+them, but `rank_detail.php` serves their tables anyway (below).**
 
-### The song set is not the score list's — 双打 has no ranking
+### The song set is not the score list's — 双打 is missing from the ranking *list*
 
 **New 2026-08-09, and it corrects the "nothing here worth parsing" this page used to say flatly.**
 The genre-1 ranking page lists **181** songs in **212** blocks, serving `status_10_b1…b4` 181 times
@@ -374,10 +398,19 @@ score panel reconcile exactly ([profile](Reading-Profile-and-MyDon)).
 
 Two consequences:
 
-- **A synthesised `rank_detail.php` URL for a 双打 chart is a request for a table that does not
-  exist.** Filter titles beginning `【双打】` — or fetch the ranking list and diff it — before
-  generating URLs. What the site actually answers for such a request is **unobserved**; nobody has
-  made one.
+- **The omission is `rank_list.php`'s alone. `rank_detail.php` serves 双打 charts normally.**
+  *Executed 2026-08-09*: `rank_detail.php` for **1238 【双打】 紅 level 4** returns a real 17 KB
+  page — title `【双打】 紅`, a full ten-row table, ten distinct players — not the
+  `指定されたページは存在しません。` shell. **So do not filter `【双打】` out before generating
+  detail URLs; you would be discarding a table the site is willing to serve.**
+
+  An earlier version of this bullet said the opposite — that such a URL "is a request for a table
+  that does not exist" — while its own last sentence admitted nobody had ever made one. It was
+  inferred from `rank_list.php`'s omission and published as a rule for client authors. One request
+  refuted it. The pattern is this wiki's oldest failure: **a fact about one page asserted as a fact
+  about the site.** Note also what survives — 双打 charts *are* excluded from the ranking **list**
+  and from the profile panel, both still verified. The excluded-from-rankings sentence in the help
+  text evidently means the song index, not the per-chart tables.
 - **`rank_list.php` is not information-free after all.** It gives exactly one thing the score list
   does not: which songs are ranked at all. That is worth one request per genre if you care, and
   nothing if you filter on the title prefix instead.
@@ -409,19 +442,47 @@ this page — with the difficulty from `icon_course02_<level>_640.png` and ura f
 `icon_ura_640.png` beside it. The `song_no` and `level` are spelled out in the paging hrefs.
 
 **Which table you are holding is stated in the page:** `<input type="hidden" id="rank" value=N>`,
-`1` Japan / `3` world (`2`, the prefecture, has not been captured). Read it rather than remembering
-the request URL. The banner image is a poor second signal — Japan's is `rank_title_all_640.png`, the
-world's `rank_title_world_640.png`, and the prefecture's is unknown.
+`1` Japan / `2` prefecture / `3` world — **all three captured** since 2026-08-09. Read it rather than
+remembering the request URL. The banner image is a poor second signal, and worse than it looks:
+Japan's is `rank_title_all_640.png` and the world's `rank_title_world_640.png`, both fixed, but the
+prefecture's is **`rank_title_pref_<area>_640.png` — one image per prefecture**, with the prefecture
+name drawn into the art (登録県別ランキング（<name>）). A matcher keyed on a fixed filename finds
+nothing at `rank=2`.
 
 **Ties do not share a position.** Two rows at 1015060点 read `2位` and `3位`. Position is a row
 index, not a competition rank: expect no gaps and do not de-duplicate on it.
 
-**`.rankingDetailMore`'s anchor is conditional and the rule is unknown.** Across the three captures:
-one Japan page has 6 of 10 (rows 1, 5, 6 and 9 lack it), the other Japan page has 8 of 10 (rows 3
-and 9 lack it), and the world page has all ten. Not "friends only" and not "self only" — this
-account's own row, 8955th on the world page, has one. Most likely the other player's 公開設定,
-unproven. The `div` is always emitted, so its emptiness carries no meaning either; treat the link as
-optional and never use it to find row boundaries.
+### `.rankingDetailMore`'s anchor tracks the other player's `open_status`
+
+**Settled 2026-08-09.** The anchor is emitted **exactly when that player's プロフィール公開設定
+(`open_status`) is open** — i.e. exactly when `score_detail.php?taiko_no=<them>` would actually
+render. The site is not hiding a link it could serve; it is omitting one that would land on an error
+page.
+
+How it was settled, in three steps:
+
+1. **The property travels with the player, not the row.** One player lacks the anchor at position 1
+   of the prefecture table *and* position 1 of the Japan table; another lacks it at positions 2 and 9
+   of two different tables.
+2. **Six of six.** `user_profile.php` was fetched for three players with the anchor and three
+   without. All three without answer `※プロフィール非公開`, show no 太鼓番, no 大好きな曲 and no
+   score panel; all three with are open pages.
+3. **The decisive pair.** Following the link the anchor would have pointed at:
+   `score_detail.php?taiko_no=<no anchor>&song_no=1061&level=5` returns the error shell
+   `※プロフィール非公開のため閲覧できません`; the same request for an **anchor** player returns a real
+   detail page (`crown_large_3`, `best_score_rank_8`, 1014560点).
+
+**It is not 成績表示.** One of the anchor players has an open profile and a readable score detail but
+**no `best_rank_score_*` panel** at all. So the anchor tracks `open_status`, and `disp_achievement` is
+a separate switch that changes what the profile shows without touching the link.
+
+*Does not settle:* six players, one date. Nothing here enumerates `open_status`'s values, and an
+intermediate setting (friends-only, say) has never been observed — this account follows none of the
+sampled players, so what a *friend* of a closed player sees is untested.
+
+The `div.rankingDetailMore` itself is **always** emitted, empty when there is no anchor, so its
+presence still carries no meaning: treat the link as optional and never use the div to find row
+boundaries.
 
 ### It does not open on page 1
 
@@ -433,10 +494,15 @@ that fetches the URL `rank_list.php` prints and assumes it has the top ten will 
 furniture, not a sign that you have landed deep in the table.)
 
 The two **Japan** captures behave the other way: both open on `1位`–`10位`, with an empty
-`li.arrow.left` and only a `page=2` right arrow. Three captures, two behaviours. The obvious
-reconciliation is that this overseas account holds no Japan placement and the server falls back to
-page 1 — plausible, and unproven; a Japan-ranked chart on this account, or any `rank=2` capture,
-would settle it.
+`li.arrow.left` and only a `page=2` right arrow. The **prefecture** captures behave like the Japan
+ones — *captured 2026-08-09*, `rank=2` opened on page 1 both with and without an explicit `page`, and
+the two answers hold the same rows.
+
+So: three tables, one that opens deep and two that open at the top. The obvious reconciliation is
+that this overseas account holds no Japan and no prefecture placement on the sampled chart and the
+server falls back to page 1, while it does hold a world placement — plausible, and still unproven.
+A chart where this account *is* placed in the Japan table would settle it; the `rank=2` capture did
+not, because the account is unplaced there too.
 
 Either way the rule for a client is the same and does not depend on which explanation is right:
 **ask for `page=1` explicitly when you want the top, and read every position out of its row** rather
@@ -450,16 +516,80 @@ rank_detail.php?rank=1&area=0&song_no=1061&level=5&page=2
 ```
 
 Paging is `.buttonArea.rankButton li.arrow.left|right a[href]`. There are **no page numbers and no
-total** — nothing on the page says how many players are ranked. On the first page the `li.arrow.left`
-is still emitted but holds no anchor, so **the missing `<a>`, not a missing `<li>`, is the signal**.
+total** — nothing on the page says how many players are ranked.
+
+### Walking the pages: the end signal, and the trap
+
+**Both ends are signalled the same way, and the last page is now captured.** *Captured 2026-08-09*,
+a four-row table (song 1521 at かんたん in one prefecture, the newest song in the catalogue):
+
+```html
+<div class="buttonArea rankButton"><ul class="clearfix">
+  <li class="arrow left">   </li>     ← emitted, empty
+  <li class="arrow right">  </li>     ← emitted, empty
+  <li> … ベスト10 → …&page=1   … 自己成績へ → score_detail.php?… </li>
+</ul></div>
+```
+
+**The `<li>` is always there; the missing `<a>` inside it is the signal**, at both ends. That was
+already known for the left arrow on page 1; it now holds for the right arrow on the last page too.
+
+**The trap: you cannot find the end by overshooting.** *Captured*: the same table requested at
+`page=99` came back **byte-identical to `page=1`** apart from the per-response GTM `nonce`. The
+server clamps rather than erroring, so a walker that increments until something breaks never breaks.
+**Read the right arrow's anchor.**
+
+**A chart with no table is an error, not an empty one.** Song 1521 has levels 1–4 and no ura;
+`rank_detail.php?…&song_no=1521&level=5` answers the standard 2.2 KB
+`指定されたページは存在しません。` shell — at status **200**, like every other shell on this site
+([page map](Page-Map)).
+
+**A zero-row table has still never been produced.** Eight probes at the sparsest corners the
+catalogue allows — the two newest songs, low difficulties, the least populated prefectures — bottomed
+out at **two** rows (and produced 3-, 4- and 8-row tables on the way). Short tables keep the same
+`ul.rankingDetailArea` + `li.rankingDetailChild` structure as full ones. Whether zero rows renders an
+empty `ul`, no `ul`, or the error shell is **still unknown** — and note that the 双打 result above
+closes off the route that used to be suggested for reaching it.
 
 Your own row is not marked in any way — no class, no attribute. Match the `taiko_no` in
 `.rankingDetailMydon a[href]` against your own.
 
-Not yet seen: an **empty** ranking table (every capture returned a full ten), the last page's markup,
-and anything at `rank=2`. For the songs it lists, `rank_list.php` links every level cell
-unconditionally, so it says nothing about which *charts* of a listed song have a table — but it does
-say which **songs** are ranked at all, by leaving 双打 titles out entirely (above).
+For the songs it lists, `rank_list.php` links every level cell unconditionally, so it says nothing
+about which *charts* of a listed song have a table — but it does say which **songs** are ranked at
+all, by leaving 双打 titles out entirely (above).
+
+### `rank=2` — the prefecture table
+
+**Captured 2026-08-09**, four fetches. It is the same table shape as the other two — one
+`ul.rankingDetailArea`, `li.rankingDetailChild` rows, `.rankingDetailRank` / `.rankingDetailMydon` /
+`.rankingDetailScore` / `.rankingDetailMore`, ten rows with no gaps — and everything specific to it
+is in the `area` parameter:
+
+- **`area=0` is rewritten by the server to your own prefecture.** The request sent `area=0`; every
+  link on the response — paging, the `rank=1`/`rank=3` tabs, ベスト10 — came back carrying `area=26`,
+  and `rank_list.php?…&rank=2` likewise emits `area=26` on all of its links. So the server resolves
+  the caller's registered prefecture and echoes it. **Read `area` off the response**, not off your
+  request.
+- **`area` is caller-controlled, and any prefecture is readable by any account.** `area=13` returned
+  a completely different ten players and a different banner. The range is **1–47**: `area=47` is
+  valid, `area=48` returns the `指定されたページは存在しません。` shell.
+- **`area` is *not* a JIS prefecture code.** The banners name themselves, and they disagree with JIS:
+  `rank_title_pref_26_640.png` reads **東京都** (JIS 26 is 京都府) and `rank_title_pref_13_640.png`
+  reads **鹿児島県** (JIS 13 is 東京都). The mapping is Namco-internal and would have to be
+  enumerated banner by banner. **Do not generate it from a JIS table.**
+- **`rank_list.php?…&rank=2` carries no `rank_title*` banner at all** — the banner lives on
+  `rank_detail.php` only. It lists the same 181 songs as `rank=1` and still omits 【双打】 紅.
+
+**What this did *not* settle is the question that was asked.** [To be verified](To-Be-Verified) had
+this down as "what an account with **no** registered prefecture gets". This account **has** one —
+area 26 — even though its settings page shows a non-Japanese `country_code` and a hidden `area_id`
+of `0` and offers no 都道府県 selector. So the no-prefecture case could not be produced here, and it
+is not even established that such an account exists.
+
+**And it opened a new question.** Two of the ten players in the 東京都 (area 26) table declare a
+*different* 都道府県 on their own `user_profile.php` — 神奈川県 and 茨城県. So the ranking's 登録県 and
+the profile's 都道府県 are either two different fields or one of them is decorative. Nothing fetched
+distinguishes those. → [To be verified](To-Be-Verified)
 
 ## For this project
 
@@ -468,8 +598,10 @@ say which **songs** are ranked at all, by leaving 双打 titles out entirely (ab
 - A dan needs its **own model** (`DanRecord`), not a `Score` with three songs bolted on: thresholds,
   achieved-against-threshold, per-condition bests and a real timestamp have no counterpart in the
   score pages. Fifteen detail pages cover a player's whole dan history.
-- The prefecture ranking depends on the `area_id` set in [settings](Writing-Settings); an account
-  with no prefecture (an overseas account, for example) may have nothing meaningful there.
+- The prefecture ranking's `area` is **caller-controlled**, so it is not really "your" table — any
+  prefecture's is readable, and `area=0` just means "resolve mine". Do not assume an overseas account
+  has nothing there: the capture account ships `area_id=0` in [settings](Writing-Settings) and still
+  resolves to area 26. What an account genuinely without a prefecture gets is unknown.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
 

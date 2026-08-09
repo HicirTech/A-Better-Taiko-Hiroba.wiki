@@ -173,12 +173,17 @@ title ([dan and rankings](Reading-Dan-and-Rankings)).
 So the panel's scope is **levels 4 and 5, 双打 excluded**. Two things follow for a client:
 
 - A reconciliation that ignores 双打 will be off by however many 双打 charts the account has
-  crowned — three here, and presumably zero for an account at the default setting, whose lists would
-  not show the songs at all. A client cannot assume the account it is syncing is at the default.
-- The exclusion is a property of the *chart*, not of the display setting: an account with the
-  setting off simply never sees these songs, so its lists and its panel agree trivially. **That last
-  clause is inference** — no capture of a score list with `double_song_disp=0` exists, so what the
-  page omits at the default has not been observed. One such capture would settle it.
+  crowned — three here, and zero for an account at the default setting, whose lists do not show the
+  songs at all. A client cannot assume the account it is syncing is at the default.
+- The exclusion is a property of the *chart*, not of the display setting: an account with the setting
+  off simply never sees these songs, so its lists and its panel agree trivially. **That clause used to
+  be marked as inference and is now executed.** *Executed 2026-08-09*: `double_song_disp` was written
+  to `0`, `score_list.php?genre=6` captured, and the setting restored. The genre's five 双打 blocks
+  are **gone** — 769 blocks / 621 distinct `song_no` / 5 双打 at `1`, against 764 / 617 / **0** at
+  `0`, with a line-by-line `song_no` diff differing in those five lines and nowhere else, and the
+  restored list line-identical to the baseline ([score list](Reading-Score-List),
+  [settings](Writing-Settings)). The rows are removed, not blanked. *One genre* — genres 1 and 5 hold
+  the other three 双打 songs and were not fetched in that state.
 
 Every figure in the tables above re-derives from the eight genre captures and
 `profile-2026-08-09.html`; re-computing them is a few lines of script, and reading them off the page
@@ -400,6 +405,16 @@ the page's own JavaScript fills from the live field values
 (`imgsrc_mydon.php?face=&body=&limb=&cos1=..&cos5=..`), not a URL to read. The costume parser reads
 only the hidden field values; the My Don portrait comes from `mypage_top.php`'s `img.customd_mydon`
 instead.
+
+**`imgsrc_mydon.php` is a real on-host compositor, and it is useful.** It takes the three colours and
+the five slots as query parameters and renders **any** outfit — it is not tied to what the account is
+wearing, or to a taiko number, which appears nowhere in it. So a client can **preview a costume before
+writing it**, which matters at an endpoint where the server rewrites slots you did not ask about. It
+is now on disk in a capture rather than only in `mydon.js`: the きせかえタンス page
+(`mypage_kisekae_favorite_save.php`) uses it for all three of its preview panels. **It requires a
+session** — fetched cookie-less it answers a 43-byte 1×1 GIF placeholder, not an error
+([page map](Page-Map#generated-images)). Do not confuse it with the off-host
+`img.taiko-p.jp` My Don, which is keyed by taiko number and renders what a player actually wears.
 
 ### Failure rule — wiki and code disagree
 

@@ -378,22 +378,48 @@ what gets saved.
 ### Result codes
 
 *Site JS, `titlepartsComp` in **`title_parts.js`** — the file this page loads, on disk since
-2026-08-09. Eight codes, the same set as the title write. Every row is a branch the site's handler
-takes; **only `0` has been seen come back**, the other seven remain JS-only.*
+2026-08-09. Eight codes, the same set as the title write. **Two have now been seen come back**, `0`
+and `5`; the other six remain JS-only.*
 
 | `result` | Meaning |
 |---|---|
 | `0` | 設定を更新しました (**observed** twice — one composition, one clear) |
 | `3` | Saved, but the game-server sync failed |
 | `1` | 称号**が**選択されていません — the title endpoint's wording, verbatim, not 称号パーツが… |
-| `5` | 選択した称号パーツは獲得していません — you do not own that part |
+| `5` | 選択した称号パーツは獲得していません — you do not own that part (**observed 2026-08-09**) |
 | `6` | エラーが発生しました — generic, choose again |
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
 
-Only `5` is worded for parts. Anything outside the set falls through to 更新に失敗しました。 The
-observed successes carried `err_reason: 0` and `err_message: ""`; no failure has been seen at this
-mode, so which of the seven the server actually uses is still unknown.
+Only `5` is worded for parts. Anything outside the set falls through to 更新に失敗しました。
+
+#### What the `result: 5` branch actually returns
+
+*Executed 2026-08-09.* The account owns three parts (`1380`, `1716`, `1842`); posting a fourth id it
+does not own:
+
+```
+body: newTitle1=1500&newTitle2=0&newTitle3=0&mode=titleparts&_tckt=<token>
+
+{"result":5,"mode":"titleparts","detail":{"value":"","value_name":"","_tckt":""},
+ "err_reason":0,"err_message":""}
+```
+
+My page's title was unchanged before and after — **a refusal here writes nothing and needs no
+restore**, which is what makes this the cheapest failure branch on the site to observe.
+
+Two things a client has to handle, and neither is visible from the success case:
+
+- **`err_reason` and `err_message` are empty on this branch.** The endpoint does not send the wording;
+  the site's own handler holds it. So a client must carry the table above itself and must not render
+  `err_message` and hope. (Contrast `mode=name`, where a `result: 1` rejection *does* arrive with
+  text in `err_message`.)
+- **`detail` comes back in exactly the shape a success returns** — `value` and `value_name` both
+  empty, `_tckt` empty — which is byte-for-byte the shape of a successful *clear*. **Only `result`
+  separates them.** Anything branching on `detail` will call this a success.
+
+Six codes are still unobserved at this mode (`1`, `3`, `6`, `705`, `900`, `901`), so which of them
+the server actually uses remains unknown.
 
 **`mode=title` replaces a composed title.** *Executed* for the replacement itself — the
 [route back](#the-route-back-executed) above put an ordinary title over a composed one and my page
@@ -435,7 +461,16 @@ whichever `#_tckt` its parser reaches first. Whether the three can ever differ i
 | `mode` | `name` | hidden `#mode` |
 | `oldName` | **`value=""`** | filled by JavaScript, not by the server |
 | `newName` | **`value=""`**, `maxlength="10"` | also filled by JavaScript — with the *current* name |
-| `_tckt` | empty | filled by JavaScript |
+| `_tckt` | **already filled** | see below — this row used to say "empty" and it was wrong |
+
+**`_tckt` is served, not injected.** An earlier version of this table said the token ships empty and
+JavaScript fills it. *Captured*: `#renameForm`'s `_tckt` arrives from the server carrying a value —
+on disk it reads `TCKT_REDACTED` because the capture tool replaces tokens before the bytes are
+written, and what it replaced was a real 32-character token. *Executed*: the rename writes took their
+token straight out of this input. `rename()` does overwrite it from `.mypage_menu`'s copy when the
+dialog opens, and on the captures all three of my page's `#_tckt` elements hold the same value, so
+the overwrite is invisible — but a client that reads the form and finds an empty token has found a
+bug in itself, not the shape the site ships.
 
 **`oldName` is not prefilled by the page.** *Captured*: both name inputs ship empty. `dialog.js`'s
 `rename()` fills all three when the dialog opens:
@@ -474,10 +509,38 @@ rejected —
 from:
 
 - Players report the **same message appearing when they rename again too soon** after a previous
-  change, so it is used for more than banned words. On this account, though, two renames back to
-  back — away and straight back again — both succeeded, so whatever the interval is, it was not hit.
+  change, so it is used for more than banned words.
 - The banned list is a blacklist nobody outside Namco can enumerate; the community keeps its own
   partial lists.
+
+**On the occasion measured, it was about the name and not about timing.** *Executed 2026-08-09*, four
+requests in sequence, each read back on my page:
+
+| | Body | Response |
+|---|---|---|
+| 1 | a candidate name | `result: 1`, `err_message` = 不適切用語は使用できません — my page unchanged |
+| 2 | a different name, **tens of seconds later** | `result: 0` — my page shows the new name |
+| 3 | back to the original name | `result: 0` |
+| 4 | the current name submitted as the new name, ~1–2 minutes after 3 | `result: 0`, same shape as a real rename |
+
+Two things that settles, and one it does not:
+
+- **This rejection was about the string.** A different name went through seconds later, so no
+  interval was in force at that moment. Which is not to say the message never means "too soon" — the
+  player reports stand — only that it did not here. What the refused name tripped over is
+  unknowable from outside; do not guess and do not build a validator from it.
+- **A rejected attempt does not start a cooldown.** Request 2 succeeded immediately after 1 was
+  refused.
+- **It does not settle the interval.** The plan was two real renames about two minutes apart; a local
+  browser hang (nothing to do with Hiroba — the HTTP layer was fine throughout) put roughly **nine**
+  minutes between requests 2 and 3, so **two real renames two minutes apart have never been
+  executed.** Request 4 probes it only indirectly: a zero-change submit at ~1–2 minutes was accepted,
+  which says nothing was blocking *that* request, but the server may well have a "new name = old
+  name" branch, and this run cannot tell. The question stays open, narrower than before.
+  → [To be verified](To-Be-Verified)
+
+**`detail._tckt` is a fresh token on every successful rename** — all three successes returned a new
+32-character value, none of them equal to the one posted. See [the response](#the-response).
 
 Bandai Namco's own notice adds that names using unusable characters or containing personal
 information can be excluded from official recognition — a rule about content, not encoding.
@@ -530,10 +593,16 @@ instead of re-deriving it. `err_reason` accompanies `err_message` on a rejection
 has no id, which is why it cannot be read back or restored by id. See
 [what the executed writes did](#what-the-executed-writes-did).
 
-`detail._tckt` also behaves **differently per mode**: a successful rename returned a fresh
-32-character token, while a successful `title` and both successful `titleparts` writes returned `""`.
-*All executed.* So it can be used to chain rename writes but must not be assumed present — when it is
-empty, re-GET a page for a new token.
+`detail._tckt` also behaves **differently per mode**: **all three** successful renames returned a
+fresh 32-character token, each different from the one posted, while a successful `title`, both
+successful `titleparts` writes and the refused `titleparts` write all returned `""`. *All executed.*
+So it can be used to chain rename writes but must not be assumed present — when it is empty, re-GET a
+page for a new token.
+
+`err_message` is likewise not uniform across the modes. It carried the rejection text on
+`mode=name`'s `result: 1`, and was **empty** on `mode=titleparts`'s `result: 5`
+([above](#what-the-result-5-branch-actually-returns)). A client cannot rely on the server to explain
+a refusal.
 
 ### Result codes — the rename endpoint's own
 

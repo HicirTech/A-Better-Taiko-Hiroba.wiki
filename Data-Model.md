@@ -139,8 +139,14 @@ Consequences the model must carry:
 An earlier version of this page called `history_recent_score.php` the last five plays, and shaped
 the sync bullet around a fixed window. **It paginates.** *Captured*: `history-recent-page2.html`
 holds a genuinely different five from the **August** page-1 capture, same markup, same five-row
-shape — and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`. How far
-back the walk goes is unmeasured ([to be verified](To-Be-Verified)).
+shape — and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`.
+
+**How far back it goes now has a floor: at least 150 charts.** *Captured 2026-08-09*: pages 3–10 and
+page 30 were fetched, and every one of them — page 30 included — returned five rows and a live
+`rel="next"` to the page after. The walk was stopped at 30 by a cap set in advance, not by anything
+the feed said, so **no end has been found**; the honest statement is "still going at page 30". The
+measured price is one request and ~27 KB per five charts
+([reading: history](Reading-History)).
 
 Two cautions the raw fact does not carry. There are **two** page-1 captures, and page 2 *does* share
 a title with the July one — the same chart, at a better score, two weeks later. And the two August
@@ -175,13 +181,21 @@ window *and* asserts an ordering, which is precisely what the paragraph below sa
 demonstrated. A parser's own header comment is the most authoritative-looking place on the site's
 worst-evidenced claim. Both comments are settleable by editing them; neither changes a shape.
 
-**And the order itself is not proven.** This page treats positional recency as usable within one
-parse. [Reading: history](Reading-History) is more careful than that: the two history feeds do not
-order the same way, neither ordering has been demonstrated, and its instruction is not to use
-either feed's row order as a clock until two captures of both tabs, taken back to back with a known
-play in between, settle it. So "order of one array" is the most the model *can* carry, and it is
-not yet known to be the right order. Prefer it to nothing, do not build a timeline on it, and
-carry the question ([to be verified](To-Be-Verified)).
+**And the order itself is still not proven for this page**, though it is better supported than it
+was. *Captured 2026-08-09*: `history_gettitle.php` **is** proved reverse-chronological — all 229 of
+its dated rows are non-increasing in document order — but that is the tab that carries dates.
+`history_recent_score.php` carries none, so **no capture of it can ever prove its order**; what
+supports newest-first there is positional drift across three page-1 captures (one chart moved from
+position 1 to position 37 in two weeks) plus the user's own testimony. That is *testimony and
+corroboration*, explicitly weaker than the `gettitle` result, and it does not exclude the finer rule
+"ordered by the most recent play *of that chart*, ties arbitrary". The two feeds also still
+contradict each other, and `history_mynews.php` has not been re-fetched with a known play in between
+— which remains the experiment that would settle it
+([reading: history](Reading-History)).
+
+So "order of one array" is the most the model *can* carry, and it is probably the right order. Prefer
+it to nothing, do not build a timeline on it, and carry the question
+([to be verified](To-Be-Verified)).
 
 One more source worth naming so it is not mistaken for a fourth viewport: `history_mynews.php` rows
 link `score_detail.php?song_no=S&level=L&…`, so that tab knows **which** charts changed, with a key,
@@ -202,24 +216,42 @@ The asymmetries are facts about the pages, spelling included — the model keeps
 every parser translates its page's names. A merge that ignores `played` silently loses exactly the
 state a "what have I touched but not cleared" view needs.
 
-**Four of those thirteen mappings have never appeared in served markup**, and the model should not
-be read as certain where the evidence is not.
+**Two of those thirteen mappings have never appeared in served markup** — down from four on
+2026-08-09 — and the model should not be read as certain where the evidence is not.
 
 Captured, and cross-checked on six charts across pages — including one chart read at all three
 fidelities inside a quarter of an hour: `crown_02` = gold and `crown_03` = silver on the recent page,
 and `crown_large_1` = silver and `crown_large_2` = gold on the detail page.
 
-Never served, in any of the captures:
+**Newly served, 2026-08-09** — the whole `crown_large_0..3` vocabulary is now observed:
+
+- **`crown_large_0`**, on two played-but-never-cleared charts of the capture account. That matters
+  more than it looks, because the `played` argument below — that `crown_large_0` covers both
+  never-played and played-uncleared, and `stageCount > 0` separates them — used to rest on a marker
+  no page had served. It now rests on served markup. Better still, the *never*-played capture carries
+  **no `img.crown` element at all** plus a `div#error.errorArea` reading 未プレイまたは同期中です。, so
+  on the detail page the two states also separate by the crown's **presence**, without consulting the
+  play count ([score detail](Reading-Score-Detail)).
+- **`crown_large_3`**, on another player's donderful chart, beside `best_score_rank_8`.
+
+Still never served, in any capture:
 
 - `crown_01` and `crown_04` on the recent page — `crown_04` rests on icon art matching
-  `crown_large_3`, `crown_01` on elimination alone ([Reading: history](Reading-History) shows the
-  working).
-- **`crown_large_0` and `crown_large_3` on the detail page**, which are known only from the icon
-  files ([reading: score detail](Reading-Score-Detail)). That matters more than it looks: the
-  `played` argument below — that `crown_large_0` covers both never-played and played-uncleared, and
-  `stageCount > 0` is what separates them — rests on a marker no page has served.
+  `crown_large_3` (which is at least now a served image rather than only an icon file), `crown_01` on
+  elimination alone ([Reading: history](Reading-History) shows the working).
 
-The vocabulary accepts all four; nothing has confirmed them.
+The vocabulary accepts both; nothing has confirmed them.
+
+### Score rank: seven buckets the site never names
+
+`ScoreRank` is 2–8 plus "none", and that is all any Hiroba page will ever give you — a digit in a
+crown filename, a digit in a `best_score_rank_<N>` image name, a digit in a `best_rank_score_<N>`
+class. **No page names the ranks in text**, the icons carry no `alt`, and there is nothing to parse.
+The names were read off the icon images on 2026-08-09 (白粋 / 銅粋 / 銀粋 / 金雅 / 桃雅 / 紫雅 / 虹極
+— [score list](Reading-Score-List#the-seven-ranks-have-names-and-no-hiroba-page-says-them)).
+
+The consequence for the model is small but worth stating: a display name for a rank is **static data
+the client owns**, not a field to parse or store per score. Store the number; look the name up.
 
 ## Where the model is right, and now for a reason: `title` is a string
 
@@ -274,6 +306,11 @@ Two consequences for the model, both about what a `Costume` value *means*:
 - **The pre-write snapshot is the only undo**, so it is load-bearing storage rather than a
   precaution. It restores in a single POST (*executed*), because the clear fires on the `costume_1`
   you post being non-zero.
+- **A `Costume` write can be a complete no-op that reports success.** *Executed 2026-08-09*: with a
+  set in `costume_1`, a body naming a piece in `costume_2` answered
+  `{"result":0,"errmsg":"更新しました。"}` and moved **nothing** — the server neither took the piece
+  nor cleared the set ([writing data](Writing-Data)). So the read-back is not only the authority on
+  *which* fields changed; it is the only thing that says whether **any** did.
 
 Colours are outside this: a `color_face` write moved exactly one field (*executed*). The asymmetry
 belongs to the five costume slots alone.
@@ -432,10 +469,18 @@ whose price is named above, get a bullet each:
   `600` — and it is a different *kind* of rejection from `600`: the body was well formed and every
   field individually legal. So a settings model cannot validate field by field against an option
   list, and a validation error cannot be attributed to one field. The pair, not the field, is the
-  unit the server checks. (The same page's `select_*` / hidden pairs are a second reason not to
-  model these as flat name/value pairs: only the `select_*` member is read, the plain-named one
-  being the server's rendering of stored state — so the *read* of these four settings and the
-  *write* of them are different field names for one value.)
+  unit the server checks.
+
+  Two later executions narrow that. **The check is against the course in the same body**, not the
+  stored one — a single body setting course `4` and star `10` was accepted, so the whole form saves
+  in one round-trip and the earlier `25` (course `0` in the store *and* in the body) never
+  distinguished the two readings. And **the `select_*` / hidden pairs do not behave alike**: three of
+  the four read the `select_*` member, `double_song_disp` reads the plain-named one, and writing the
+  ignored member alone answers `result: 0` and moves nothing
+  ([settings](Writing-Settings)). That is a second reason not to model these as flat name/value
+  pairs, and a sharper one than the version this bullet used to carry, which stated the
+  select-reading rule as if it held for all four: whatever shapes this surface has to hold **which
+  member each setting reads**, or write both.
 
 - **The login and card layer**, which was the previous pass's omission. The entity tree above starts
   at `Player`, keyed by taiko number, and `Player` holds **nothing but that number** — one field, no

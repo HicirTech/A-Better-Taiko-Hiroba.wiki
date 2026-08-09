@@ -9,7 +9,7 @@ the section headings say which is which.
 
 ## What is actually known
 
-Three facts, and that is the whole evidence base.
+Four facts, and that is the whole evidence base.
 
 - **The bookmarklet fetches faster than anything proposed here, with no spacing at all.**
   `hiroba-score-bookmarklet/hiroba_score_export.js` requests all **8 genre lists at once**
@@ -27,6 +27,16 @@ Three facts, and that is the whole evidence base.
   `ajax/update_score.php` and 3000 on the other two plugins. That is the site telling us how long it
   expects its own slowest call to take, which is the one number here that came from Hiroba rather
   than from us. See [Refreshing data](Refreshing-Data).
+- **The heaviest read this project makes does not have to spend the session at all.** *Measured
+  2026-08-09*: every generated image keyed by an explicit id in the query string —
+  `imgsrc_dani.php?taiko_no=`, `imgsrc_danlabel.php?taiko_no=`, `imgsrc_titleplate.php?taiko_no=`,
+  `imgsrc_tokenplate.php?id=` — is **byte-identical with and without a cookie** (SHA-256 compared).
+  So the nineteen-plate dan read is public and cacheable, and can be served from a shared cache
+  across accounts. Images keyed only by *who you are* still need the session, and cookie-less they
+  come back as a **43-byte 1×1 GIF at status 200**, not an error
+  ([page map](Page-Map#generated-images)) — so a fetcher must check content type and size, not
+  status. **Whether Hiroba rate-limits cookie-less image traffic at volume is untested**: four images
+  were fetched that way, not nineteen, and "it is public" is not "help yourself".
 
 Also settled, and on its own page: a request must send a full browser User-Agent string or it gets a
 2,460-byte "recommended browsers" shell instead of data, and the session cookie works fine outside a
@@ -93,7 +103,10 @@ keeps a routine sync down to a handful of requests instead of the whole catalog 
 more than any spacing number, because the cheapest request is the one not made.
 
 [`history_recent_score.php`](Reading-History) is an even cheaper first look: one page saying which
-songs were played recently, instead of eight genre lists.
+songs were played recently, instead of eight genre lists. And it goes deep — *measured 2026-08-09*,
+**one request and ~27 KB per five charts**, walked to page 30 (150 charts) with no end in sight. So
+"walk back until you meet something you know" has a known price per page, and the walk is bounded by
+what the client already has rather than by the feed.
 
 Fingerprint tuning is a real risk: too loose and it misses genuine changes; too tight and it
 re-fetches everything. Test both directions.

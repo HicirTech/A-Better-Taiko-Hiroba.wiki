@@ -16,36 +16,50 @@ footing as unverified, not as verified-and-unlabelled.
 
 ## Writing
 
-Eight **areas** have been executed and captured, across **eight distinct write endpoints** — the
-table on [writing data](Writing-Data) is the count that is true. **Title parts** was the last to be
-settled: on 2026-08-09 it was written twice, composed and then cleared, each read back and put back.
-The four friend endpoints and everything under competitions have not been run; their contracts come
-from the site's JavaScript. Five of the eight areas that *were* run needed something the form did not
-show — title parts among them, whose inputs are named `newTitle10/11/12` and posted as
-`newTitle1/2/3`. Treat an unexecuted endpoint's field list as a hypothesis, not a specification. The
-friend and competition ones stay unexecuted on purpose: they affect other people.
+**Nine** areas have been executed and captured, across **nine distinct write endpoints** — the table
+on [writing data](Writing-Data) is the count that is true. The **きせかえタンス preset** was the
+newest, on 2026-08-09, and it is the weakest of the nine: it was executed as a deliberate no-op, so
+its shape is known and its effect is not. The four friend endpoints and everything under competitions
+have not been run; their contracts come from the site's JavaScript. Five of the nine areas that *were*
+run needed something the form did not show — title parts among them, whose inputs are named
+`newTitle10/11/12` and posted as `newTitle1/2/3`. Treat an unexecuted endpoint's field list as a
+hypothesis, not a specification. The friend and competition ones stay unexecuted on purpose: they
+affect other people.
 
-- **What the rename filter actually rejects, and after how long.** One candidate name was refused as
-  不適切用語 and a second, differing only slightly, was accepted; players report the same message for
-  renaming again too soon. Both a word list and an interval are plausible and neither is knowable
-  from outside. Surface `err_message`; do not model the rule.
+- **Whether the rename has a cooldown, and how long it is.** *Narrowed 2026-08-09, not closed.* Two
+  things are now executed: a refusal (`不適切用語は使用できません`) was followed **tens of seconds
+  later** by an accepted name, so that refusal was about the string and not about timing; and a
+  rejected attempt does **not** start a cooldown. What was **not** done is the experiment that was
+  planned — two real renames about two minutes apart. A local browser hang put nine minutes between
+  them instead, so the interval has never been probed by two real renames. A zero-change submit at
+  ~1–2 minutes was accepted, which only probes it indirectly (the server may branch on
+  "new name = old name"). Settle it with one rename, a two-minute wait, and the rename back —
+  accepting that if there *is* a cooldown the account sits on a temporary name until it lapses.
   → [Title and name](Writing-Titles-and-Name)
+- **Whether the きせかえタンス preset write stores what the body carries.** The executed call posted
+  slot 1's own values back to slot 1 and answered `{"result":"0"}`; the タンス page afterwards was
+  byte-identical to the one before. **A no-op write cannot distinguish "wrote the body" from "wrote
+  nothing"** — the same lesson two other endpoints on this site have already taught. Settling it
+  needs a write that changes something, and the two obstacles are real: slot 2 is empty and nothing
+  known can empty a slot again, and reading a slot back means fetching the タンス page, which is
+  fine, while *applying* one means `mypage_kisekae.php?fav=N`, which redresses the Don.
+  → [Writing data](Writing-Data)
 - **What makes `check_ip_kisekae` / `check_ip_title` answer `true`.** Both have only ever answered
   `false`. Region-locked collaboration items are the likely trigger, which means reproducing it
   needs an item this account cannot use. → [Writing data](Writing-Data)
-- **Whether more writes hide fields outside the form.** Five of the eight executed areas did: the
+- **Whether more writes hide fields outside the form.** Five of the nine executed areas did: the
   folder needs staging GETs, the settings form needs two appended fields and five repeated ones, the
   title's one field that matters has no `name` attribute at all, title parts posts its three inputs
   under names the form does not carry, and 大好きな曲's 解除 still needs the save after the clear.
   Read every submit handler before implementing its endpoint —
   [is the body the form?](Writing-Data#is-the-body-the-form) has the per-endpoint answer.
-- **Which of the seven non-`0` `titleparts` result codes the server actually uses.** The empty-slot
-  half of this entry is settled — the encoding is `0`, and all-zeros clears the title (*executed*) —
-  and `0` itself has now been seen come back twice. The other seven codes in `title_parts.js`
-  (`3`, `1`, `5`, `6`, `705`, `900`/`901`) remain branch labels nobody has watched arrive, so
-  "shares the title result codes" is still a reading of the JavaScript. A body naming a part the
-  account does not own would settle `5` cheaply and changes nothing when it is refused.
-  → [Title and name](Writing-Titles-and-Name)
+- **Which of the six remaining `titleparts` result codes the server actually uses.** *Narrowed
+  2026-08-09.* `0` has been seen twice and **`5` once** — posting a part id the account does not own
+  returned `{"result":5,…,"err_reason":0,"err_message":""}` and changed nothing, exactly as this entry
+  predicted it would. So "shares the title result codes" now has two data points instead of one, and
+  `1`, `3`, `6`, `705`, `900` and `901` remain branch labels nobody has watched arrive. None of the
+  six has a cheap trigger: `705` needs a stale token, `900`/`901` need the maintenance window, and
+  `1`/`3`/`6` have no known cause. → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
   competition endpoints (`compe_create`, `compe_entry`, `challenge_*`). Read from JavaScript, never
   called — and they affect other people, so they stay uncalled until there is a reason.
@@ -53,75 +67,73 @@ friend and competition ones stay unexecuted on purpose: they affect other people
   [Competitions and challenges](Competitions-and-Challenges)
 - **`ajax/compe_create.php` fields** and the `status` values of `ajax/challenge_respond.php`.
   → [Competitions and challenges](Competitions-and-Challenges)
-- **The two writes that sit outside the ajax pattern entirely, and outside its endpoint count.**
-  `mypage_kisekae_favorite_save.php` is a **GET carrying wardrobe state** and has never been
-  fetched, so what it renders, whether the GET itself stores a preset, and how a stored set is
-  applied back are all unknown — settle it with one GET of the URL carrying the account's *current*
-  values, which changes nothing even if it does store. And the **profile comment's endpoint URL is
-  genuinely unknown**: the handler reads it off the form's own `action`, and no capture holds the
-  form — the page that would host it, `mypage_comment.php`, answers 指定されたページは存在しません.
-  Do not plan a fetch for the second; it has been tried. → [Writing data](Writing-Data)
-- **Whether one settings body can carry both a new course and a new star.** The server validates the
-  course/star pair against each other and answers `25 不明な値が設定されています。` when the star is
-  illegal for the course it currently holds (*executed*, see [settings](Writing-Settings)). The route
-  that worked was **two** writes — course first, then star — so nothing says whether a single body
-  changing both is validated against the course in that same body or against the stored one. It
-  matters because a UI that saves the whole form at once will send exactly that body. Settle it with
-  one write from a course/star pair that is illegal before and legal after, then read back.
+- **The profile comment's endpoint URL is genuinely unknown**: the handler reads it off the form's
+  own `action`, and no capture holds the form — the page that would host it, `mypage_comment.php`,
+  answers 指定されたページは存在しません. Do not plan a fetch; it has been tried.
+  (`mypage_kisekae_favorite_save.php` used to sit beside this entry as the other write outside the
+  ajax pattern. It has been fetched and executed: the GET is a viewer that stores nothing, and the
+  real write is a POST to `ajax/mypage_kisekae_favorite_save.php` — see the preset entry above for
+  what is still open about it.) → [Writing data](Writing-Data)
+- **Whether an illegal course/star pair in *one* body is still refused.** The server checks the pair
+  against the course in the body it is handling, not the stored one — a single body setting course
+  `4` and star `10` was accepted (*executed 2026-08-09*), which retired the "course first, then star"
+  instruction. What has **not** been sent is a body whose two values are illegal *together*, say
+  かんたん with a 10★. Until it is, `25`'s trigger is described from one write whose body agreed with
+  the store, and nothing shows the check still bites on the same-body route.
   → [Settings](Writing-Settings)
-- **Whether the `select_*` rule holds for the two pairs that have not been written.** The rule —
-  the server reads `select_<name>` and re-renders the plain-named hidden field from what it stored —
-  is executed on `default_difficulty_course` and `default_difficulty_star`, two independent pairs,
-  which is what makes it structural rather than a quirk. `double_song_disp` and
-  `default_difficulty_sort` have never themselves been written. There is no reason to expect a
-  different reading; `double_song_disp` is the one worth checking first, because it is the only pair
-  the page's own inline script keeps in step, so it is the only one whose hidden member could
-  plausibly be treated differently. → [Settings](Writing-Settings)
-- **Whether the costume set rule fires in reverse.** `$.checkCostumes` in `mydon.js` has two
-  branches: a きぐるみ in `costume_1` zeroes slots 2–5, and **any** of slots 2–5 zeroes `costume_1`.
-  Only the forward direction has been executed — and it was executed against the server, which
-  applied it regardless of the body ([writing data](Writing-Data)). The restore write cannot settle
-  the reverse: it posted `costume_1=0` beside four pieces, so a server applying the second branch
-  would have written the `0` the body already carried. Settle it with one write that sets a single
-  piece while `costume_1` holds a non-zero set, then reads all eight fields back.
-  → [Writing data](Writing-Data)
+- **Whether the costume set rule's reverse branch is absent for slots 3, 4 and 5 too.** The branch is
+  now known to be client-only for **slot 2**: with a きぐるみ equipped, a body naming `costume_2`
+  moved nothing and still answered `{"result":0,"errmsg":"更新しました。"}` (*executed 2026-08-09*).
+  Slots 3–5 were not tried, and neither was a body naming two pieces at once. Cheap to settle and
+  low-risk, since the observed outcome is a no-op. → [Writing data](Writing-Data)
 
 ## Reading
 
-- **Whether a score list with `double_song_disp=0` omits the 双打 songs entirely.** The panel's
-  scope is now settled — levels 4 and 5, 双打 excluded, exact on all ten figures
-  ([profile](Reading-Profile-and-MyDon)) — but only on an account that has the setting *on*. The
-  claim that an account at the default never sees these songs at all, and so reconciles trivially,
-  is inference from the setting's help text and nothing else. One capture of a genre list from such
-  an account settles it. → [Reading: score list](Reading-Score-List),
-  [Profile](Reading-Profile-and-MyDon)
-- **Whether `crown_button_gold_0` exists at all.** This page used to assert it beside `played_0`.
-  `played_0` is real — 18 rows across the eight genre lists — while `gold_0` did not occur once in
-  the original sweep of 11,564 charts across two accounts. Note that only **6,368** of that sweep is
-  still on disk: six of the second account's genre pages were deleted for data minimisation, so the
-  larger number is a record of what was looked at, not something you can re-derive
-  ([score list](Reading-Score-List)). Either a gold crown always carries a rank, or neither player
-  holds the state. A third account's lists would settle it; so would any account that full-comboed a
-  chart without reaching 良. → [Reading: score list](Reading-Score-List)
+- **What genres 1 and 5 list at `double_song_disp=0`.** The main question is settled: *executed
+  2026-08-09*, the setting was written to `0` and `score_list.php?genre=6` captured, and the genre's
+  five 双打 songs are **gone** — 621 distinct `song_no` down to 617, with a line-by-line diff showing
+  no other difference and the restored list line-identical to the baseline. They are removed, not
+  blanked. But only genre 6 was fetched, and the other three 双打 songs live in genres 1 and 5, so
+  those two genres' figures are still arithmetic. Two more captures during one write.
+  → [Reading: score list](Reading-Score-List), [Settings](Writing-Settings)
+- **Whether `crown_button_gold_0` exists at all — i.e. whether a full combo can score below 白粋.**
+  *Rewritten 2026-08-09, because the old wording was ambiguous and the ambiguity actively misled
+  someone.* This entry used to end "so would any account that full-comboed a chart without reaching
+  良". **良 everywhere else in this wiki means the good-hit judgment count** — `.good_cnt` on
+  [score detail](Reading-Score-Detail), `score_name_good` on [history](Reading-History),
+  `txt_score_001` on [dan and rankings](Reading-Dan-and-Rankings) — not a score threshold. Read the
+  way this page used it, the sentence says something a player naturally reads as "never got a 良",
+  which is a different and much commoner thing; that reading is exactly what produced a report that
+  `gold_0` "should be everywhere" against a sweep that found none.
+
+  Stated without the ambiguity: on the capture account, gold crowns carry **only** ranks 5–8
+  (34 / 152 / 138 / 8) and `_0` occurs **only** with `played` (16 rows). So `gold_0` would require a
+  full combo scoring below **白粋**, the lowest rank there is — and whether that is reachable at all
+  is a question about the game, not the site. `played_0` is real; `gold_0` did not occur once in the
+  original sweep of 11,564 charts across two accounts, of which **6,368** is still on disk (six of
+  the second account's genre pages were deleted for data minimisation, so the larger number records
+  what was looked at rather than something you can re-derive).
+  → [Reading: score list](Reading-Score-List)
 - **Whether the `_1` and `_9` rank suffixes exist on any crown at all.** The vocabulary accepts
   ranks 2–8 because that is what the profile panel's `best_rank_score_*` divs run to, but the crown
   filename allows any digit and neither `_1` nor `_9` has ever been served. Same corpus, same
   caveat as above. → [Reading: score list](Reading-Score-List)
-- **`crown_large_0` and `crown_large_3` have never been served.** Only `_1` and `_2` appear in any
-  captured detail page; the other two are known from the icon files alone. This is not a curiosity:
-  [data model](Data-Model) rests the whole played-vs-never-played rule on `crown_large_0` plus a
-  non-zero `.stage_cnt`, so the rule stands on a marker no page has shown us. Capturing the detail
-  page of a played-but-uncleared chart settles `_0`; `_3` needs another player's donderful chart.
-  → [Reading: score detail](Reading-Score-Detail), [Data model](Data-Model)
-- **How far `history_recent_score.php` pages back.** Pages 1 and 2 were read and page 3 is linked;
-  the end was not looked for. It matters because a sync that has been away can walk pages instead
-  of falling back to eight genre lists, and the cost of that walk is unknown.
+- **Where `history_recent_score.php` ends.** *Narrowed 2026-08-09, and the narrowing is the answer to
+  the sync question this entry existed for.* Pages 3–10 and page 30 were fetched; **every one
+  returned five rows and a live `rel="next"`**, so the feed reaches at least 150 charts, at a
+  measured **one request and ~27 KB per five charts**. The walk was stopped at 30 by a cap set in
+  advance — **nothing on page 30 said stop** — so what the last page looks like, and whether an
+  over-range `page` clamps the way `rank_detail.php` does, is unknown.
   → [Reading: history](Reading-History)
-- **Neither history feed's row order has been shown to be chronological**, and the two tabs do not
-  order the same way. Recency on `history_recent_score.php` is positional and nothing else — no
-  timestamp, no ordinal — so anything treating array order as a clock is trusting an unproven
-  ordering, the page-walking sync argument above included. Settle it with two captures of both tabs
-  taken back to back, with a known play in between.
+- **`history_recent_score.php`'s row order — and it can never be settled from a capture of that
+  page.** *Narrowed 2026-08-09.* `history_gettitle.php` **is** now proved reverse-chronological from
+  its own 229 dated rows. The recent feed carries no date and no ordinal, so only outside evidence
+  can speak to it: positional drift across three page-1 captures (one chart moved from position 1 to
+  37 in two weeks) plus the user's own testimony, which together are *corroboration*, not proof, and
+  do not exclude the finer rule "ordered by the most recent play of that chart, ties arbitrary". The
+  two feeds also still contradict each other on four shared events, and **`history_mynews.php` was
+  not re-fetched**, so the experiment that would settle it — two captures of both tabs back to back
+  with a known play in between — is still outstanding.
   → [Reading: history](Reading-History), [Data model](Data-Model)
 - **A named rank on a my-page label cannot be read yet.** Plates are fine at every rank — their
   templates were measured from unstamped plates, which are fetchable for any dan on any account —
@@ -146,34 +158,48 @@ friend and competition ones stay unexecuted on purpose: they affect other people
   One untested route remains: a **second card on the same Bandai Namco ID** searching for the
   first. With the plate reader this is a cross-check, no longer a need.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **What `.rankingDetailMore`'s anchor depends on.** It is present on some ranking rows and not
-  others — not "friends only", not "self only". The other player's 公開設定 is the obvious
-  candidate. Settle it by cross-referencing a few of those taiko numbers against their
-  `user_profile.php`. → [Dan and rankings](Reading-Dan-and-Rankings)
-- **What an empty ranking table renders.** Every capture returned a full ten rows, and
-  `rank_list.php` links every level cell whether or not anyone has ranked it, so nothing says what a
-  chart with no entries looks like. A brand-new song's `rank_detail.php` would settle it — as would
-  the last page of any long table, whose markup (no next arrow) is also unseen.
+- **A ranking table with zero rows.** *Halved 2026-08-09.* The last-page half is settled: a four-row
+  final page emits **both** `li.arrow.left` and `li.arrow.right` and both are **empty**, so the
+  missing `<a>` is the end signal in each direction — and `page=99` comes back byte-identical to
+  `page=1`, so a walker **cannot** find the end by overshooting. What is still unreached is a table
+  with **no** rows: eight probes at the sparsest corners the catalogue allows bottomed out at two
+  rows, and a chart with no table at all (`song_no=1521&level=5`) answers the
+  `指定されたページは存在しません。` shell instead. Whether zero rows renders an empty `ul`, no `ul`,
+  or that shell is unknown, and the 双打 correction closed off the route this entry used to suggest.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **The prefecture ranking, `rank=2`.** Never captured. Its `#rank` value and banner name are
-  inferred from the other two, and whether an account with no registered prefecture gets an error, an
-  empty table or a fallback is unknown. → [Dan and rankings](Reading-Dan-and-Rankings)
-- **What a dan board renders for an account with no dan at all**, and why `dan_detail.php?dan=15`
-  shows its first 課題曲 while hiding the other two as `？？？`. One unearned dan on one account is
-  the whole sample. A second unearned dan (`dan=14`) on the same account would settle the second
-  question cheaply. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What an account with *no* registered prefecture gets from `rank=2`.** *The table itself is now
+  captured* — `#rank` is `2`, the banner is one image per prefecture, `area=0` is rewritten by the
+  server to the caller's own, `area` is caller-controlled over 1–47 and is **not** a JIS code. None of
+  that answers the question this entry was opened for: the capture account **has** a resolved
+  prefecture (area 26) despite shipping `area_id=0` in its settings and having no 都道府県 selector,
+  so the no-prefecture case could not be produced, and it is not established that such an account
+  exists. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **Whether the ranking's 登録県 and a profile's 都道府県 are the same field.** *New 2026-08-09.* Two
+  of the ten players in the 東京都 (area 26) table declare 神奈川県 and 茨城県 on their own
+  `user_profile.php`. So they are two different fields, or one of them is decorative, and nothing
+  captured distinguishes those. It matters to anything that would display a player's region: reading
+  it off the wrong one is silently wrong. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What a dan board renders for an account with no dan at all.** One account is the whole sample.
+  (The other half of this entry — why `dan_detail.php?dan=15` hides its second and third 課題曲 as
+  `？？？` — is **settled**: `dan=14`, equally unearned on the same account, names all three. The
+  masking is 十段's own property, not a consequence of not having passed it.)
+  → [Dan and rankings](Reading-Dan-and-Rankings)
 - **What a populated `mypage_block_list.php` row looks like.** The captured list is empty; the row
   shape (`.friendblocklist`, `img.pict_player`, a sibling `input[name=taiko_no]`) is read from the
   page's own JavaScript and has never been seen rendered.
   → [Friends and players](Friends-and-Players)
-- **Whether `user_profile.php` omits blocks for a player with 成績表示 off**, and what an *unset*
-  大好きな曲 looks like on someone else's page. The one captured profile is fully open with a
-  favourite set. → [Friends and players](Friends-and-Players)
-- **What a public profile exposes at the *closed* settings.** The open case is now verified —
-  identity, the full crown/rank panel, the favourite song, no medal — but every `open_status` /
-  `disp_achievement` combination below fully-open is still unseen. Only matters for reading
-  *other* players — your own account always shows you everything.
+- **What an *unset* 大好きな曲 looks like on someone else's page.** Every captured open profile has
+  one set. (The neighbouring question — whether `user_profile.php` omits blocks for a player with
+  成績表示 off — is **answered**: *captured 2026-08-09*, one open player carries a readable profile
+  and a readable score detail and **no `best_rank_score_*` panel at all**. So the panel goes when
+  `disp_achievement` is off, while everything else stays.)
   → [Friends and players](Friends-and-Players)
+- **The `open_status` values, and whether there is a middle one.** *Narrowed 2026-08-09.* Six players
+  were sampled and split cleanly: three open pages with identity, panel and favourite; three carrying
+  `※プロフィール非公開` and none of those. But the split was read off **one string**, nothing here
+  enumerates the setting's values, and no intermediate state (friends-only, say) has been observed —
+  this account follows none of the six, so what a *friend* of a closed player sees is untested. Only
+  matters for reading *other* players. → [Friends and players](Friends-and-Players)
 - **What the サポート譜面 cell holds when it is on.** The flag exists only on
   `history_recent_score.php`, and every row ever captured has it off — the cell ships
   `blank_640.gif`. So "blank means off" is verified and "non-blank means on" is inference; the image
@@ -222,17 +248,16 @@ friend and competition ones stay unexecuted on purpose: they affect other people
 - **Refresh limits.** Whether Hiroba rate-limits or cools down repeated ↻ refreshes, and what it
   returns when it does. Nobody has hammered it, and nobody should just to find out — this one gets
   answered by accident, if ever. → [Refreshing data](Refreshing-Data)
-- **Whether the generated images need a session.** Every image this project has fetched went through
-  `tools/edge-capture/fetch-image.mjs`, which fetches from inside a logged-in page, so nothing on
-  disk says what `imgsrc_dani.php`, `imgsrc_danlabel.php`, `imgsrc_titleplate.php`,
-  `imgsrc_tokenplate.php`, `imgsrc_kisekae.php` or the off-host `img.taiko-p.jp` My Don return
-  without a cookie. It matters because a full plate set is **nineteen** image fetches per account —
-  `dan_top.php` links only fifteen, but `imgsrc_dani.php?dan=16..19` is fetchable directly and all
-  nineteen were fetched — which makes it the heaviest read the project makes. If the plates are
-  public they can be cached and shared across accounts (an unstamped plate is already known to be
-  byte-identical between accounts); if they are not, every one of them spends session budget. The `img.taiko-p.jp` one is a separate
-  case only in that a `donderhiroba.jp` cookie would never be sent to another host anyway. Settle it
-  with one cookie-less GET of each, which changes nothing. → [Page map](Page-Map)
+- **Whether Hiroba rate-limits cookie-less image traffic at volume.** The session question itself is
+  **settled** (2026-08-09): every generated image keyed by an explicit id in the query string is
+  public and byte-identical with and without a cookie, and the ones keyed only by who you are degrade
+  to a 43-byte 1×1 GIF at status 200 rather than erroring
+  ([page map](Page-Map#generated-images)). So the nineteen-plate read can be cached and shared across
+  accounts — but **four** images were fetched cookie-less, not nineteen, and "public" is not
+  "unlimited". Also unsettled from that run: whether a token-plate `id` is session-scoped (one id,
+  read off an old capture, still resolved), and whether the off-host `img.taiko-p.jp` render is
+  byte-identical rather than merely 200 — CORS blocked the comparison fetch, so that gap is the
+  browser's, not the server's. → [Page map](Page-Map), [Fetch safety](Fetch-Safety)
 - **The real fetch limits.** How often is actually safe. The defaults in
   [fetch safety](Fetch-Safety) are cautious guesses, not measured limits. (The User-Agent question
   is settled: a non-browser UA gets a "recommended browsers" shell, not data — see
@@ -258,9 +283,24 @@ friend and competition ones stay unexecuted on purpose: they affect other people
   enough to name a cause. **An identity that balances proves the errors cancelled, not that there
   were none** — prefer a per-bucket comparison to a summed one whenever the summed one is available.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
-  because it changes a real account. Eight areas have been done: the refresh, the favourite folder,
-  the costume, the title, the **title parts**, the settings, the rename, and 大好きな曲. Each was
-  captured, read back, and restored to its previous value. Executing something does not always
-  confirm what the wiki said about it: the costume writes contradicted this wiki's own account of
-  the set rule, and the settings writes retired the "set both members of a pair" advice by showing
-  that the hidden member is never read at all.
+  because it changes a real account. Nine areas have been done: the refresh, the favourite folder,
+  the costume, the title, the title parts, the settings, the rename, 大好きな曲, and the
+  きせかえタンス preset. Each was captured, read back, and restored to its previous value.
+
+  **Executing something does not always confirm what the wiki said about it**, and 2026-08-09
+  produced both kinds of surprise in one session: the costume writes contradicted this wiki's account
+  of the set rule (forward: worse than described; reverse: the branch does not exist server-side),
+  while the four settings pairs overturned a rule this page had promoted from two measurements to
+  "structural" — three pairs read `select_*` and one reads the hidden field.
+
+- **A control write.** The `double_song_disp` result is only conclusive because the same body was
+  sent **twice**, the second time when the state already matched, and moved zero fields. Without it,
+  "the hidden member won" and "the state happened to be right" are the same observation. **Where a
+  write's evidence is that something changed, send it again where nothing should change** — it costs
+  one request and it is the difference between a measurement and a coincidence.
+- **A body that separates the hypotheses, not one that is merely consistent with them.** The
+  `result: 25` write was read for weeks as showing the server validates against the *stored* course.
+  It never could: the stored course and the body's course were both `0`, so both readings predicted
+  the same refusal. The correction did not come from spotting the flaw — it came from sending the
+  body where the two readings disagree. When an executed result is quoted as settling something, ask
+  what else it is consistent with.
