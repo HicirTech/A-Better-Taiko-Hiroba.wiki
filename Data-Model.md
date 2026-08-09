@@ -163,10 +163,17 @@ itself carries no timestamp and no number.
 
 Two things to add to that, both of which make the gap wider rather than narrower.
 
-**The model's own comment has not caught up.** `ScoreFidelity` in `packages/core/src/hiroba-models/score.ts`
-still glosses `recent` as "everything, for the last five plays". That is the reading this section
-retracted; the shape is unaffected — `Score` was never given a window — but a doc comment is where
-the next reader looks, and it currently says the thing that was wrong.
+**The model's own comments have not caught up — in two places, and the second is worse.**
+`ScoreFidelity` in `packages/core/src/hiroba-models/score.ts` still glosses `recent` as
+"everything, for the last five plays". That is the reading this section retracted; the shape is
+unaffected — `Score` was never given a window — but a doc comment is where the next reader looks,
+and it currently says the thing that was wrong.
+
+The second is in `packages/core/src/hiroba-dom-parser/recent-plays-page.ts`, whose header calls
+`history_recent_score.php` "the last five charts played, **newest first**". That repeats the retracted
+window *and* asserts an ordering, which is precisely what the paragraph below says nobody has
+demonstrated. A parser's own header comment is the most authoritative-looking place on the site's
+worst-evidenced claim. Both comments are settleable by editing them; neither changes a shape.
 
 **And the order itself is not proven.** This page treats positional recency as usable within one
 parse. [Reading: history](Reading-History) is more careful than that: the two history feeds do not
@@ -360,6 +367,14 @@ Verified account: `886 − 791 = 95`, and there are exactly 95 level-4/5 charts 
 `rankCounts` is **not** a breakdown of `crownCounts`; a chart can be ranked without being crowned,
 and nothing may treat the two as one partition.
 
+**And the model still says the refuted thing.** `Profile`'s own doc comment in
+`packages/core/src/hiroba-models/player.ts` opens "The summary counts are computed by Hiroba over the
+**whole account**" — the exact reading the measurement above overturned. As with the two comments in
+the recent-plays section, the *shape* is fine: `ProfileSummary.countLevel` exists precisely so the
+panel records which slice it is, and its own comment is careful ("recorded with its own level number
+rather than presumed to cover the whole account"). It is the interface comment one line above that
+still carries the retracted claim. Fixing it is an edit, not a rework.
+
 What survives all of that unchanged is the storage decision, which was never the part that was
 wrong: the summary is stored as **its own snapshot with its own fetch time and its own panel
 number** (`total_score_image_<N>` → `countLevel`) — never derived from cached scores, and never used
@@ -371,13 +386,16 @@ until a second value exists.
 ## Named but not shaped
 
 Rewards and unlocks, friends and other players, **rankings**, competitions and challenges, news and
-title history, the settings surface, and **the login and card layer** are mapped in their own pages
-but get no model until something consumes them. They exist here as names only, so that shaping them
-later is an addition, not a rework.
+title history, the settings surface, **the login and card layer**, and **a written composition's
+part ids** are mapped in their own pages but get no model until something consumes them. They exist
+here as names only, so that shaping them later is an addition, not a rework.
 
-This list is meant to be the **complete inventory of what is deliberately deferred**. It has failed
-that twice — rankings were missing, then the settings surface — and a third omission was found on
-the next pass, which is why four of those names are spelled out here:
+This list is meant to be the **complete inventory of what is deliberately deferred**, and the way it
+fails is always the same: a section of this page argues for a deferral and then does not add the
+name. It has failed four times now — rankings, then the settings surface, then the login and card
+layer, and now the composed-title provenance that the `title` section above explicitly hands down to
+"the other deliberate deferrals below" while not being among them. Those four, plus the unlock state
+whose price is named above, get a bullet each:
 
 - **Rankings** were missing from this page entirely — not in the entity list and not in this
   inventory. `rank_list.php` and `rank_detail.php` are documented and captured now
@@ -418,7 +436,7 @@ the next pass, which is why four of those names are spelled out here:
   being the server's rendering of stored state — so the *read* of these four settings and the
   *write* of them are different field names for one value.)
 
-- **The login and card layer**, which is the omission this pass found. The entity tree above starts
+- **The login and card layer**, which was the previous pass's omission. The entity tree above starts
   at `Player`, keyed by taiko number, and `Player` holds **nothing but that number** — one field, no
   file of its own. But [authentication and accounts](Authentication-and-Accounts) documents a layer
   above it and says the schema follows it: one Bandai Namco ID linking up to three cards, a
@@ -432,6 +450,16 @@ the next pass, which is why four of those names are spelled out here:
   discovered. (The "up to three" is the site's own statement on the card-select page, not a
   measurement; the verified account has one card.)
 
+- **A written composition's part ids** — `newTitle1/2/3` — which is the omission *this* pass found,
+  and it is the only one on the list whose window closes. The section on `title` above establishes
+  that a composed title has no id anywhere (*executed 2026-08-09*: `detail.value` is `""`, the
+  composer page zeroes its slots on load, my page shows a string), concludes that the three part ids
+  "hav[e] to be persisted **at write time**, by the writer", and then hands the problem to "the other
+  deliberate deferrals below" — a list it was not on. Unlike rankings or the settings surface, this
+  one cannot be shaped later from the site: the other deferrals are re-readable whenever someone
+  wants them, and this one is unrecoverable the moment the write returns. So it is the deferral with
+  a deadline, and whatever eventually holds it belongs beside `Profile` rather than inside it —
+  `Profile`'s job is to say what the page shows, and the page does not show this.
 
 Friends, competitions and challenges are deferred for a stronger reason than "nothing consumes them
 yet": they are about other people, and their write endpoints stay uncalled on purpose

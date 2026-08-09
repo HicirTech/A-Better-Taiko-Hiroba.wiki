@@ -50,8 +50,11 @@ seen from a request the site declined to serve.
 
 **And the refusals it does make arrive as 200.** A lost session comes back as the login page. A bad
 User-Agent comes back as a shell page. An ajax POST without `X-Requested-With` comes back as the
-site's error page — that one is executed and recorded too. All three are HTTP 200, and all three
-look like success to anything watching status codes. So a client that only watches for 403/429 is
+site's error page. All three are HTTP 200, and all three look like success to anything watching
+status codes — though only the third has its status and content type recorded on this side of the
+wiki (*executed 2026-08-09*, and re-checkable in `reference/executed-writes/`); the first two are
+[Authentication and accounts](Authentication-and-Accounts)' claims, and that page is the one to
+correct if either turns out to answer something else. So a client that only watches for 403/429 is
 watching a signal this site has never sent. Treat *any* unexpected response shape — a login page where data was
 expected, the browser-recommendation shell, a truncated body — as the stop condition, and keep the
 numeric statuses as one case among several.

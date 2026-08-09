@@ -117,13 +117,21 @@ column is our reading of it, which is not the site's words:
 
 Both `705` and `901` are **JS-only**: no server response carrying either has ever been captured, from
 this endpoint or any other. Across every executed write on this wiki the only non-zero results ever
-seen are `600` and `25`, both from `ajax/mypage_other.php`, and `1` from a rejected rename
-([Writing data](Writing-Data#result-codes-are-per-endpoint)). `25` is the newest of the three —
-2026-08-09, a well-formed settings body the server refused for an illegal *combination* of two
-fields; see [settings](Writing-Settings) for the pair and the sequence.
+seen are **three numbers, at two endpoints, in four incidents**
+([Writing data](Writing-Data#result-codes-are-per-endpoint)):
 
-**That table is not the whole answer space, and this page used to write as if it were.** It lists
-four `result` values, which presumes a JSON body and an HTTP 200. Both presumptions are now known to
+| `result` | Endpoint | What produced it |
+|---|---|---|
+| `600` | `ajax/mypage_other.php` | the plain serialised settings form |
+| `25` | `ajax/mypage_other.php` | a well-formed settings body with an illegal *combination* of two fields — 2026-08-09, the newest of the three; see [settings](Writing-Settings) for the pair and the sequence |
+| `1` | `ajax/change_mydon_profile.php` | **twice, in two different modes**: a rename the server rejected on content (`mode=name`), and a title write that posted `setTitle` where `newTitle` belonged (`mode=title`) |
+
+That last row is the one an earlier version of this page missed, and it is the one that matters most
+for reading any of these tables: the same number `1`, at the same URL, meant two unrelated things
+because the `mode` differed.
+
+**`update.js`'s branch table is not the whole answer space, and this page used to write as if it
+were.** It lists four `result` values, which presumes a JSON body and an HTTP 200. Both presumptions are now known to
 fail at these endpoints: this very endpoint answers **200 with an HTML error page** when
 `X-Requested-With` is missing, and its dead twin answers a **404 with HTML**. A client must decide
 "is this JSON at all?" before it can reach the question "which `result` is it?" — so read the branch
@@ -131,11 +139,16 @@ table above as *what to do once you have JSON*, not as the set of things that ca
 
 `705` is also not specific to refreshing. **Eight of the ten** saved site scripts handle a `705`;
 only `score.js` and `logout.js` do not. `battle.js` gives `ajax/challenge_respond.php` the
-byte-identical string (`更新に失敗しました。\n再度画面の読み込みを行ってください。`); `friend.js` gives
-`ajax/friend_block_off.php` the same wording **without the newline**, and gives the two follow
-endpoints no `705` branch at all — they fall into a generic `1 ≤ result ≤ 999` arm that just alerts
-`data.errmsg`. So read `705` as the site's general "your page is stale, re-GET it" code rather than
-as anything the refresh endpoint says about itself — and do not expect every endpoint to name it.
+byte-identical string (`更新に失敗しました。\n再度画面の読み込みを行ってください。`) but gives
+`ajax/challenge_cancel.php` a differently-worded one
+(`挑戦状取り下げに失敗しました。\n再度画面の読み込みを行ってください。`) and `ajax/compe_create.php`
+none of its own — it just alerts `data.errmsg`. `friend.js` gives `ajax/friend_block_off.php` the same
+wording **without the newline**, and gives the other three endpoints in that file — the two follow
+endpoints **and `ajax/friend_block_on.php`** — no `705` branch at all: they fall into a generic
+result-range arm that just alerts `data.errmsg` (`1 ≤ result ≤ 999` for the follows, `0 ≤ result ≤
+999` for block-on, which is why block-on alerts even on success). So read `705` as the site's general
+"your page is stale, re-GET it" code rather than as anything the refresh endpoint says about itself —
+and do not expect every endpoint to name it.
 
 ## Why this matters here
 

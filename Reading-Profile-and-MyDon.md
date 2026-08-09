@@ -81,8 +81,17 @@ nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_
 someone else's `user_profile.php`.
 
 `div.favoriteSong` alone does not identify it either: `favorite-song-edit.html` and
-`favorite-folder-edit.html` each carry one, and the rename dialog (`#renameForm`,
-`#renameFormArea`) is on those two pages as well.
+`favorite-folder-edit.html` each carry one.
+
+**The rename dialog is a sharper marker than this page used to claim, and for an awkward reason.**
+An earlier version said `#renameForm` / `#renameFormArea` were on those two edit pages as well.
+The *strings* are — twice each, inside the inline script that wires the dialog up
+(`$( '#dialog' ).find( '#renameFormArea > form' )`, `$( '#renameForm' ).submit()`). The
+**elements** are not: across all 59 captures only the three `mypage_top.php` pages carry a tag with
+either id. So a DOM query for `#renameForm` really does single out my page today, while a text grep
+for it does not — which is exactly the kind of difference that makes a marker look reliable in one
+tool and useless in another. Do not lean on it: it is one page's dialog markup, not a documented
+contract, and the combination below is better founded.
 
 What is unique in the captures is the **combination** — `#mydon_area` present *and* a
 `div.favoriteSong` present. Only the three `mypage_top.php` captures satisfy both, and only they
@@ -94,13 +103,15 @@ the 大好きな曲 form, and in the rename form — with the same value in all 
 `#_tckt` is only well-defined by luck of document order (which is what the page's own rename script
 relies on). Read the token from the form you are about to use, not from the page.
 
-### What the score panel counts — おに ＋ おに裏
+### What the score panel counts — おに ＋ おに裏, minus 双打
 
 **Settled 2026-08-09 on one account, and it was previously stated wrongly here.** An older version
 of this page said the panel's scope "depends on the ベストスコア表示 setting", and [To be
 verified](To-Be-Verified) carried it as an open question claiming no level slice reconciled the
-numbers. Both were wrong. The panel counts **levels 4 and 5 together** — おに plus おに裏 (the
-site's own spelling, from the settings option quoted below).
+numbers. Both were wrong. The panel counts **levels 4 and 5 together, with 双打 charts left out** —
+おに plus おに裏 (the site's own spelling, from the settings option quoted below), minus the
+double-play charts the site says it excludes. No level slice alone reconciles, which is what the old
+open question was really seeing.
 
 The earlier failure to reconcile came from summing the eight genre pages **without
 de-duplicating**: 195 songs appear in more than one genre ([score list](Reading-Score-List)), so a
@@ -117,23 +128,59 @@ De-duplicating by `(song_no, level)` across all eight genre captures of the veri
 | scope | silver | gold | donderful | Σ ranks 2–8 |
 |---|---|---|---|---|
 | level 4 only | 361 | 292 | 0 | 710 |
-| **level 4 + 5** | **471** | **320** | **0** | **886** |
+| level 4 + 5 | 471 | 320 | 0 | 886 |
+| **level 4 + 5, minus 双打** | **468** | **320** | **0** | **883** |
 | all levels | 552 | 332 | 0 | 984 |
 | **the panel** | **468** | **320** | **0** | **883** |
 
-`gold` and `donderful` match exactly. Per rank bucket:
+Per rank bucket:
 
 | rank | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|
 | lists, level 4+5 | 23 | 44 | 169 | 268 | 233 | 144 | 5 |
-| panel | 23 | 44 | **167** | **267** | 233 | 144 | 5 |
+| **lists, 4+5 minus 双打** | **23** | **44** | **167** | **267** | **233** | **144** | **5** |
+| panel | 23 | 44 | 167 | 267 | 233 | 144 | 5 |
 
-Five of the seven buckets match exactly. The rival scopes are nowhere near: level-4-only misses the
-panel's Σ ranks by 173 and all-levels overshoots it by 101, against 3 for level 4 + 5. **The scope
-is not in doubt on this account** — and this account, on this day, is the whole sample. The other
-captured player's panel cannot test it: only 2 of their 8 genre pages exist.
+**Once 双打 charts are excluded the match is exact on all ten figures** — three crown counts and
+seven rank buckets, no residual. The rival scopes are nowhere near: level-4-only misses the panel's
+Σ ranks by 173 and all-levels overshoots it by 101. **The scope is not in doubt on this account** —
+and this account, on this day, is the whole sample. The other captured player's panel cannot test
+it: only 2 of their 8 genre pages exist.
 
-Every figure in the two tables above re-derives from the eight genre captures and
+### 双打 — the last three charts, and why they are not counted
+
+**Settled 2026-08-09; this section previously called the gap "unexplained" and told you not to round
+it away. It was right not to round it away, and wrong about it being a mystery.**
+
+The account's genre lists carry **eight** 【双打】 (double-play) songs — 1 in genre 1, 3 in genre 5,
+4 in genre 6 — because this account sets `double_song_disp=1` (表示する), which is *not* the site's
+default ([settings](Writing-Settings)). Exactly three of their charts are crowned at level 4 or 5:
+
+| song | level | icon |
+|---|---|---|
+| 900 【双打】 双竜ノ乱 | 4 | `crown_button_silver_4` |
+| 1224 【双打】 春遊 | 4 | `crown_button_silver_4` |
+| 1238 【双打】 紅 | 5 | `crown_button_silver_5` |
+
+Three charts, all silver, two in rank bucket 4 and one in bucket 5 — precisely the shape of the old
+residual, and precisely what excluding them removes. The site says so itself: the ◆双打譜面表示設定
+help text states that 双打譜面 scores are **excluded from the 総合成績パネル and from rankings**
+([settings](Writing-Settings)). Two independent confirmations, neither of them the panel: the
+rankings half of that sentence is visible on disk too — `rank_list.php?genre=1` lists 181 songs
+where `score_list.php?genre=1` lists 182, and the one it omits is song 1238, the genre's only 双打
+title ([dan and rankings](Reading-Dan-and-Rankings)).
+
+So the panel's scope is **levels 4 and 5, 双打 excluded**. Two things follow for a client:
+
+- A reconciliation that ignores 双打 will be off by however many 双打 charts the account has
+  crowned — three here, and presumably zero for an account at the default setting, whose lists would
+  not show the songs at all. A client cannot assume the account it is syncing is at the default.
+- The exclusion is a property of the *chart*, not of the display setting: an account with the
+  setting off simply never sees these songs, so its lists and its panel agree trivially. **That last
+  clause is inference** — no capture of a score list with `double_song_disp=0` exists, so what the
+  page omits at the default has not been observed. One such capture would settle it.
+
+Every figure in the tables above re-derives from the eight genre captures and
 `profile-2026-08-09.html`; re-computing them is a few lines of script, and reading them off the page
 is how the old wrong number survived.
 
@@ -148,12 +195,13 @@ of an account with a non-default `disp_achievement_type`, so nothing rules out `
 `◆ベストスコア表示を設定`, with a `pull_chassis` select and the four `disp_level_self` radios — is
 **commented out of the HTML**.
 
-**The residual 3 is unexplained.** Do not round it away. Its shape is precise: the excess is
-entirely `silver`, entirely in buckets 4 and 5 (two charts and one chart), and it is exactly 3.
-Tested and rejected: it is *not* the three songs added since the July catalogue snapshot — 1497,
-1498 and 1514 are uncrowned at every level. It is *not* a per-song rather than per-chart rule for
-ura — 33 songs are silver at both level 4 and level 5, not 3. Left open in
-[To be verified](To-Be-Verified).
+**There is no residual.** An earlier version of this page recorded an unexplained excess of 3 and
+told you not to round it away; that was the right instinct, and the 双打 section above is the
+answer. Two hypotheses were tested and rejected on the way there, and both stay rejected: it is
+*not* the three songs added since the July catalogue snapshot — 1497, 1498 and 1514 are uncrowned at
+every level — and it is *not* a per-song rather than per-chart rule for ura, since 33 songs are
+silver at both level 4 and level 5, not 3. [To be verified](To-Be-Verified) still carries this as an
+open question; it is not one, and that entry belongs to a page this one does not own.
 
 ### The panel counts ranked charts, not crowned ones
 
@@ -164,8 +212,12 @@ ura — 33 songs are silver at both level 4 and level 5, not 3. Left open in
                                                        that still carry a rank
 ```
 
-Verified account: `886 − 791 = 95`, and there are exactly **95** level-4/5 charts whose icon is
-`crown_button_played_<r>` with `r ≥ 2`. Sampled other player (`user_profile.php`): ranks sum to
+Verified account, on the panel's own scope (levels 4+5, 双打 excluded): `883 − 788 = 95`, and there
+are exactly **95** such charts whose icon is `crown_button_played_<r>` with `r ≥ 2`. The identity
+happens to hold on the wider level-4+5 scope too — `886 − 791 = 95` — because all three excluded
+双打 charts are crowned *and* ranked, so they cancel. That insensitivity is why this check passed
+while the crown counts were still three out: **an identity that cancels its own error cannot catch
+it**, and only the bucket-by-bucket comparison above can. Sampled other player (`user_profile.php`): ranks sum to
 1280 and crowns sum to 1280 — difference 0 — and neither of their two captured genre pages contains
 a single `played` row. That second account's evidence is partial (2 of 8 genres captured), but the
 1280 = 1280 identity is exact and comes from the panel alone.
@@ -191,8 +243,8 @@ class names are not safe to assume identical across the two page types.
 | `favoriteFolderTitles` | the お気に入りの曲 block — titles only, in page order |
 | My Don art | `img.customd_mydon` |
 | `summary.countLevel` | `total_score_image_<N>.png` → N |
-| `summary.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` — levels 4+5 |
-| `summary.rankCounts` | `best_rank_score_2` … `best_rank_score_8` — levels 4+5 |
+| `summary.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` — levels 4+5, 双打 excluded |
+| `summary.rankCounts` | `best_rank_score_2` … `best_rank_score_8` — levels 4+5, 双打 excluded |
 
 **`total_score_image_<N>` has only ever been seen as `N = 5`.** Six occurrences across six captures:
 `profile.html`, `profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html`, `index.html`

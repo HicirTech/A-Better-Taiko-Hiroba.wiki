@@ -31,7 +31,7 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 
 | Page | URL | Returns | Evidence |
 |---|---|---|---|
-| Login | `login.php` | Where every page bounces when the session is gone. The logged-out body carries a GET form to `login_process.php` | capture (as the body `mypage_top.php` returns logged out) |
+| Login | `login.php` | Where a page bounces when the session is gone — *observed* on `mypage_top.php` (captured), and on `user_profile.php` and `user_search.php` ([authentication](Authentication-and-Accounts)). Assumed site-wide; three pages is what was measured. The logged-out body carries a GET form to `login_process.php` | capture (as the body `mypage_top.php` returns logged out) |
 | Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one | live (screenshot only — see [Authentication](Authentication-and-Accounts)) |
 | Add a card | `card_add.php` | Only reachable from the card-select flow — opened directly it lands on `card_complete.php?result=10001` (registration failed) | live |
 | Logged-in home | `index.php` | Announcements, the profile block, the menus | capture (08-09) |
@@ -46,7 +46,7 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination | capture, all eight genres |
 | Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record | capture ×3 (played, not played, cross-check) |
 | Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** | capture (`rank=1`; the bare-parameter error too) |
-| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=0` and `&page=N` | The actual table: position, name, score. Inbound links (from `rank_list.php` and `score_detail.php`) carry `taiko_no`; the page's own tab and paging links carry `area=0` instead and drop `taiko_no` | capture ×3 |
+| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=0` and `&page=N` | The actual table: position, name, score. The three inbound and outbound shapes differ and none is a superset: `rank_list.php`'s links carry `taiko_no` and **no** `area`; `score_detail.php`'s link carries `taiko_no` **and** `area=0`; the page's own tab and paging links carry `area=0` and **drop** `taiko_no`. *Captured*, counted across the three ranking captures and the three score-detail ones | capture ×3 |
 | Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
 | Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, 15; plus 16, 19 and bare as errors) |
 | History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
@@ -61,10 +61,10 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters — see [Competitions and challenges](Competitions-and-Challenges) | capture ×3 (08-09) |
 | Challenge form | `challenge_form.php` | Send a challenge letter. Linked from `compe_top.php`'s 挑戦状を送る button | live (read once, no capture) |
 | Competition create form | `compe_form.php` | Where `compe_top.php`'s 大会を作る button sends you, after three client-side checks | linked (never opened) |
-| Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead | live — and note `select_song.php` occurs in **no** capture; what every capture shows is the `form_data.php` handoff |
+| Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead | live — and note `select_song.php` occurs in **no** capture. What is captured is the `form_data.php` handoff, in the six pages that reach the picker (both favourite editors, the three my-page captures and `compe_list.php`) |
 | Announcements | `message.php?id=<n>` | One notice. `index.php` links six of them plus `message_list.php` (以前のお知らせ) for the archive; the logged-out page links the same notices as `message_sp.php?id=<n>` | linked (all three; none opened) |
 | Rewards / campaign | `campaign_top.php?campaign_id=<n>` | Opened bare it returns パラメータが不正です. `index.php` links `campaign_id=41` | capture (the bare error) + linked (the real form) |
-| FAQ / terms / about | `other_faq.php`, `other_agreement.php`, `other_about.php` | Static. `other_about.php` is a 「ドンだーひろばで出来ること」 banner on the logged-out page | capture (`other_faq.php`) + linked (the other two) |
+| FAQ / terms / about | `other_faq.php[?category=<n>&answer=<n>]`, `other_agreement.php`, `other_about.php` | Static, in the sense of carrying no account data — the FAQ does take parameters, see below. On the logged-out page `other_about.php` is reached from an **image banner with an empty `alt`** (`don_nani_banner_640.png`), captioned `ドンだーひろばで出来ることを紹介するよ！` in a sibling `<div>`; there is no anchor text to match on | capture (`other_faq.php`) + linked (the other two) |
 
 Errors come as one page shape — heading `エラー`, a bare `<table>` in `#content`, `caution_640.png`,
 no `#login_form` — with **three** known bodies:
@@ -113,7 +113,7 @@ the corpus, and that one URL shape is the only one any of them uses.
 
 | `class` on the `<img>` | Count | Where |
 |---|---|---|
-| *no class attribute at all* | 56 | the friend and follower lists, the search results, the ranking details, the score detail pages |
+| *no class attribute at all* | 56 | the search results (20), the three ranking details (10 each), the three score detail pages (1 each), the follower list (2) and the follow list (1). The **friend** list is captured empty and carries none |
 | `newsli icon` | 13 | `history_mynews.php` (10) and the `div#news` block on another player's profile (3) |
 | `customd_mydon` | 6 | my-page (×3 captures), `index.php`, `dan_top.php`, another player's profile |
 
@@ -154,7 +154,7 @@ form: the first and last rows below are both tokens outside one. Counted across 
 | `friend_wait_list.php` (1 row) | 1 |
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
 | `user_profile.php` | 2 |
-| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages | 0 |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all five error shells | 0 |
 | **another player's** `score_list.php?…&taiko_no=T` | **1** — the counterexample |
 
 That last row is the exception to the rule the table is built on. A score list you are merely looking
@@ -194,11 +194,13 @@ Apache 404 — the response is on record now, not a live-session recollection. S
 Where the endpoints and their fields are declared. **Ten** files are saved under
 `reference/site-js/`, all of them `js/corner/*`. Two further site-written scripts are loaded by
 captured pages and have never been fetched: `js/common.js` (54 of the 59 captures — everything but
-the five error pages) and `js/corner/other_faq.js` (one page). The captures also load
-`js/jquery-3.6.3.min.js`, `js/jquery/jquery.cookie.js`, `js/jquery/jquery.autopager-1.0.0.min.js`,
-`js/jquery.touchSwipe.min.js` and the off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` —
-libraries and a footer widget, not places where a Hiroba endpoint is declared, which is why they are
-not kept.
+the five error pages) and `js/corner/other_faq.js` (one page). Everything else the captures load is a
+library or a widget rather than a place where a Hiroba endpoint is declared, which is why none of it
+is kept. That is the whole remainder, counted over all 59: `js/jquery-3.6.3.min.js` (59), the
+off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` (59), the off-host and
+conditionally-loaded `ie7-js …/IE9.js` (59), `js/jquery/jquery.cookie.js` (11),
+`js/jquery/jquery.autopager-1.0.0.min.js` (11), `js/jquery/jquery-ui.min.js` (10),
+`js/jquery.touchSwipe.min.js` (1) and `film_roll_0.1.16/jquery.film_roll.min.js` (1).
 
 | File | Covers | On disk |
 |---|---|---|
@@ -243,9 +245,17 @@ is its bare-parameter error.)
   no pagination at all.
 - `area` — appears on `rank_detail.php` and `score_detail.php` links, always as `area=0` in every
   capture. What another value does is unknown; it has never been requested.
-- `other=1` — appended by **another player's** profile to every link it makes outward
-  (`score_list.php`, `dan_top.php`, `score_detail.php`). Whether the server needs it is unknown; the
-  page always sends it. See [Friends and players](Friends-and-Players).
+- `other=1` — **not a marker that the target is someone else's data**, despite the name. It is on
+  all five outward links of the captured other-player profile (`score_list.php`, `dan_top.php`, and
+  three `score_detail.php` links in its news block) — but *captured*, it is also on **all eight**
+  `score_detail.php` links of your **own** `history_mynews.php`, where the `taiko_no` in the link is
+  your own card. Both blocks are the same `li.newslist` / `img.newsli.icon` markup, so the parameter
+  travels with that template rather than with whose data it is. A client must not read it as an
+  ownership flag. Whether the server needs it is unknown; those pages always send it. See
+  [Friends and players](Friends-and-Players).
+- `mode=0` — rides alongside `other=1` on every one of those `score_detail.php` links (11 across the
+  two pages), and alongside `area=0` on the three `.rankingDetailMore` links out of `rank_detail.php`.
+  `0` is the only value in any capture and no other value has been requested.
 
 ## Not covered here
 

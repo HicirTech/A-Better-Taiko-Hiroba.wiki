@@ -118,14 +118,26 @@ rather than a quirk of the course pair.
 
 What to do, then:
 
-- **Write `select_<name>`.** That is the field the server reads.
-- **Carry the hidden member back exactly as served.** It is part of a body the server accepts and it
-  costs nothing; sending it changed is harmless, but sending it *unchanged* keeps the body the shape
-  the site produces.
+- **Write `select_<name>`.** That is the field the server reads, on both pairs that were tested.
+- **Set the hidden member to the same value, and keep it in the body.** This is the one instruction
+  that is correct under *every* hypothesis still open, which is why it is the rule rather than a
+  preference:
+  - on the two pairs proved above, the hidden member is ignored, so an agreeing value is harmless;
+  - on the two pairs **not** tested (`double_song_disp`, `default_difficulty_sort`), if the server
+    turned out to read the hidden member after all, an agreeing value still writes what you meant —
+    whereas carrying a stale one back would write the old value;
+  - and the key must be present either way, because the only body ever refused for its *shape*
+    (`600`) was one missing whole groups of keys.
+
+  It is also what the site itself does for `double_song_disp`. For the three `default_difficulty_*`
+  pairs the site lags the hidden member instead; that difference is
+  [cosmetic](#which-member-the-page-keeps-in-step), and an agreeing pair has been executed and
+  accepted.
 - **All four pairs are safe to offer in a UI.** The old advice here — do not write
   `default_difficulty_course`, `_star` or `_sort` at all from a client — rested entirely on the fear
-  that an agreeing pair could overwrite a setting the user never touched. That risk does not exist:
-  the hidden field is never read. The advice is withdrawn.
+  that an *agreeing* pair could overwrite a setting the user never touched. That fear is dead either
+  way: if the hidden member is ignored (executed, on two pairs) it cannot overwrite anything, and if
+  it were read, an agreeing pair writes exactly what the user chose. The advice is withdrawn.
 - A **disagreeing** pair is no longer an unknown shape either: all three rows above sent one, and the
   server simply took the select every time.
 
@@ -134,8 +146,10 @@ stored, that hidden field is a **trustworthy read of the current setting** on a 
 is the stored state, not a leftover of what the page last posted. This is a writing page, but it is
 the cleanest read of these four settings the site offers.
 
+### Which member the page keeps in step
+
 Which member the *page* keeps in step is still worth knowing, because it explains why the two ever
-disagree:
+disagree — and why "copy the site" is not one instruction:
 
 | Pair | Does the script sync the hidden field? |
 |---|---|
@@ -149,11 +163,28 @@ targets `#double_song_hidden`. Nothing ever writes `default_difficulty_course`, 
 which is why, on the site's own bodies, those three go out with a hidden member that lags the user's
 pick. The server not reading it is what makes that harmless.
 
-For `double_song_disp`, keep doing what the script does and **set both members to the new value.**
-The hidden field is `<input type="hidden" id="double_song_hidden" name="double_song_disp">` — *its id
-and its name differ*, the same trap the title pages set. The `select_*` rule above was proved on the
-two `default_difficulty_*` pairs; `double_song_disp` and `_sort` have not themselves been written, and
-there is no reason to expect a different reading, but matching the site exactly costs nothing here.
+So the site's own bodies split two ways, and this is the whole of the apparent contradiction earlier
+versions of this page carried: for `double_song_disp` the site posts a hidden member that **agrees**
+with the select, and for the three `default_difficulty_*` pairs it posts one that **lags**. There is
+no single "copy the site" instruction to follow, which is why this page does not give one.
+
+**Take the agreeing shape for all four.** On the two pairs that were tested it demonstrably does not
+matter — a lagging body was accepted three times and the select won every time, and an agreeing body
+(every whole-set restore) was accepted too. On the two that were not, agreeing is the shape that
+survives being wrong about which member is read. The rule that governs the write is still the one
+above: put the new value in `select_<name>`; setting the hidden member to match is belt and braces,
+not a second mechanism.
+
+One markup trap in the pair the script does sync: the hidden field is
+`<input type="hidden" id="double_song_hidden" name="double_song_disp">` — *its id and its name
+differ*, the same trap the title pages set. Select it by id when you read it, and post it under its
+name.
+
+The `select_*` rule itself was proved on the two `default_difficulty_*` pairs. `double_song_disp` and
+`default_difficulty_sort` have **not themselves been written** at all, so that they behave the same
+way is an extrapolation from two pairs to four — well-supported, since one of the two was a
+deliberate control that moved zero fields, but still an extrapolation. A `--raw-only` write of
+`double_song_disp` followed by a read-back would close it.
 
 One more thing a hand-built body has to carry deliberately. The inline script re-enables
 `select_double_song_disp` at load, which implies the server sometimes ships it `disabled`, and a
@@ -289,8 +320,11 @@ directions: the score page says what you played with, this form says what you wi
 | | `default_difficulty_star` + `select_default_difficulty_star` | `0` (default), `99`, then `1`–`10` |
 | | `default_difficulty_sort` + `select_default_difficulty_sort` | `0` (default), `99`, `1` いつもどおり, `2` 未クリア優先, `3` 未フルコンボ優先, `4` 未ドンダフルコンボ優先 |
 
-Write the `select_*` member of any of these four; the plain-named field beside it is the server's
-own rendering of the stored value, not an input. See
+Write the `select_*` member of any of these four, and set the plain-named field beside it to the same
+value. On the two `default_difficulty_*` pairs that were executed, that plain-named field is the
+server's own rendering of the stored value rather than an input; on `double_song_disp` and
+`default_difficulty_sort` that has never been tested, which is why the advice is to make the pair
+agree rather than to rely on one member being ignored. See
 [the server reads `select_*`](#the-server-reads-select_-the-hidden-field-is-output-not-input) above.
 
 The 双打 setting is the one on this page with a stated side effect: turning it on makes 双打譜面 songs
@@ -368,12 +402,18 @@ than retrying.
 
 - Read the whole form first. Posting a partial field set risks resetting everything you did not
   send to a default.
-- Send the two appended fields (`disp_level_self=0`, `disp_level_chassis=0`) and the five repeats, or
-  expect `600`. Do **not** add a `pull_chassis` key: today's page cannot produce one and the server
-  does not want one (*executed*).
-- **For a `select_*` / hidden pair, write the `select_*`** and post the hidden member back as served.
-  Writing the hidden member alone does nothing at all — including nothing visible in the response,
-  which is still `result: 0`.
+- Send the two appended fields (`disp_level_self=0`, `disp_level_chassis=0`) and the five repeats.
+  What is *executed* is the pair of extremes: the plain serialised form — missing both appends and
+  all five repeats — returns `600`, and the full body returns `0`. **Which of the seven a body can
+  drop and still be accepted has never been tested**, so "omit the repeats and expect `600`" would be
+  a guess. Send all seven. Do **not** add a `pull_chassis` key: today's page cannot produce one and
+  the server does not want one (*executed*).
+- **For a `select_*` / hidden pair, write the `select_*` and set the hidden member to match.** Keep
+  both keys in the body. The select is what the server reads (*executed*, on two of the four pairs);
+  an agreeing hidden member is harmless there and is the safe shape on the two pairs that have never
+  been written. Writing the hidden member *alone* does nothing at all — including nothing visible in
+  the response, which is still `result: 0`. See
+  [which member the page keeps in step](#which-member-the-page-keeps-in-step).
 - Validate against the option values above before posting; the site accepts only these. Do not
   generate tone ids as a range. **And validate the course/star pair against each other** — the server
   does, and answers `25`.
@@ -384,10 +424,12 @@ than retrying.
   intend, and the easiest to undo if you kept them. Undoing is cheap: the whole snapshot goes back in
   **one** POST, verified field for field (*executed*).
 - The site's daily 定期メンテナンス is **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`).
-  その他設定・編集 is **not** among the operations the FAQ says are blocked then — unlike the rename,
-  the costume, the title and both favourite writes ([writing data](Writing-Data)). Whether this
-  endpoint really does keep working in the window is **unobserved**; nothing has been posted from
-  inside it.
+  その他設定・編集 is **not** among the operations the FAQ itemises as blocked then — unlike the
+  rename, the costume, the title and the お気に入り folder ([writing data](Writing-Data)). **Do not
+  read that as a licence.** The same FAQ page also says, flatly,
+  「メンテナンス中はドンだーひろばをご利用できませんので」— the whole site is unusable in the window —
+  so the absence of その他設定・編集 from the itemised list is evidence of nothing. Whether this
+  endpoint answers at all in the window is **unobserved**; nothing has been posted from inside it.
 
 On the captured account this form held a `country_code` outside Japan, `area_id=0` (no prefecture) and
 `op1=20` — a default play speed of 2.0×, which is the same 2× the score pages report through

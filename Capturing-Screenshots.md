@@ -22,7 +22,14 @@ Hiroba's markup moves.
 | `images/title-parts.png` | `mypage_titleparts_edit_sp.php` | the three slots, the filters, the parts list |
 | `images/favourites.png` | `favorite_song_select.php?init=1` | a filled slot, the picker button |
 
-All captured from a live logged-in session on the same account as the fixtures.
+Twelve images, all captured from a live logged-in session on the same account as the fixtures, and
+all twelve are on disk in `images/`.
+
+**Seven of them have a script that can redo them; five do not.** `login-select.png` comes from
+`shoot-select.mjs`; `profile`, `costume`, `settings`, `rewards`, `history` and `favourites` are the
+six entries in `shoot-pages.mjs`'s `PAGES` table. `score-list`, `score-detail`, `dan-detail`,
+`title-edit` and `title-parts` are in no table — redoing one means writing its entry first. See
+[redoing one](#redoing-one).
 
 ## What is hidden, and how
 
@@ -87,15 +94,30 @@ The order, when Hiroba's markup moves and an arrow lands in the wrong place:
    outside this wiki. Leaving `login_select.php` without choosing a card drops the session back to
    `login.php`, so logging in is not finished until a card is picked
    ([authentication](Authentication-and-Accounts)).
-3. `probe.mjs` to confirm the session is live and the markers still land where the shoot scripts
-   expect them.
+3. `probe.mjs` to confirm the session is live. Use it for that and not much else: it walks its own
+   four pages (profile, costume, score list, score detail) and dumps the markers it finds there,
+   which is **not** the set `shoot-pages.mjs` shoots — see step 5.
 4. `inspect-page.mjs` on the page that moved, to find the element that now holds the field. Update
    that page's entry in `shoot-pages.mjs`'s `PAGES` table.
 5. **`shoot-select.mjs` before `shoot-pages.mjs`.** It captures the card-select page and then
-   submits the card form, which is what gets the session back inside the logged-in area.
-   `shoot-pages.mjs` then takes the other eleven — one entry per image in its `PAGES` table — and
-   accepts page names as arguments to redo just one. (Its own header comment and the toolkit README
-   both still say "four", from when the table was shorter; the table is the count that is true.)
+   submits the card form, which is what gets the session back inside the logged-in area — that is
+   `login-select.png`, and it is the only image that script produces. `shoot-pages.mjs` takes the
+   rest from its `PAGES` table, and accepts page names as arguments to redo just one.
+
+   **The table does not cover all twelve images, and this is the thing most likely to waste your
+   afternoon.** Counted on disk, `PAGES` holds **six** entries — `profile`, `costume`, `settings`,
+   `rewards`, `history`, `favourites`. With `shoot-select.mjs`'s one, that is seven of the twelve.
+   **The other five — `score-list`, `score-detail`, `dan-detail`, `title-edit`, `title-parts` — have
+   no script entry at all.** They exist as PNGs, and redoing one means writing its entry first. Do
+   not assume a re-run refreshes them; it will not touch them, and it will not warn you.
+
+   Two stale counts sit beside it, and neither is the table's fault: `shoot-pages.mjs`'s own header
+   comment and the toolkit README both say **"four"**, and both name *score list* and *score detail*
+   as two of them — pages the table does not hold. `probe.mjs` walks that same four, so **the pages
+   it checks markers on and the pages `shoot-pages.mjs` shoots overlap in only two** (profile and
+   costume): a clean `probe.mjs` run says nothing about four of the six that actually get shot. The
+   table is the count that is true; the comments are archaeology.
+
 6. Check the result: every substitution in the table above must still be in effect, and no new
    personal field may have appeared on screen. `shoot-pages.mjs` prints a `replaced:` count and a
    `MISSING:` list per page — a `MISSING` means a selector no longer matches, and a `replaced` count

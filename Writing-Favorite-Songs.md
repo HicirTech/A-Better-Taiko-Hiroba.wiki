@@ -14,12 +14,17 @@ thing.
 
 Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`.
 
-One trap before anything else: **the two editors' forms have the same `name`.** *Captured* — both
-`portal_favorite_song_select.php` and `favorite_song_select.php` ship
-`<form name="favorite_song" method="GET" action="mypage_top.php">`, and both handlers find their
-fields with `$(this).parents('form[name="favorite_song"]')`. So the form name tells you nothing about
-which feature you are on, and neither does the form's `action`, which on both pages is the picker's
-navigation rather than the save. Tell them apart by URL, or by whether `#bsf` is present.
+One trap before anything else: **three captured pages ship a form with the same `name`.** *Captured* —
+`portal_favorite_song_select.php`, `favorite_song_select.php` **and `mypage_top.php` itself** all ship
+`<form name="favorite_song" method="GET" action="mypage_top.php">`, byte for byte, and both handlers
+find their fields with `$(this).parents('form[name="favorite_song"]')`. So the form name tells you
+nothing about which feature you are on, and neither does the form's `action`, which on all three is
+the picker's navigation rather than the save.
+
+Tell them apart by URL. `#bsf` is a secondary tell but not a sufficient one: *captured*, `id="bsf"`
+occurs in exactly one page of the 59, `portal_favorite_song_select.php`, so its **presence** does
+identify the 大好きな曲 editor — but its **absence** does not distinguish the folder editor from my
+page, since neither has it.
 
 ## 大好きな曲 — `ajax/mypage_song.php`
 
@@ -210,9 +215,13 @@ The edit page also carries a `favorite_param` input beside each slot and a GET f
   drag-to-order and a saved preset is a real improvement over the original — one of the clearest
   cases where this project's premise pays off.
 - Store the previous 30 before writing, so an undo restores the whole folder.
-- Both of these are on the site's own list of things blocked during the daily 定期メンテナンス,
-  **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`, as お気に入り曲の設定). What the endpoints
-  answer inside that window has not been seen; do not schedule a sync into it.
+- The daily 定期メンテナンス is **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`). Its itemised
+  list of blocked operations names **お気に入り曲の設定** — which is the folder — and does **not**
+  name 大好きな曲. This page's whole point is that those are two features with confusingly similar
+  names, so "both are on the list" (which an earlier version of this page said) is an inference, not
+  the FAQ's word. It is a safe inference to act on, because the same FAQ page separately says the
+  site as a whole is unusable in the window. What either endpoint actually answers inside it has
+  never been seen; do not schedule a sync into it.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
 

@@ -6,7 +6,9 @@ account, plus the two `other-player/` genre pages (genres 3 and 7) of a second a
 private reference.
 **Model:** `Score` at list fidelity — see [Data model](Data-Model)
 
-One page per genre lists **every song in that genre**, played or not, with one icon per difficulty.
+One page per genre lists **every song in that genre that this account's display settings let it
+see**, played or not, with one icon per difficulty — the qualifier is not pedantry, and the
+双打 note below is what it costs.
 There is **no pagination** — no `rel="next"`, no `#pager`, the whole genre is on one page; grep
 finds neither marker on any of the ten captured genre pages. Eight pages are the whole catalogue as
 the site is shaped today — the page offers exactly eight tabs, and nothing says Namco cannot add a
@@ -46,7 +48,22 @@ read the `genre` query parameter rather than the tab's position.
 Counts are from one full read of all eight, and they move as Namco adds and retires songs. They sum
 to **1368 entries** but only **1160 distinct songs**: **195 songs sit in more than one genre** (song
 14 七彩ボタン is in both 2 and 5, song 17 花オト裏拍子 in both 4 and 6; no song is in more than
-three). De-duplicate by `song_no`, and let the genres accumulate.
+three — 965 songs sit in one genre, 182 in two, 13 in three). De-duplicate by `song_no`, and let the
+genres accumulate.
+
+**Those counts are this account's, not the site's, and the difference is eight songs.** The lists
+include **8 【双打】 (double-play) songs** — 1 in genre 1, 3 in genre 5, 4 in genre 6 — and they are
+there only because this account sets `double_song_disp=1` (表示する), which is *not* the site's
+default ([settings](Writing-Settings)). Their scores are excluded from the 総合成績パネル and from
+the rankings, and both halves of that are visible on disk: the panel reconciles exactly once they
+are dropped ([profile](Reading-Profile-and-MyDon)), and `rank_list.php?genre=1` lists 181 songs
+against this page's 182, omitting song 1238 【双打】 紅
+([dan and rankings](Reading-Dan-and-Rankings)). At the default setting the same eight rows would
+presumably be absent, taking the table to 181 / 121 / 64 / 88 / 171 / 617 / 75 / 43 and the totals
+to 1360 / 1152 — **presumably, because no capture of a score list with `double_song_disp=0`
+exists.** Saving one page from an account at the default would settle it. Either way a client that
+compares two accounts', or two days', catalogues must not read a difference of eight as songs
+arriving or leaving.
 
 That the numbers move is not a guess — it has been measured once. Against the July catalogue
 snapshot in `ai-context/reference/song-catalogue/`, this read gained **three songs and lost none**:
@@ -81,8 +98,11 @@ A few structural details that are easy to get wrong:
 ### Levels 1–4 live in the song's block; level 5 is a separate block
 
 **A song's own block carries levels 1–4 only.** Ura is never a fifth icon inside it — it arrives as
-an entirely separate block for the same `song_no`, marked `div.songNameArea.ura`, holding exactly
-one link at `level=5`. Measured on all eight genre pages: every genre has *n* links at each of
+an entirely separate block for the same `song_no`, whose title div is
+`class="songNameArea ura clearfix"`, holding exactly one link at `level=5`. **The ura block still
+emits four `<li>`s**: three empty `<li></li>` placeholders and then the level-5 link in the fourth,
+so the icon sits in the same column as おに. Count links, not list items. Measured on all eight
+genre pages: every genre has *n* links at each of
 levels 1, 2, 3 and 4 and a smaller count at level 5 (genre 1: 182 each of 1–4, and 32 at level 5).
 The block counts follow — genre 1 has 182 songs in 214 blocks, and 214 − 182 = the 32 ura blocks.
 
@@ -142,7 +162,8 @@ The crown image on each row encodes the clear state, as
 | `crown_button_donderfull` | all-perfect (donderful) — **two l's**, see below |
 
 **The top state is spelled `donderfull`.** `crown_button_donderfull_8_640.png` is the real file, and
-it is on disk in the `other-player/` genre-7 capture — that much is re-checkable. That
+it is on disk in **both** `other-player/` genre captures — 14 rows in genre 3 and 26 in genre 7 —
+that much is re-checkable. That
 `crown_button_donderful_8_640.png` is a **404** is a network observation made at the time and not
 re-runnable from disk; the spelling stands on the served page either way. Nothing else on the site
 agrees with it — the detail page classes the same idea
@@ -261,6 +282,10 @@ is unobserved.
 
 ## Still open
 
+- **What this page lists for an account with `double_song_disp` at its default (表示しない).** Every
+  genre capture on disk is from an account that has the setting *on*, so the eight 【双打】 songs
+  above are in every count this page states. One genre page saved at the default settles both the
+  counts and whether the omission is total.
 - Whether `crown_button_gold_0` is ever served.
 - Whether `_1` and `_9` rank suffixes exist at all, on any crown.
 - What the page looks like for an account whose `disp_achievement` / `disp_achievement_type` differ

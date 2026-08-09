@@ -7,8 +7,10 @@ marked as out of scope for now.
 ## This corner is live
 
 Not under construction, and this is the best-evidenced claim on the page. All 52 captured logged-in
-content pages carry the same footer, and every one of them carries both of these — the only pages
-that carry neither are the error pages, the logged-out page and the FAQ:
+content pages carry the same footer, and every one of them carries both of these. The count
+re-derives: 59 captures, minus **five** error captures (`campaign-top`, `dan-detail-16`,
+`dan-detail-19-nonexistent`, `dan-detail-noparam`, `rank-list-noparam`), minus the logged-out capture,
+minus the FAQ, leaves 52 — and those seven are exactly the pages carrying neither button.
 
 - a real button in the フレンド menu (`div#friendmenu`, headed `obi_friend_640.png`),
   `<a href="compe_top.php">`, whose label
@@ -136,7 +138,7 @@ says nothing about what the server answers, so treat every field list here as a 
 | Accept / decline | `ajax/challenge_respond.php` | `challenge_id`, `status`, `challenger_taiko_no`, `_tckt` | `compChallenger` |
 | Cancel a challenge you sent | `ajax/challenge_cancel.php` | `challenge_id`, `_tckt` | `challengeCancel` |
 
-Four details worth carrying:
+Six details worth carrying:
 
 - **`status` is 1 accept / 2 decline.** `compChallenger` reads it from the clicked element's
   `jq_status` attribute and refuses anything else. Its success handler navigates to
@@ -169,6 +171,23 @@ Four details worth carrying:
   `battle.js` is looser — `compe_entry`, `compe_cancel`, `compe_cancel_create` and `challenge_send`
   branch only on `0` versus a generic `1 ≤ result ≤ 999` arm that alerts whatever `errmsg` the server
   sent, and `compe_create` adds only 101, 102 and 705 to that.
+- **`festivalRegist` is a `submit` handler, and its return value lets the form submit for real.** The
+  other seven plugins are `click` handlers that end `return false`. This one returns a `submitok` flag
+  that is set **true** on `0`, on `101`/`102` and on `705` — so after the ajax call the browser also
+  performs the form's own native submit. On `705` it first rewrites the form's action to
+  `compe_form.php`. A client driving `ajax/compe_create.php` directly gets none of that and should not
+  try to reproduce it; the point is that the *site* does two things where the field table shows one.
+  *Site JS.*
+- **The client-side gates are read by id, and the ids are misspelled inconsistently.** Five hidden
+  inputs block a POST before it is sent, and no two plugins spell them the same way:
+  `#cannotFesCreateFlg` (create a competition), `#cannnotEntryFlg` and `#cannnotEntryLabelClickFlg`
+  (enter one — three `n`s), `#cannotCreateFlg` (send a challenge — two `n`s, though the variable
+  holding it has three), `#cannnotAcceptFlg` (accept one). `#existValidCompeCancel` gates the cancel
+  application. Match them exactly, the way [`challengecansel`](#the-hub--compe_topphp) has to be
+  matched. **Not one of the six occurs in any capture**, because the pages that host them are not on
+  disk: of `battle.js`'s nine plugins, the 59 captures bind exactly **two** —
+  `festivalEntryLabelClick` on `compe_list.php` and `challengeCancel` on `compe_top.php`. What the
+  gate flags carry, and when the server sets them, is unknown. *Site JS.*
 
 The competition create form's own fields are known only through `festivalRegist` reading them, since
 `compe_form.php` was never opened — the form may well ship more than the plugin picks up, as several

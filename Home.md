@@ -67,10 +67,29 @@ nowhere in the model, and a browser-behaviour claim that the capture toolkit's o
 already recorded an experiment refuting. Each of those had survived a rewrite *and* a verification
 pass. Each was found by someone re-deriving a number, not by anyone re-reading the prose.
 
-So what this page promises is only this: **the evidence is on disk, and it is enough to check any
-claim here against.** Not that every claim is right, and not that every claim admits what it rests
-on. The wiki has been wrong repeatedly and in one direction — a claim true of the pages someone had,
-asserted as true of the site — and every correction has come from going back to the evidence.
+**A fourth attempt promised that the evidence is on disk and is enough to check *any* claim here
+against. That one was false on this page's own terms**, two sections above: rungs 3 and 4 of the
+ladder are *live-session* — "seen while logged in, with no artifact kept" — and site JS. A claim
+resting on a live reading has nothing on disk to check it against, by definition. Nor is the gap
+only rung 3. Some claims on rungs 1 and 2 rest on evidence that was **on** disk and is not any more,
+or that was never a file at all: six of the second account's genre pages were deleted for data
+minimisation, so the 11,564-chart sweep behind the crown-suffix findings cannot be re-run (6,368 of
+it survives); the `status_10_` probe that established there are exactly 19 option icons was a
+network fact of the moment, and what disk holds is the 19 icons; `login_select.php` has never been
+saved as HTML. Each of those says so where it is claimed — which is the system working — but "any
+claim" was still the wrong word.
+
+So what this page promises is this, and it is narrower and true: **on the two strongest rungs, a
+claim re-derives from disk unless its own page says otherwise.** Every executed request is recorded
+under `reference/executed-writes/`; a *captured* claim can be recounted against
+`reference/hiroba-pages/`, `site-js/`, the icon sets and the catalogue dump. The handful of
+exceptions are named where they are claimed, and they are exceptions rather than the shape of the
+thing. That is where every correction listed above came from — someone recounting, not someone
+re-reading. **Below those two rungs there is nothing to check against at all, and the page must say
+which rung it is on.** Not that every
+claim is right, and not that every claim admits what it rests on. The wiki has been wrong repeatedly
+and in one direction — a claim true of the pages someone had, asserted as true of the site — and the
+fix has never been to assert harder.
 
 Two habits follow, and they are the useful part:
 
@@ -81,13 +100,14 @@ Two habits follow, and they are the useful part:
   sounds certain.
 
 **Writes have been executed, not just read.** Eight **areas** — the ↻ refresh, the favourite folder,
-the My Don costume, the title, the **title parts**, the settings, the rename, and 大好きな曲 — across
-**eight write endpoints** and **sixteen distinct request/response shapes** over fourteen rows, each
-captured, read back, and restored to its previous value. A ninth URL has been POSTed and turned out
-not to be a write endpoint at all: `ajax/update_player.php` answers a plain Apache 404. **Those
-numbers are re-derived from the table on [Writing data](Writing-Data)** — that page owns them, and
-they are counts of *shapes*, not of requests, since several endpoints were sent repeatedly with an
-already-listed shape.
+the My Don costume, the title, the **title parts**, the settings, the rename, and 大好きな曲 — each
+captured, read back, and restored to its previous value. They run across **eight write endpoints**
+and **sixteen distinct request/response shapes** over fourteen rows. A ninth URL has been POSTed and
+turned out not to be a write endpoint at all: `ajax/update_player.php` answers a plain Apache 404.
+**Those numbers are re-derived by counting the table on [Writing data](Writing-Data)** — that page
+owns them, and they are counts of *shapes*, not of requests, since several endpoints were sent
+repeatedly with an already-listed shape. The two non-restorable rows are the rejections: the 404 and
+the missing-header shell wrote nothing to restore.
 
 Several of those writes corrected something this wiki had wrong — that a `result: 0` means the value
 was written, that the POST body is the form, that a field name on a form is the field name the
@@ -105,7 +125,8 @@ the identifying fields replaced by same-shape placeholders — see
 
 ## Pages in this wiki
 
-Nineteen pages besides this one.
+Nineteen pages besides this one — count the `.md` files in the wiki checkout, less this one and
+`_Sidebar.md`, which is the sidebar rather than a page. Every one of the nineteen is listed below.
 
 **Getting in and getting around**
 
@@ -183,7 +204,8 @@ Nineteen pages besides this one.
   **Nineteen** live `ajax/*.php` write endpoints are named across this wiki — title / title parts /
   name (one endpoint, three `mode`s) and its pre-check, My Don and its pre-check, settings, the two
   favourites, follow and unfollow, block and unblock, three challenge endpoints, four competition
-  endpoints, and the ↻ refresh itself. (A twentieth name, `ajax/update_player.php`, is dead code:
+  endpoints, and the ↻ refresh itself. (Re-derived by counting the distinct `ajax/*.php` names in
+  this wiki's own pages: twenty, less the dead one below.) (A twentieth name, `ajax/update_player.php`, is dead code:
   an **executed** POST answers a plain Apache 404, `text/html; charset=iso-8859-1`, not the site's
   own error shell.) Outside that count sit `card_add.php`, which is not an ajax endpoint; the profile
   comment, whose endpoint URL is genuinely unknown; and `mypage_kisekae_favorite_save.php`, a GET

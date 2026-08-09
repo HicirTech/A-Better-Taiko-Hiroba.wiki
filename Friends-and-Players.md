@@ -193,9 +193,14 @@ the 195 songs that sit in more than one genre. De-duplicated by chart, the scope
 The measurement, and the small residual that survives it, are on
 [profile and My Don](Reading-Profile-and-MyDon).
 
-The sampled player's panel says 67 / 910 / 303 (silver / gold / donderful) against 80 / 1068 / 369
-across all their levels — and their rank buckets sum to 1280, exactly equal to their crown total,
-because they have no played-but-uncleared charts at those levels. That equality is the panel's
+The sampled player's panel says 67 / 910 / 303 (silver / gold / donderful), and their rank buckets
+sum to 1280 — exactly equal to their crown total of 1280, because they have no played-but-uncleared
+charts at those levels. **Both of those recount from `other-player/user-profile-p308.html`, which is
+on disk.** The all-levels comparison, 80 / 1068 / 369, does **not**: it was read from that account's
+eight genre pages at capture time and six of the eight were deleted for data minimisation, so what
+survives is two genre pages and the panel ([to be verified](To-Be-Verified) carries the same caveat
+about the chart sweep). Treat 80 / 1068 / 369 as a recorded observation, not a re-checkable one; the
+scope conclusion does not rest on it, because it is settled on this account's own eight pages. That equality is the panel's
 structure showing through: rank buckets count charts that carry a rank, crowns count charts that
 carry a crown, and the difference between the two is the charts played but not cleared that still
 earned one.
@@ -229,14 +234,24 @@ earned one.
 > on my page. The favourite-block table on
 > [profile and My Don](Reading-Profile-and-MyDon) describes my page **only**.
 
-Outbound links from this page carry **`&other=1`** — `score_list.php?taiko_no=<T>&other=1`,
-`dan_top.php?taiko_no=<T>&other=1`, and the score-detail links in the news block. Whether the server
-requires it is unknown; the page always sends it.
+Outbound links from this page carry **`&other=1`** — all five of them:
+`score_list.php?taiko_no=<T>&other=1`, `dan_top.php?taiko_no=<T>&other=1`, and the three
+score-detail links in the news block. Whether the server requires it is unknown; the page always
+sends it. **Do not read it as "this is someone else's data"** — your own `history_mynews.php` emits
+the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
 
 There is also an undocumented **`div#news` block**: three rows, each linking
 `score_detail.php?song_no=N&level=L&taiko_no=<T>&other=1&mode=0` with the song title, difficulty and
 score in the sentence. That is structured, parseable score data about another player sitting on
 their profile — worth knowing both as a source and as something to be careful with.
+
+**It is the news-feed template, not a profile-only widget.** *Captured*: `ul.newsThumbList` holding
+`li.newslist.clearfix` rows, each with `img.newsli.icon` (the My Don) and `span.newsli.text` (the
+sentence, wrapping the link) — the same class structure `history_mynews.php` uses for its ten rows.
+Only the inline `style` attributes differ, and inline styles are not selectors. So one reader serves
+both, and the thirteen `newsli icon` My Don images in the whole corpus are exactly these two blocks'
+rows (10 + 3). What differs is whose card the `taiko_no` names — which is why `other=1` cannot be
+read as an ownership flag.
 
 Two bits of malformed markup here, absent from my page: a doubled quote in the 段位道場 link
 (`…&other=1""`), and `id="friendMenu"` coexisting with `id="friendmenu"`, differing only in case.

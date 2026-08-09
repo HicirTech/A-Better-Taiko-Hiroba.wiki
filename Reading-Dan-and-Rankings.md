@@ -42,9 +42,12 @@ read the numbers.
 A passed dan's plate carries a 合格 stamp. That is pixels, not markup — but the pixels turned out
 to be far more cooperative than feared. First verified 2026-07-26 by fetching and comparing the
 images themselves across six accounts; the corpus kept as private reference has since grown to
-**75 plates from 28 accounts and 44 labels from 44 accounts**, and everything below re-derives from
-it by running the repo's own `readDanPlate` over the files (see `reference/dan-images/README.md`
-for the ground-truth table):
+**75 plates from 28 accounts** (19 of them the capture account's own, 56 from 27 others) and
+**44 label files from 44 accounts** — 43 real 96×40 labels and one 43-byte placeholder, see below.
+Everything numeric below was re-derived on 2026-08-09 by re-implementing `readDanPlate`'s own
+measurements over all 75 files; the state counts, the byte bands and every threshold gap reproduced
+exactly (see `reference/dan-images/README.md` for the ground-truth table, and note that its own
+prose predates the sweep and still says 赤ドンダフル has no row text):
 
 - **A plate is a pure function of `(dan, state)`.** The same plate fetched twice is byte-identical,
   and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
@@ -72,10 +75,22 @@ for the ground-truth table):
   | 赤フルコン | **2** | 8 |
   | **赤ドンダフル** | **2** | **4** |
 
-  All six appear as row text, but **not in the captured pages** — the counts above come from the
-  600-row player sweep kept at `reference/dan-images/sweep-players.json`. That file is the evidence
-  for the tier vocabulary; the `harvest-log.json` beside it and all 59 captured pages contain none
-  of these strings, so checking only those gives the wrong answer and did once.
+  All six appear as row text, and the counts above come from the 600-row player sweep kept at
+  `reference/dan-images/sweep-players.json` — **that file, and only that file, has all six**. The
+  two neighbours everyone reaches for first are both partial, and an earlier version of this page
+  claimed they were empty, which is worse than partial:
+
+  | source | rows | states it carries |
+  |---|---|---|
+  | `sweep-players.json` | 600 | all six |
+  | `harvest-log.json` | 33 | five — no 赤ドンダフル |
+  | the 59 captured pages | — | three — 赤クリア and 金クリア and 金フルコン on `user-search-dan15.html`, 赤クリア again on `friend-wait-list.html`, 金クリア on `friend-request-list.html`; never 赤フルコン, 金ドンダフル or 赤ドンダフル |
+
+  So 赤ドンダフル is the one tier whose row text exists nowhere but the sweep. Check the sweep;
+  checking either of the others gives a wrong answer, and has — the `reference/dan-images/README.md`
+  beside these files still records 赤ドンダフル as having no row text at all, which is the
+  harvest-log answer; and this page had made the same mistake again two bullets down, over the
+  labels, where it is now corrected.
 
   **What is thin is the pixel side, not the text side.** 赤フルコン and 赤ドンダフル rest on **two
   plate images each**, and both 赤ドンダフル plates are at low ranks (五級, 四級) — so the
@@ -104,10 +119,22 @@ for the ground-truth table):
 - The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, byte-stable, and shows **the highest
   passed dan in the styling of its clear tier**: plain black text for 赤クリア, gold text for
   金クリア, rainbow bubble text for 金ドンダフル. Those three are the only stylings that have been
-  separated confidently. Cross-referencing the 44 labels on disk against the harvest log's row
-  texts, five of the six tiers have at least one label — 赤ドンダフル has none — but 金クリア,
-  金フルコン and 赤フルコン have exactly one each, and the last two sit close to bands already
-  taken. Do not read the tier off a label; see point 4 below.
+  separated confidently.
+
+  **Corrected 2026-08-09.** This page used to say that of the 44 labels on disk 赤ドンダフル had
+  none and 金クリア / 金フルコン / 赤フルコン had one each. That is the harvest log's answer, and
+  the harvest log covers 12 of the 44 — the same mistake the table above warns about, made two
+  bullets later. Resolved against **both** files, 42 of the 44 labels have a row text and every one
+  of the six tiers is represented:
+
+  | tier | 金クリア | 赤クリア | 金フルコン | 金ドンダフル | 赤フルコン | 赤ドンダフル |
+  |---|---|---|---|---|---|---|
+  | labels | 14 | 12 | 9 | 4 | **1** | **1** |
+
+  Plus one label for a 段位なし account — which is the 43-byte 1×1 GIF described below, not a label
+  at all. The two labels with no row text in either file are one sweep account and the capture
+  account's own. So the thin tiers are 赤フルコン and 赤ドンダフル, one label each. Do not read the
+  tier off a label anyway; see point 4 below.
 - **Neither image endpoint needs a session.** A plain HTTPS request with a browser User-Agent and
   no cookie returns byte-identical plates — `taiko_no` selects whose state to render, and the
   bytes are public. Sampling many accounts costs nothing but politeness.
@@ -142,7 +169,10 @@ fixed names in a fixed font, which makes shape matching exact:
 3. **The label reads the same way**, against its own template set, because the 96×40 rendering is
    different enough that plate templates cannot read it and vice versa. Its opaque silhouette is
    identical whichever colour the text is drawn in, so one template per rank replaces one per
-   styling. Only the numbered ranks have templates: a named-rank label has never been reachable.
+   styling — **measured, not assumed**: hashing the alpha>60 mask of all 43 real labels gives
+   exactly one distinct silhouette per dan across all fifteen dans, including 十段 seen in five
+   different tiers and 五級 in three. Only the numbered ranks have templates: all fifteen are
+   represented in the corpus and a named-rank label has never been reachable.
 4. **The label gives the dan, not the tier.** The styling does encode the tier, but the colour
    bands of 赤フルコン and 金クリア run close and only one 赤フルコン label has ever been seen —
    the plate for that dan states it exactly, so ask the plate.
@@ -253,9 +283,12 @@ Match the class token exactly.
 
 `songLisrArea<genre>` carries a genre **name**, and it varies song by song within one page: `anime`
 and `jpop` on 五級, `namco` on 四段. Do **not** treat the suffix as one of the score list's eight
-genre slugs. Two of the three captures emit something outside that set — `noclear` where there is
-no genre (the hidden 2曲目/3曲目 of an unpassed dan), and, once, `classicoff` for 十段's first song,
-a クラシック title. `classicoff` occurs exactly once in all 59 captured pages, on `songLisrArea`
+genre slugs. **One** of the three captures emits something outside that set, and it emits two such
+values at once: `dan-detail-15.html`, the unpassed 十段, whose 1曲目 is `classicoff` (a クラシック
+title) and whose hidden 2曲目/3曲目 are `noclear`. The two passed captures are clean — `anime`,
+`jpop`, `namco`, all in the set — so a parser tested only on those would never meet either value.
+(An earlier version of this page said two of the three captures were affected; only one is.)
+`classicoff` names exactly one song in all 59 captured pages, carrying it on `songLisrArea`
 *and* on `songNameFont`, and it is not a value any `score_list.php` ever emits; the score list's
 classic suffix is plain `classic`, and `_off` is the suffix on that genre's *unselected tab image*.
 It looks like a template accident, but that is a guess. **Match the prefix and keep the rest as an
@@ -321,9 +354,37 @@ and images swapped: same `li.contentBox.songLisrArea<genre>`, same `.songName`, 
 but the level image is `status_10_b4…b0_640.png`, a fixed **difficulty plaque** (level 1→`b4` …
 5→`b0`), identical whether or not you have played the chart. No crown, no rank, no played flag. So
 the score list's parser cannot read it (its anchors are `rank_detail.php`, and `crown_button_` never
-matches), and more to the point there is nothing here worth parsing: the same genre's
-`score_list.php` already gives every song, chart and ura flag. **Synthesise the `rank_detail.php`
-URLs from the song list you already hold rather than fetching this page.**
+matches), and there is very little here worth parsing: the same genre's `score_list.php` already
+gives every song, chart and ura flag. **Synthesise the `rank_detail.php` URLs from the song list you
+already hold rather than fetching this page — but subtract the 双打 songs first.**
+
+### The song set is not the score list's — 双打 has no ranking
+
+**New 2026-08-09, and it corrects the "nothing here worth parsing" this page used to say flatly.**
+The genre-1 ranking page lists **181** songs in **212** blocks, serving `status_10_b1…b4` 181 times
+each and `b0` 31 times. The genre-1 score list lists **182** songs in **214** blocks, 182 and 32.
+The whole difference is one song: **1238 【双打】 紅**, which does not appear on `rank_list.php` at
+all — not as a block, not as a title, not as a number — while the score list gives it all five
+levels. It is that genre's only 【双打】 title.
+
+This is the rankings half of what the ◆双打譜面表示設定 help text states: 双打譜面 scores are
+excluded from the 総合成績パネル and from the rankings ([settings](Writing-Settings)). The panel
+half is confirmed independently on the profile page, where dropping the eight 双打 songs makes the
+score panel reconcile exactly ([profile](Reading-Profile-and-MyDon)).
+
+Two consequences:
+
+- **A synthesised `rank_detail.php` URL for a 双打 chart is a request for a table that does not
+  exist.** Filter titles beginning `【双打】` — or fetch the ranking list and diff it — before
+  generating URLs. What the site actually answers for such a request is **unobserved**; nobody has
+  made one.
+- **`rank_list.php` is not information-free after all.** It gives exactly one thing the score list
+  does not: which songs are ranked at all. That is worth one request per genre if you care, and
+  nothing if you filter on the title prefix instead.
+
+Only genre 1's ranking page is captured, so "双打 songs are omitted" is verified for one song in one
+genre and inferred for the other seven from the site's own help text. A genre-5 or genre-6 ranking
+capture would settle it outright.
 
 **The staleness warning is on `rank_detail.php` only** — not on `rank_list.php`, which the earlier
 text claimed. `rank_list.php` carries a different, site-wide banner about the 10:00 update time that
@@ -396,8 +457,9 @@ Your own row is not marked in any way — no class, no attribute. Match the `tai
 `.rankingDetailMydon a[href]` against your own.
 
 Not yet seen: an **empty** ranking table (every capture returned a full ten), the last page's markup,
-and anything at `rank=2`. `rank_list.php` links every level cell unconditionally, so it gives no hint
-about which charts have a table.
+and anything at `rank=2`. For the songs it lists, `rank_list.php` links every level cell
+unconditionally, so it says nothing about which *charts* of a listed song have a table — but it does
+say which **songs** are ranked at all, by leaving 双打 titles out entirely (above).
 
 ## For this project
 

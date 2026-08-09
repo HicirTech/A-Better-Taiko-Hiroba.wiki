@@ -16,6 +16,18 @@ Four evidence classes, strongest first — the same ladder as
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`.
 
+**Where "executed" is written down matters.** One session's log survives as a file:
+`reference/executed-writes/2026-08-09.md`, twelve requests with bodies, responses and read-backs. It
+covers `update_player.php`, `update_score.php` without `X-Requested-With`, seven settings writes, the
+costume writes, the two `mode=titleparts` writes and the `mode=title` / `check_ip_title` restores.
+Anything sourced to it can be re-read line by line.
+
+**The rest of the executed claims on this page have no second copy.** The *successful* refresh, the
+rename, 大好きな曲, the お気に入り folder and July's settings write were all executed, and their
+bodies and responses are quoted here, but **this wiki is their only record** — there is nothing on
+disk to check them against. That is a difference in re-checkability, not a doubt about whether they
+happened; do not silently downgrade them, and do not re-run one just to re-file it.
+
 **Site JS says what the site's own client would *send*. It never says what the server *answers*.**
 A result code read from JavaScript is a code the site's handler branches on — not a code anyone has
 watched come back. Every section below says which class it rests on; where a claim needs an executed
@@ -41,9 +53,23 @@ the site requires a GET first.
 `_tckt` is present in **every write form this project has captured**, usually as `#content #_tckt` or
 `#_tckt` — `mypage_kisekae.php`, `mypage_title_edit.php`, `mypage_titleparts_edit_sp.php`,
 `mypage_other_setting.php`, `favorite_song_select.php`, `portal_favorite_song_select.php` and
-`mypage_top.php`. That is seven pages, not the whole site; the friend and competition forms are read
-from JavaScript and are unexecuted. Do **not** blindly retry a POST — a duplicate submit can
-double-apply. Keep the rate conservative.
+`mypage_top.php`. That is seven pages carrying a write **form**, not the whole site.
+
+Three more captures ship a `_tckt` for a write that has **no form at all.** The follow/block buttons
+read `input[name="_tckt"]` as a *sibling* of `input[name="taiko_no"]`, and *captured*,
+`friend_request_list.php` (two such pairs), `friend_wait_list.php` (one) and `user_profile.php` (two)
+all ship them as real elements. An earlier version of this page said the friend forms were "read from
+JavaScript" — that is wrong; they are on disk. They remain **unexecuted**, which is the part that
+matters.
+
+Three further friend-side captures — `mypage_block_list.php`, `friend_list.php` and
+`user_search.php` — ship **neither** input. On this account all three rendered with no rows, so that
+is a fact about an empty page, not about the page type; do not read it as "the block list carries no
+token". The competition and challenge pages ship neither either, and there the absence *is*
+structural: `compe_top.php` and `compe_list.php` carry no `_tckt` anywhere, so those bodies really
+are JS-only ([competitions](Competitions-and-Challenges)).
+
+Do **not** blindly retry a POST — a duplicate submit can double-apply. Keep the rate conservative.
 
 **Send `X-Requested-With: XMLHttpRequest`.** Without it the ajax endpoints answer **HTTP 200 with an
 HTML error page** instead of JSON. *Executed 2026-08-09*, on `ajax/update_score.php`, with a valid
@@ -84,27 +110,45 @@ will send the wrong thing.
 | Write | Body is the form? | What the handler actually does | Source |
 |---|---|---|---|
 | My Don costume | **Yes** | `changeMydon` posts `$(this).serialize()` unchanged, to the pre-check and then to the save | `mydon.js` + **executed** |
-| Donder name (rename) | **Yes** | `profileUpdate` posts `$(this).serialize()` | `dialog.js` |
-| Title | No | `titleComp` builds `{newTitle, _tckt, mode, getStatus}` — and `#newTitle` **has no `name` attribute**, so serialising the form would omit the only field that matters | `title.js` + captured `title-edit.html` |
+| Donder name (rename) | **Yes** | `profileUpdate` posts `$(this).serialize()` | `dialog.js` + **executed** |
+| Title | No | `titleComp` builds `{newTitle, _tckt, mode, getStatus}` — and `#newTitle` **has no `name` attribute**, so serialising the form would omit the only field that matters | `title.js` + captured `title-edit.html` + **executed both ways** |
 | Title parts | No | the handler reads the three slots **by id** and posts them under different names | JS + **executed** — see [titles and name](Writing-Titles-and-Name) |
-| Settings | No | `settingComp` posts `serialize()` **plus** two fields the form does not contain and five it repeats | `setting.js` |
+| Settings | No | `settingComp` posts `serialize()` **plus** two fields the form does not contain and five it repeats | `setting.js` + **executed both ways** |
 | 大好きな曲 | No | `favoriteSongComp` builds `{song_no, bsf, _tckt}` from three ids | `mydon.js` |
 | お気に入り folder | No | `myfavoriteComp` reads `#song_no_1` … `#song_no_30` by id and builds a 31-key object | `mydon.js` |
 
 The two **Yes** rows are the only places where "serialise the form and post it" is a correct
 implementation; everywhere else, read the handler.
 
-**Five of the seven rows still rest on site JS alone. Two no longer do.** Executed 2026-08-09:
+**The Source column is site JS for how the *handler* works — but the Yes/No answer itself is
+executed on five of the seven rows.** An earlier version of this page said five rows "still rest on
+site JS alone", which under-claimed the evidence; here is what is actually on the wire.
 
-- **Costume** — `tools/edge-capture/costume-write.mjs` posted exactly the eight-field set the form
-  serialises (plus `_tckt`) to the pre-check and then to the save, and the server accepted both and
-  wrote the value. The **Yes** is now an observation, not a reading of `mydon.js`.
-- **Title parts** — a body of `newTitle1`/`newTitle2`/`newTitle3` was understood and applied, which
-  is the point of the **No**: the form's inputs are *named* `newTitle10/11/12`, so serialising it
-  would have sent names the server has never been shown to accept.
+Two rows have been sent **both ways**, which is the strongest form this can take:
 
-The other five rows say what the site's client would send; nothing has watched the server answer a
-body built the other way.
+- **Settings** — the plain serialised form came back `{"result":600,"errmsg":"パラメータが不正です。"}`;
+  the body `settingComp` builds came back `{"result":0}`. The **No** is a measured difference, not a
+  reading of `setting.js`.
+- **Title** — `newTitle=791` was accepted; `setTitle` posted in its place came back `result: 1`. Since
+  `#newTitle` carries no `name`, serialising the form would have posted exactly the losing body.
+
+Three more rows have had the handler-built body executed and accepted, which settles the answer in
+one direction:
+
+- **Costume** (**Yes**) — `tools/edge-capture/costume-write.mjs` posted exactly the eight-field set
+  the form serialises (plus `_tckt`) to the pre-check and then to the save; both were accepted and
+  the value was written.
+- **Rename** (**Yes**) — the executed body was `mode`, `oldName`, `newName`, `_tckt`, which is
+  field-for-field what `serialize()` on `#renameForm` yields (*captured*: the form holds those four
+  and nothing else).
+- **Title parts** (**No**) — a body of `newTitle1`/`newTitle2`/`newTitle3` was understood and
+  applied, which is the point: the form's inputs are *named* `newTitle10/11/12`.
+
+The remaining two rows — **大好きな曲** and the **お気に入り folder** — have had their handler-built
+bodies executed and accepted, but the *contrast* is still unobserved. Both editors' forms carry two
+extra fields, `from` and `list_type` (*captured*), so a serialised body would differ; nobody has sent
+one, and nobody should just to find out. Treat "serialising would fail here" as the reading of
+`mydon.js` that it is.
 
 ### Choose, then save — Hiroba's staging pattern
 
@@ -273,8 +317,9 @@ alongside their slot; do not treat one as a site-wide key. *Captured.*
   anything not newly chosen will be taken off.
 
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
-other slots". *Site JS for the branch; executed for the `false` case, every time it has been sent —
-`true` has never been seen.*
+other slots". *Site JS for the branch. `false` is executed: the tool sends the pre-check ahead of
+every save, and the record of 2026-08-09 notes **two** `{"result":false}` answers. `true` has never
+been seen.*
 
 ### The set rule, and when it is applied
 
@@ -336,9 +381,14 @@ snapshot all eight fields  →  write  →  read all eight back  →  write the 
 
 **The clear fires on *equipping*, not on *writing*.** *Executed*: the restore posted `costume_1=0`
 alongside the four original non-zero slots and **cleared nothing** — all five came back to their old
-values in a **single POST**. So the trigger is "**the `costume_1` you post** is non-zero", which
-mirrors `checkCostumes`'s own `if (value == 0) return;` guard, and **undo is one request**, not a
-two-step dance of unequipping first and re-dressing after.
+values in a **single POST**. So **undo is one request**, not a two-step dance of unequipping first
+and re-dressing after.
+
+The trigger stated here — "**the `costume_1` you post** is non-zero", mirroring `checkCostumes`'s own
+`if (value == 0) return;` guard — is **one of two readings the two executed writes cannot separate**.
+The other is "`costume_1` *changes* to a non-zero value". Both predict the observed outcomes exactly,
+because whenever `costume_1` is already non-zero the other four slots are already `0` and a clear
+would be invisible. Nothing turns on which is right, but do not quote it as settled.
 
 What is executed here is the `case 1` direction only: a set clears the four pieces, and **ぷちキャラ
 is cleared too**, being `costume_5` inside that list. The other direction — *any piece clears the
@@ -351,9 +401,14 @@ Colours are untouched by any of this — `color_body` / `color_limb` / `color_fa
 fields. *Executed*: a `color_face` `8`→`3` write moved **exactly one field**, with all five costume
 slots left alone.
 
-The pre-check is about something else entirely. `check_ip_kisekae` has answered `false` on every
-write it has preceded, including the きぐるみ one that went on to clear four slots — so it says
-nothing about the set rule. "IP" reads as *intellectual property*: players report costumes refused with
+The pre-check is about something else entirely. `check_ip_kisekae` has never answered anything but
+`false`, and three costume writes were made on 2026-08-09 while only **two** `false` answers were
+written down — so the record does not say which of the three it accompanied, and **"it answered
+`false` before the きぐるみ write specifically" is not established**. What is established is weaker
+and still enough: a `false` pre-check does not stop the set rule from firing, because the tool sends
+the pre-check every time and the きぐるみ write went through and cleared four slots regardless. Treat
+the pre-check as saying nothing about the set rule; re-run the きぐるみ write with the pre-check's
+answer recorded if you want the stronger statement. "IP" reads as *intellectual property*: players report costumes refused with
 「ご利用の国・地域では使用できません」, so collaboration items appear to be region-locked and this is
 the call that detects it. A UI that wants to warn before the user commits has to apply
 `checkCostumes` itself for the set rule, and rely on the pre-check only for the licensing one.
@@ -599,12 +654,22 @@ disagrees. Surface it to the user as a partial success.
   as HTML, one of them at status 200.
 - No blind retry. One POST per intended change.
 - **Expect a daily window in which most of these are refused.** *Captured*, `other-faq.html`:
-  定期メンテナンス runs **AM 5:00–AM 7:00 JST every day**, and the FAQ names what cannot be done then
-  — 対戦申し込みの承諾, フレンド設定, マイどんの ドンだーネーム設定 / カラー編集 / きせかえ / 称号編集,
-  お気に入り曲の設定, 大会を作る, 大会に参加する. That covers the rename, the costume, the title and
-  both favourite writes. その他設定・編集 is **not** on the list; whether `ajax/mypage_other.php`
-  answers normally in the window is unobserved. No response from inside the window has ever been
-  seen, so what the endpoints actually return then (`900` / `901` are the JS's guesses) is unknown.
+  定期メンテナンス runs **AM 5:00–AM 7:00 JST every day**. The FAQ says two different things about it,
+  and only the narrower one has been quoted here before:
+  - the broad one — 「メンテナンス中はドンだーひろばをご利用できませんので、あらかじめご了承ください。」,
+    *the whole site* is unusable in the window;
+  - the itemised one — a list of operations that 「この時間は下記の操作ができません」: 対戦申し込みの承諾,
+    フレンド設定, マイどんの ドンだーネーム設定 / カラー編集 / きせかえ / 称号編集, お気に入り曲の設定,
+    大会を作る, 大会に参加する.
+
+  The list plainly covers the rename, the costume, the title and the **お気に入り folder**. It does
+  **not** name 大好きな曲 — this wiki insists elsewhere that お気に入り曲 and 大好きな曲 are separate
+  features, so reading the list as covering both is an inference, not the FAQ's word. And
+  その他設定・編集 being absent from the list is **not** evidence that `ajax/mypage_other.php` keeps
+  working, because the broad sentence says nothing on the site does. No response from inside the
+  window has ever been seen, so what any of these endpoints actually return then (`900` / `901` are
+  the JS's guesses) is unknown. One GET of any page between 05:00 and 07:00 JST would settle what the
+  window looks like without writing anything.
 - Do each first-time write only with the user's explicit consent.
 - Writes that touch other players (follow, block, challenge) happen only on a direct user action,
   never as part of a sync.

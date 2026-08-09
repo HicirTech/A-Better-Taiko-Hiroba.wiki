@@ -120,6 +120,13 @@ on **every** capture, including the not-played one. So a detail page read withou
 requested still says which chart it is, and a response can be checked against the request. Verified
 on all three captures.
 
+The difficulty is stated a second time, inside `.scoreDetailStatus`: `img.level` →
+`level_icon_<L>_640.png`, again on all three captures. All three are level 4, so on this page the
+icon number has only ever been seen agreeing with `level=4`; that the number *is* the level comes
+from the same family on the [dan board](Reading-Dan-and-Rankings), where 五級's charts are
+`level_icon_2` and an ura chart is `level_icon_5`. Useful as a cross-check on the `#menu` link,
+not as an independent source.
+
 ## Option flags
 
 Play options come from the set of `status_10_<code>_640` images. The code table below is the
@@ -171,7 +178,10 @@ The not-played fixture (song 1515, level 4) shows **未プレイまたは同期�
 syncing"). Detect it as a **typed outcome**, not a thrown error — a caller needs to branch on it.
 
 The marker is structural, not textual: `div.error > div#error.contentBox.errorArea`, holding
-`caution_640.png` and that sentence. Prefer it to a string match.
+`caution_640.png` and the message. Prefer it to a string match — and if you do match the string,
+note that the message is **two sentences with a `<br>` between them**, not the one usually quoted:
+`未プレイまたは同期中です。<br>プレイ済みの場合は同期して下さい。` A test written against the first
+sentence alone still passes, but an equality check against it does not.
 
 **Emptiness is not detectable by absence.** The not-played page still ships **every** count block
 with the same classes as a played one, all reading `0点` / `0回`, plus `.optionImage` with its four

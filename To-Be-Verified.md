@@ -33,12 +33,6 @@ friend and competition ones stay unexecuted on purpose: they affect other people
 - **What makes `check_ip_kisekae` / `check_ip_title` answer `true`.** Both have only ever answered
   `false`. Region-locked collaboration items are the likely trigger, which means reproducing it
   needs an item this account cannot use. → [Writing data](Writing-Data)
-- **`getStatus`, and why `detail._tckt` comes back fresh for `mode=name` but empty for the other two
-  modes.** All three are executed now, and `mode=titleparts` is empty like `mode=title` — so the
-  fresh token is the rename's peculiarity, not the rule. Every mode succeeds either way. Filed as
-  site behaviour to carry through, not as a puzzle to solve — send `getStatus=1` as the page does,
-  and re-GET a token when the response does not give you one.
-  → [Title and name](Writing-Titles-and-Name)
 - **Whether more writes hide fields outside the form.** Five of the eight executed areas did: the
   folder needs staging GETs, the settings form needs two appended fields and five repeated ones, the
   title's one field that matters has no `name` attribute at all, title parts posts its three inputs
@@ -217,6 +211,13 @@ friend and competition ones stay unexecuted on purpose: they affect other people
   possibly not knowable from outside. The answer this project needs is not the mechanism but the
   posture: assume it dies, keep re-login cheap.
   → [Authentication and accounts](Authentication-and-Accounts)
+- **`login_select.php` has never been saved as HTML.** Only a screenshot exists, so two things the
+  login flow depends on rest on one live reading each: the `mode=exec` half of its POST body, and
+  `#btn-create` being the passkey-creating button rather than a card action. This blocks the WebView
+  login more directly than anything else on this page, because card select is a mandatory hop and
+  leaving it without submitting drops the session. Settle it with one `save-page.mjs` of the page
+  **followed by submitting the card form** — the capture is free, the leaving is not.
+  → [Authentication and accounts](Authentication-and-Accounts)
 - **Card add flow.** `card_add.php` opened directly lands on `card_complete.php?result=10001`; the
   real entry path and its tokens have not been walked. **Out of scope** — registering a card is not
   something this project will do; users add cards on Hiroba itself. Kept here only so nobody assumes
@@ -227,6 +228,17 @@ friend and competition ones stay unexecuted on purpose: they affect other people
 - **Refresh limits.** Whether Hiroba rate-limits or cools down repeated ↻ refreshes, and what it
   returns when it does. Nobody has hammered it, and nobody should just to find out — this one gets
   answered by accident, if ever. → [Refreshing data](Refreshing-Data)
+- **Whether the generated images need a session.** Every image this project has fetched went through
+  `tools/edge-capture/fetch-image.mjs`, which fetches from inside a logged-in page, so nothing on
+  disk says what `imgsrc_dani.php`, `imgsrc_danlabel.php`, `imgsrc_titleplate.php`,
+  `imgsrc_tokenplate.php`, `imgsrc_kisekae.php` or the off-host `img.taiko-p.jp` My Don return
+  without a cookie. It matters because a full plate set is **nineteen** image fetches per account —
+  `dan_top.php` links only fifteen, but `imgsrc_dani.php?dan=16..19` is fetchable directly and all
+  nineteen were fetched — which makes it the heaviest read the project makes. If the plates are
+  public they can be cached and shared across accounts (an unstamped plate is already known to be
+  byte-identical between accounts); if they are not, every one of them spends session budget. The `img.taiko-p.jp` one is a separate
+  case only in that a `donderhiroba.jp` cookie would never be sent to another host anyway. Settle it
+  with one cookie-less GET of each, which changes nothing. → [Page map](Page-Map)
 - **The real fetch limits.** How often is actually safe. The defaults in
   [fetch safety](Fetch-Safety) are cautious guesses, not measured limits. (The User-Agent question
   is settled: a non-browser UA gets a "recommended browsers" shell, not data — see

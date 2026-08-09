@@ -56,7 +56,8 @@ How much of that survives offline, so the next reader knows what to trust:
 - **Live reading only, no artifact.** `login_select.php` has never been saved as HTML — only the
   screenshot below. So the `mode=exec` half of its POST body, and `#btn-create` being the
   passkey-creating button, rest on one reading each. A capture of `login_select.php` would settle
-  both, and opening it costs a card session unless the form is then submitted (see below).
+  both, and opening it costs a card session unless the form is then submitted (see below). Carried
+  as an open item on [to be verified](To-Be-Verified).
 
 ## The session cookie
 
@@ -91,8 +92,11 @@ There is also a way to end a session early by accident: **opening `login_select.
 without picking a card** drops the card session, and the next page redirects to `login.php`. If you
 navigate there to read the card list, submit the form afterwards.
 
-Never log or persist `_token_v2` in plaintext. It goes through `SecureCredentials`; the database
-stores only a reference and an expiry.
+Never log or persist `_token_v2` in plaintext. The intended handling is a `SecureCredentials` holder
+with the database storing only a reference and an expiry — **written as a decision, not a
+description: no such type exists in `packages/` yet**, and neither does anything else in this
+section's model ([data model](Data-Model#named-but-not-shaped) carries the whole login and card
+layer as deferred). Read it as the rule the first implementation has to satisfy.
 
 ### The site sniffs the User-Agent
 
@@ -136,7 +140,9 @@ hand.**
 
 ## One login, several accounts
 
-The mental model that the schema follows:
+The mental model a schema will have to follow — **it is not one that exists.** Nothing in
+`packages/` holds a session, a card list or an access code today; the model starts at `Player`,
+keyed by taiko number and holding nothing else ([data model](Data-Model#named-but-not-shaped)).
 
 ```
 BnidSession (one Bandai Namco ID)  1 ────< many  Account (one card = one taiko number)
@@ -157,7 +163,11 @@ prefecture.
 
 ## Add a card
 
-`card_add.php` — fields `accessCode` + `_tckt`. Adds another card under the current BNID.
+`card_add.php` — fields `accessCode` + `_tckt`. Adds another card under the current BNID. *Live
+reading, no capture*: the page was opened once, and opened directly it lands on
+`card_complete.php?result=10001`. It is the one write target in this wiki that is not an `ajax/*.php`
+endpoint — it posts to itself — and it is **out of scope** for this project
+([to be verified](To-Be-Verified)); users add cards on Hiroba itself.
 
 ## Screenshots
 

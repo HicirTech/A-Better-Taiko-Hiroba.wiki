@@ -332,7 +332,7 @@ what this page used to claim:
 | Control | Options |
 |---|---|
 | `<select name="kana">` | 50: `0` よみがな選択, `1`–`46` あ…ん, `97` 英語, `98` 数字, `99` 記号 |
-| `<select name="exhibitors">` | 19: `0` ジャンル選択, `1` 段位道場, `2` アイドルマスターコラボ, `3` 太鼓の達人 Ｖバージョンコラボ, `4` 東方Projectコラボ, then the 称号パーツガシャ sets and `15` その他 — the ids are **not in menu order** (`…10, 16, 17, 18, 11, 12, 13, 14, 15`) |
+| `<select name="exhibitors">` | 19: `0` ジャンル選択, `1` 段位道場, `2` アイドルマスターコラボ, `3` 太鼓の達人Ｖバージョンコラボ (no space in the markup), `4` 東方Projectコラボ, then the 称号パーツガシャ sets and `15` その他 — the ids are **not in menu order** (`…10, 16, 17, 18, 11, 12, 13, 14, 15`) |
 
 Three tabs switch between them: `li[href="#part_all"]` 全て表示, `li[href="#part_kana"]`
 よみがな検索, `li[href="#part_exhibitors"]` ジャンル検索.
@@ -491,9 +491,12 @@ because it might not be about the word at all. *Site JS*: `result: 1` is the onl
 対戦申し込みの承諾, フレンド設定, マイどんの ドンだーネーム設定 / カラー編集 / きせかえ / 称号編集,
 お気に入り曲の設定, 大会を作る, 大会に参加する. So it blocks the rename *and* the title write *and*
 the costume write, not just the rename. (An earlier version of this page said 02:00–07:00; the
-capture says 5–7, and nothing on disk supports the earlier hours.) `normal_maint` is the flag my page
-uses to close the rename dialog off; no capture has ever shipped it as `1`, and no response from
-inside the window has been seen, so what the endpoints return then is unknown.
+capture says 5–7, and nothing on disk supports the earlier hours.) The same FAQ page also says the
+site as a whole is unusable then —「メンテナンス中はドンだーひろばをご利用できませんので」— so the
+itemised list is a floor, not a ceiling: do not infer that anything *missing* from it still works.
+`normal_maint` is the flag my page uses to close the rename dialog off; no capture has ever shipped
+it as `1`, and no response from inside the window has been seen, so what the endpoints return then is
+unknown.
 
 ## The response
 
