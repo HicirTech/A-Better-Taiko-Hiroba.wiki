@@ -8,8 +8,8 @@ titles tab is the only place on the site that carries **when** something happene
 
 | Tab | URL | Captured as | What it lists |
 |---|---|---|---|
-| ニュース | `history_mynews.php` | `history-mynews.html` | Ten events, newest first: best-score updates and titles obtained |
-| 称号 | `history_gettitle.php` | `history-gettitle.html` | Every title obtained, newest first, with an approximate date |
+| ニュース | `history_mynews.php` | `history-mynews.html` | Ten events — eight best-score updates and two titles obtained in the capture. Ordering: see the note at the foot of this page |
+| 称号 | `history_gettitle.php` | `history-gettitle.html` | Every title obtained, newest date first, each approximate |
 | あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Five recently played charts, each with its full count block |
 
 **None of them carries `_tckt`** — verified by grep on all five captures; nothing here is writable.
@@ -20,7 +20,7 @@ All three share the same `#tabMenu` with the other two tabs as links, so the tab
 
 Ten `li.newslist.clearfix` rows inside `div#news.mainArea > ul.newsThumbList`. Each holds the
 player's mydon image and one `span.newsli.text` wrapping a single `<a>` whose text is a free-form
-Japanese sentence. Two templates in the capture, four rows each:
+Japanese sentence. Two templates, eight best-score rows and two title rows in the capture:
 
 ```
 <name>が、自己ベスト更新！「<song>」の「<difficulty>」で「<score>」点とったドン！
@@ -91,9 +91,11 @@ title is owned before you try to [set it](Writing-Titles-and-Name).
 **Model:** `RecentPlay` → `Score` at recent fidelity — see [Data model](Data-Model)
 
 The richest of the three, and the most useful page on the whole site for this project: **five** rows,
-one per recently played chart. A row carries **exactly** what that chart's `score_detail.php`
-carries — verified by reading song 1370 level 4 on both pages, where crown, rank, high score and all
-nine counts agreed field for field — **plus** the サポート譜面 slot no other page has.
+one per recently played chart. A row carries every field of the **record** that chart's
+`score_detail.php` carries — verified by reading song 1370 level 4 on both pages, where crown, rank,
+high score and all nine counts agreed field for field — **plus** the サポート譜面 slot no other page
+has. It does not carry the detail page's other blocks: no 区間毎詳細成績 sections, no `div.ranking`,
+and no song number.
 
 Per row (`div.scoreUser`):
 
@@ -101,9 +103,9 @@ Per row (`div.scoreUser`):
 |---|---|
 | Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
 | Genre | *also* the row wrapper `div.contentBox.songLisrArea<genre>` — see below |
-| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png`, 1–5 |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the captures; 1–3 is the range the icon family covers, not something this page has shown |
 | Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
-| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`; absent when never ranked |
+| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`. Every one of the 15 captured rows carries it; whether it is absent on a played-but-unranked chart is **unobserved here**, the same gap [score detail](Reading-Score-Detail) records |
 | High score | `div.scoreScore` — `950180点`, no thousands separator |
 | 良 / 最大コンボ / 可 / 連打 / 不可 / 回数 / クリア / フルコンボ / ドンダフル | `div.playDataScore` beside each `img.score_name` → `score_name_<key>_640.png`, keys `good` `combo` `ok` `pound` `ng` `stage` `clear` `full_combo` `dondaful_combo` |
 | Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度 |
@@ -224,7 +226,8 @@ nothing on disk can.
   the genre has nothing to divide. Narrowing must not manufacture certainty either: a hint that
   leaves no candidate means the hint was wrong, so the title stays ambiguous with its full list
   rather than resolving to whatever is left.
-- **No timestamp.** Recency is the row order, newest first, and nothing more.
+- **No timestamp.** Recency is the row order and nothing more — and even the *direction* is less
+  settled than it looks. See the note below on the two feeds' orderings.
 - **No genre number, but two class names carry the genre.** Both are the row's own markup and both
   were checked on all three captures:
   - `h2.songNameFont<genre>` on the title, and
@@ -249,12 +252,13 @@ five rows is a quiet account, not a broken page.
 `history_recent_score.php?page=2` is now captured as `history-recent-page2.html`, and it settles
 what earlier prose only asserted:
 
-- **Five more rows, and genuinely different ones.** The page-1 capture is Extreme End,
+- **Five more rows, and genuinely different ones.** The August page-1 capture is Extreme End,
   SoulStone -闇喰イサァカス団-, UMAのフォーストレーニ千グ 【BPM150編】, Day by Day！, 桂月; page 2
   is シル・ヴ・プレジデント, Re:Play!!, 闇の魂, やわらか戦車, 零の交響曲. No title in common, same
   markup, same five-row shape. The two were captured about two hours apart rather than in one pass,
-  so strictly they are two reads of a feed that appears not to have moved between them — the ten
-  rows dovetail with no overlap and no gap — rather than one atomic ten-row read.
+  so strictly they are two reads of a feed that appears not to have moved between them, rather than
+  one atomic ten-row read. **That the ten rows have no overlap is evidence they are two adjacent
+  pages; it is not evidence the feed held still**, and nothing here distinguishes the two.
 - **`page=3` exists.** Page 2's pager holds
   `<a href="history_recent_score.php?page=3" rel="next">`, so the walk continues past two. How far
   back it goes is still unmeasured — walking it costs a request per page, and nobody has had a
@@ -291,6 +295,26 @@ window; it is not one.
 - What difficulty words `history_mynews.php` uses for levels 1–3.
 
 Further open questions about these pages are collected in [To be verified](To-Be-Verified).
+
+## The two feeds do not order the same way, and neither is proven
+
+Both this page and the ニュース tab are described above as newest-first, and the captures do not
+support holding both at once.
+
+Four plays appear in both feeds, matched by score, so the same events are in each. In ニュース they
+run 桂月 (927780), シル・ヴ・プレジデント (950180), 闇の魂 (944480), Extreme End (818270). In the
+recent feed, reading page 1 then page 2, they run Extreme End, … 桂月 | シル・ヴ・プレジデント, …
+闇の魂. A personal best is set at the moment the chart is played, so the order best-scores are
+obtained must be a subsequence of the order charts are played — and `[桂月, シル・ヴ, 闇の魂, EE]`
+is not a subsequence of `[EE, …, 桂月, シル・ヴ, …, 闇の魂]`.
+
+So at least one of three things is false: ニュース is newest-first, the recent feed is
+newest-first, or the two recent captures are one contiguous window. Nothing on disk says which —
+the captures were taken about two hours apart, and neither page carries a timestamp to arbitrate.
+
+**Until it is settled, do not use either feed's row order as a clock.** Use it to find *which*
+charts changed, then read the values from the row itself. Settling it needs two captures of both
+tabs taken back to back, with a known play in between.
 
 ## Screenshot
 

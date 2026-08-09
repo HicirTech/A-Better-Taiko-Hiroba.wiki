@@ -72,8 +72,9 @@ Two details in that snippet are easy to get wrong:
    listed by name but not by id.
 3. **Prose containing `…ゲットだドン！`.** Holds on kisekae (35/35 owned, 0/10 locked), song
    (116/116), tone (9/9) and ura (11/11). **It does not hold on the title catalogue at all**: zero
-   of the 233 owned title rows contain the string. Note also that the *locked* kisekae prose reads
-   `…でゲットできるドン！`, so a substring match on `ゲット` alone matches both states.
+   of the 233 owned title rows contain the string. Note also that locked kisekae prose contains
+   `ゲット` too — nine of the ten read `…の称号ゲットでもらえるドン！` and one reads
+   `…でゲットできるドン！` — so a substring match on `ゲット` alone matches both states.
 
 ## The catalogues, as captured
 
@@ -116,9 +117,19 @@ to expect:
 
 - **Same icon as an owned row** — the identical generic `icon_new_shogo_640.png`. There is no
   silhouette, no `_non_` art. **The badge is the only ownership signal on this catalogue.**
-- **The text is sometimes redacted, in two degrees.** Every row is `name<br>condition`. Of the 754:
-  **659** show both the title name and its unlock condition; **12** show the name with the condition
-  as `？？？`; **83** hide both, rendering `「？？？」` and `？？？`.
+- **The text is sometimes redacted, and the two halves are redacted independently.** Every row is
+  `name<br>condition`, and all four combinations occur. Of the 754:
+
+  | name | condition | rows |
+  |---|---|---|
+  | shown | shown | 659 |
+  | shown | `？？？` | 12 |
+  | `「？？？」` | `？？？` | 73 |
+  | `「？？？」` | **shown** | 10 |
+
+  That last row is the one to notice: ten locked titles hide the name while stating the condition
+  plainly. So this is not a single "how secret is it" dial — read the two fields separately, and do
+  not infer one from the other.
 
 Locked rows in the **song, tone and ura** catalogues are still unseen — every row was owned on this
 account (116/116, 9/9, 11/11) — as is a locked **title part** (3/3 owned). Whether those pages use a
@@ -130,9 +141,21 @@ Title, song, tone and ura rows carry nothing but `class` and `src` — no id, no
 attribute — and the `src` is the same constant on every row of the page. So:
 
 - **For titles**, use the per-account `<select id="newTitle">` on
-  [the title edit page](Writing-Titles-and-Name) as the id source. The two agree **exactly**: the
-  select has 235 options, which are the reward page's 233 owned title names — set-equal, name for
-  name — plus `(称号を選択してください)` (value `""`) and `(称号をはずす)` (value `-`).
+  [the title edit page](Writing-Titles-and-Name) as the id source. The two sides hold the same
+  multiset: the select has 235 options — the reward page's 233 owned titles, plus
+  `(称号を選択してください)` (value `""`) and `(称号をはずす)` (value `-`).
+
+  **But a title name is not a key, so do not build a `name → id` map from it.** Those 233 entries
+  carry only **214 distinct names**: thirteen names repeat, four of them twice over
+  (ダジャレdeオシャレ ×4, `UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM180編】` ×4, 桂月 ×3, and one more ×3), nine more
+  ×2 — 33 of the 233 rows. The `<option>` **values** are all distinct, so a map keyed by name
+  silently collapses those 33 rows to 13 entries and keeps whichever id happened to come last. The
+  wrong id then goes out as `newTitle` on a **write**, and nothing about it looks wrong.
+
+  This is the same duplication the titles-obtained history shows
+  ([reading: history](Reading-History)), and the same fragility
+  [titles and name](Writing-Titles-and-Name) warns about. Join by position within one read of one
+  page, or resolve to a set of candidate ids and refuse an ambiguous one — never by name alone.
 - **For songs, tones and ura charts** there is no id anywhere on these pages. Matching by name
   against the [song catalogue](Reading-Score-List) is the only join available. The names are
   prefixed and bracketed — `隠し曲「Central Dogma Pt.1」`, `隠し裏譜面「LOVE戦!!」`,
@@ -167,9 +190,9 @@ the title catalogue's owned set are exactly equal.
   is a subset.
 - **Also the art inventory.** The costume catalogue enumerates per-item art with names, and the
   title catalogue enumerates every title in the game with its unlock condition — a natural source
-  for an asset cache and for "how do I get this?" text. Note that 95 of the 754 locked title rows
-  have their condition, and 83 of those their name, redacted to `？？？`, so the catalogue is not
-  complete as a reference work.
+  for an asset cache and for "how do I get this?" text. Note that of the 754 locked title rows, **85
+  have the condition redacted** and **83 the name**, overlapping but not nested, so the catalogue is
+  not complete as a reference work.
 - They are large and change rarely: fetch them seldom, cache hard, and give them a long TTL in
   `sync_state`. `reward_title.php` alone is 404 KB.
 

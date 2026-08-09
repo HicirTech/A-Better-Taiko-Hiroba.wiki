@@ -199,8 +199,13 @@ write flow**: a bare `GET select_song.php`, with or without `genre`, redirects t
 the only way in is the `form_data.php` handoff that carries a `_tckt` and a picker context. Every
 song listed there links back with **`session_flg=1`**, which stages server-side state — see
 [favourite songs](Writing-Favorite-Songs). It is a write flow with songs in it, not a place to read
-titles from. Nothing on the site links it outside that flow and none of the site's own scripts
-mention it.
+titles from.
+
+*Footing:* this whole paragraph comes from a live session walked at the time, and **no capture of
+`select_song.php` exists** — the string appears in none of the captured pages and in none of the
+site's scripts. That absence is consistent with it being reachable only through the handoff, and it
+also means none of the behaviour above is re-checkable offline. Saving the page once, from inside
+the handoff, would fix that.
 
 So read the catalogue here: `score_list.php?genre=N` gives every song in the genre with its
 `song_no` and title, and one page is one whole genre. Genre 1 holds **182 distinct songs** in
@@ -224,15 +229,21 @@ lists has left *that* genre, not necessarily the catalogue.
 
 The top of each genre page also links the three ranking tables for that genre
 (`rank_list.php?genre=N&taiko_no=T&rank=1..3`) — see
-[dan and rankings](Reading-Dan-and-Rankings). What the page shows for a chart you have not played
-depends on the ベストスコア表示 setting in [settings](Writing-Settings).
+[dan and rankings](Reading-Dan-and-Rankings).
+
+What the page shows for a chart you have not played may depend on a display setting, but **not the
+one an earlier version of this page named**. ◆ベストスコア表示 and its `disp_level_self` radios are
+inside an HTML comment on the current settings page ([settings](Writing-Settings)), so no account
+can hold a differing value for it. The setting whose own help text covers per-song crown, score rank
+and best score is **`disp_achievement`**, with `disp_achievement_type` choosing the difficulty. Both
+are at their defaults on every capture, so what a different value does here is unobserved.
 
 ## Still open
 
 - Whether `crown_button_gold_0` is ever served.
 - Whether `_1` and `_9` rank suffixes exist at all, on any crown.
-- What the page looks like for an account whose ベストスコア表示 setting differs from the captured
-  one — every capture on disk was read under the same setting.
+- What the page looks like for an account whose `disp_achievement` / `disp_achievement_type` differ
+  from the captured one — every capture on disk was read at the defaults.
 
 ## Screenshots
 

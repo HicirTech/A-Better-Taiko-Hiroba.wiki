@@ -92,7 +92,8 @@ The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_6
 - **The section blocks below repeat the main record's classes and image family** — see below.
 - **`status_10_` is not exclusively a play-option prefix.** `status_10_b0`…`b4` are *difficulty*
   icons used on `rank_list.php` and in [settings](Writing-Settings): `b0` ura, `b1` oni, `b2` 松,
-  `b3` 竹, `b4` 梅 (verified on `rank-list-genre1-japan.html` and `settings.html`). They never
+  `b3` 竹, `b4` 梅. `b1`–`b4` are verified on both `rank_list.php` and the settings page (inside its
+  commented-out ◆ベストスコア表示 block); **`b0` is verified on `rank_list.php` alone**. They never
   appear on this page, but a decoder keyed on the bare `status_10_` prefix would mis-fire elsewhere.
 
 ### The page self-identifies its chart
@@ -124,7 +125,7 @@ literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a
 shows 2.5, `a35` shows 3.5, `a10` shows 1.0, and `a11`–`a19` show 1.1–1.9. `a1` is a shuriken
 (ドロン), `a2` a left-right double arrow (あべこべ), `a6` **one** question mark (きまぐれ) and `a7`
 **two** (でたらめ). Only four of the nineteen have ever been seen in a captured page: `a3`, `a12`,
-`a18`, `a19`. The rest rest on the icon art alone.
+`a18`, `a19`. The rest on the icon art alone.
 
 `ai-context/reference/option-icons/` holds exactly **19** `status_10_a*` files, which is the whole
 `a` family as far as anyone has looked. The claim that the family is *exhausted* comes from a probe

@@ -75,7 +75,7 @@ Two things to correct against the older notes:
 
 **Verified across the captures.** The block is byte-identical — same markup, same numbers — on
 `profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html` and `index.html`: the same
-3,033 bytes in all four. `other-player/user-profile-p308.html` carries the block too, with that
+3,033 characters in all four, and byte-identical by checksum. `other-player/user-profile-p308.html` carries the block too, with that
 player's numbers. So a "am I on my page?" check written as *`#mydon_area` exists*, or as *the
 nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_top.php` and
 someone else's `user_profile.php`.
