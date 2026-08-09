@@ -31,7 +31,10 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
    captured pages" has to be re-run each time* — a note saying "those were measured over a smaller
    corpus" was the first answer and it was not good enough, because some of them were not stale
    *counts* but stale **exception lists**: `logout.js`'s absentees went from eight to twelve
-   (`login_select.php` joined them) and the error-shell captures from five to eight to **ten**. The
+   (`login_select.php` joined them) and then to **fifteen** at 140 captures — *this very sentence
+   still said "twelve" a round after [the page map](Page-Map) had recounted it to fifteen, which is
+   the failure it is warning about, committed in the warning* — and the error-shell captures went
+   from five to eight to **ten**. The
    third round moved the My Don image census (75 → 331 tags), the other-player profile figures
    (7 → 19) and the recent-feed row count (60 → 65). If you find a sentence that still says 59 or 99,
    treat it as unrevised rather than as a measurement over today's corpus.
@@ -137,7 +140,7 @@ days:
 | `dan_disp` — never connected to anything | the same `settings.html`, one field lower |
 | The 47-id `area_id` ↔ prefecture map, which [dan and rankings](Reading-Dan-and-Rankings) said "would have to be enumerated banner by banner" | the whole `<select>` in `user-search-dan15.html` |
 | Where my page's three `id="_tckt"` elements sit | countable in `profile.html` |
-| "the fifteen recent rows" | the recent captures held **60** rows across twelve files; counting the files says so |
+| "the fifteen recent rows" | the recent captures held **60** rows across twelve files; counting the files says so *(that was the figure when the sweep ran; the corpus has since grown to **65** rows across thirteen — the number moved again, which is the point)* |
 | Which charts carry `crown_button_played_0` | one grep over the eight genre lists gives all sixteen |
 
 **The corpus was under-read, not insufficient.** That is a different failure from the ones above and
@@ -145,6 +148,20 @@ it needs a different habit, because "check the claim against a capture" does not
 no wrong claim to check. What catches it is the reverse move: **before spending a request on an open
 question, grep the corpus for the field, the id or the string it is about.** It costs seconds and it
 is the cheapest evidence on the ladder.
+
+**It happened again the same day, in a third form: not a question left open, but a *rule* left
+unstated where the corpus determined it.** A verification pass on 2026-08-09 found three, and none
+needed a request:
+
+| What the wiki recorded | What the corpus already determined |
+|---|---|
+| "The nickname's own markup **varies between profiles**" — the variation noted, the rule left unexplained, measured over seven | It is not variation. **The dan label decides it**, 10 for 10 over the 11 open profiles: a player with a dan label gets a two-child flex row, a player without gets a bare `div`. That is why a reader written against my page fails on exactly the dan-less half ([friends and players](Friends-and-Players)) |
+| The `silver_crown_coun` misspelling "verified against **one** other player's captured profile" | It is on **10 of the 10** panels on disk — every open profile that renders one. The evidence was ten times stronger than the sentence claimed, and `contracts.md` had said 10/10 while this page said one |
+| "the genre's **five 双打 songs** are gone — 621 distinct `song_no` down to 617" | Five **blocks**, **four songs** — 621 − 617 = 4, because song 1239 contributes an おに block and a separate 裏 block. The same page's own eight-song total then made "the other three live in genres 1 and 5" fail to reconcile: 8 − 4 = **four** ([score list](Reading-Score-List)) |
+
+**Understating your evidence is the same defect as overstating it** — both are a sentence that does
+not match the measurement, and the understated one is worse in one way: nobody re-checks a claim that
+already sounds cautious.
 
 Two related traps that produced the same result:
 

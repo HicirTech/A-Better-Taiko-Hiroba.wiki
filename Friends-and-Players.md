@@ -73,13 +73,19 @@ are on disk** (nine at the top level of `hiroba-pages/`, five under `other-playe
   everything else in this section. What the captures do still show is that page 1 and page 2 share
   no Donder name, so they are genuinely adjacent pages rather than one repeated.
 
-Three distinct empty answers, and they are not interchangeable:
+**Two** distinct empty answers, not interchangeable, shown here against the non-empty case:
 
 | Case | What comes back |
 |---|---|
-| **No filter at all** (`exec=1&keyword=&dan_id=`) | The form, re-rendered, with **no 検索結果 section at all** and `div#error.contentBox.errorArea` reading `1文字以上、または検索条件をどれかひとつ入れてドン！`. So `exec=1` does **not** mean "a search ran" |
-| **A filter that matches nobody** | The 検索結果 section **is** present with zero `.friendArea` rows, and `div#error.contentBox.errorArea` reads `検索結果に該当するプレイヤーがみつからなかったドン！` |
-| A filter that matches | Up to 20 `.friendArea` rows |
+| **Empty 1 — no filter at all** (`exec=1&keyword=&dan_id=`) | The form, re-rendered, with **no 検索結果 section at all** and `div#error.contentBox.errorArea` reading `1文字以上、または検索条件をどれかひとつ入れてドン！`. So `exec=1` does **not** mean "a search ran" |
+| **Empty 2 — a filter that matches nobody** | The 検索結果 section **is** present with zero `.friendArea` rows, and `div#error.contentBox.errorArea` reads `検索結果に該当するプレイヤーがみつからなかったドン！` |
+| *(not empty — the control)* A filter that matches | Up to 20 `.friendArea` rows |
+
+*(This table used to be headed "Three distinct empty answers", counting the non-empty control row as
+an empty answer; the very next sentence has always said "neither" and "both". Re-derived
+2026-08-09: `user_search.php` captures carry exactly **two** distinct `#error` messages. Note that
+searching a **private** player's exact number produces Empty 2 — the same body as "matches nobody",
+which is precisely why it cannot be distinguished from "no such card".)*
 
 Neither empty case is the `<h1>エラー</h1>` shell — both are ordinary 200 pages using the site's
 in-page notice box. Detect "no results" on the absence of `.friendArea` rows, and read `#error` to
@@ -262,10 +268,19 @@ is still unobserved.)
   a prefecture ranking table, which is the fact that separates the ranking's 登録県 from this field
   entirely — see [dan and rankings](Reading-Dan-and-Rankings).
 
-  **The nickname's own markup varies between profiles**: on some it is two nested `div`s inside the
-  name block, on others the block holds the text directly. Take the block's text whole — a reader
-  that descends to a child at a fixed position (which my page's reader does) fails on the flat form.
-  Measured over the seven captured profiles.
+  **The nickname's markup takes two shapes, and the corpus says exactly which one you get: it is the
+  dan label that decides.** *Re-derived 2026-08-09 over all **11** open profiles (the earlier note
+  said only that the markup "varies between profiles", measured over seven, and left the rule
+  unstated — the answer was already on disk).*
+  - **A player with a dan label** gets a flex row — `<div style="…display:flex;">` holding **two**
+    children, the name in one and `imgsrc_danlabel.php?taiko_no=T` in the other.
+  - **A player with no dan label** gets a single `div` holding the name directly, no wrapper.
+
+  The correlation is **10 for 10** on the open profiles (5 with a label, 5 without), and my own page
+  has a label and takes the flex form, which is why a reader written against my page descends to a
+  fixed child position and then **fails on exactly the dan-less players**. Take the block's text
+  whole and do not index children. This also means the flat form is not rare or accidental: on this
+  sample it is half of all open profiles.
 - The **full `total_score` panel**: `best_rank_score_2..8` and the three crown counts, on the same
   `total_score_image_5` panel. Another player's crown and rank summary is public data.
 
@@ -273,8 +288,11 @@ is still unobserved.)
 > `class="silver_crown_coun total_panel_crown_display"` — **`silver_crown_coun`, no final `t`** —
 > while `gold_crown_count` and `donderful_crown_count` beside it are spelled correctly, and my page
 > spells all three correctly. A parser written against my page therefore refuses another player's
-> profile with a missing-marker failure for a block that is plainly there. Verified 2026-08-09
-> against one other player's captured profile.
+> profile with a missing-marker failure for a block that is plainly there. *Recounted 2026-08-09:
+> it is **10 of the 10** other-player panels on disk — every open profile that renders the panel —
+> against `silver_crown_count` spelled in full on all three of my own `mypage_top.php` captures plus
+> `index.php` and `dan-top.php`. This line previously cited "one other player's captured profile",
+> which understated evidence the corpus already held.*
 >
 > This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
 > single account: your own page is spelled right.

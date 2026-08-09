@@ -91,10 +91,12 @@ affect other people.
 
 - **What genres 1 and 5 list at `double_song_disp=0`.** The main question is settled: *executed
   2026-08-09*, the setting was written to `0` and `score_list.php?genre=6` captured, and the genre's
-  five 双打 songs are **gone** — 621 distinct `song_no` down to 617, with a line-by-line diff showing
-  no other difference and the restored list line-identical to the baseline. They are removed, not
-  blanked. But only genre 6 was fetched, and the other three 双打 songs live in genres 1 and 5, so
-  those two genres' figures are still arithmetic. Two more captures during one write.
+  five 双打 **blocks** are **gone** — 621 distinct `song_no` down to 617, with a line-by-line diff
+  showing no other difference and the restored list line-identical to the baseline. They are removed,
+  not blanked. **Five blocks, four songs**: song 1239 contributes both an おに and a 裏 block, which is
+  why the distinct-`song_no` total falls by 4 and not 5. But only genre 6 was fetched, and the other
+  **four** 双打 songs live in genres 1 and 5 (1 and 3), so those two genres' figures are still
+  arithmetic. Two more captures during one write.
   → [Reading: score list](Reading-Score-List), [Settings](Writing-Settings)
 - **Whether `crown_button_gold_0` exists at all — i.e. whether a full combo can score below 白粋.**
   *Rewritten 2026-08-09, because the old wording was ambiguous and the ambiguity actively misled
@@ -144,9 +146,13 @@ affect other people.
   37 in two weeks) plus the user's own testimony, which together are *corroboration*, not proof, and
   do not exclude the finer rule "ordered by the most recent play of that chart, ties arbitrary".
 
-  *Narrowed again 2026-08-09, on the other side.* **`history_mynews.php` is now proved newest-first**
-  — its six title events across pages 1 and 2 match `history_gettitle.php`'s six newest dated rows in
-  exact order, across the page boundary, 6 for 6 — so of the three things that could have been false
+  *Narrowed again 2026-08-09, on the other side.* **`history_mynews.php` is now strongly evidenced as
+  newest-first** — its six title events across pages 1 and 2 match `history_gettitle.php`'s six newest
+  dated rows in exact order, across the page boundary, 6 for 6. **The 6-for-6 overstates it if quoted
+  bare:** those six dates form only **two** groups (08/04 ×2, 08/02 ×4), so the dates alone prove only
+  that the pair precedes the four, and the within-group agreement is two feeds agreeing rather than
+  either checked against a clock — 1 in 24 by chance. Treat it as strong corroboration, not as the
+  peer of `gettitle`'s 229-row proof — so of the three things that could have been false
   when these two feeds contradicted each other, one has been eliminated and it was not the recent
   feed's. The contradiction stands on four shared **best-score** events, which is the one kind of
   ニュース row nothing can date independently. The experiment that would settle it — two captures of
@@ -241,8 +247,9 @@ affect other people.
 - **Whether `crown_04` ever appears on a recent row.** It is the donderful art, matched to
   `crown_large_3` by pixel fill rather than by a served row; the capture account owns no donderful
   crowns, so a donderful player's recent-plays page is what would settle it.
-  (**`crown_01` was settled 2026-08-09** and has left this list: two rows serve it — RAGING FIRE at
-  ura and Player's High at おに — both with a non-zero play count and a clear count of zero, which makes
+  (**`crown_01` was settled 2026-08-09** and has left this list: **three** rows serve it — RAGING FIRE
+  at ura, Player's High at おに and マルトーアンフェール at ura (the last carrying no `best_score_rank`
+  image at all) — each with a non-zero play count and a clear count of zero, which makes
   played-but-not-cleared a measurement rather than the elimination argument this entry used to rest
   on. It was found by recounting the crowns over the pages the page-30 walk had added, not by anyone
   re-reading the claim.) → [Reading: history](Reading-History)

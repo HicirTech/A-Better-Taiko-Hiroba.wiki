@@ -172,10 +172,12 @@ a parser written to the old row produces a value the model will not take.
 literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a5` shows 4.0, `a25`
 shows 2.5, `a35` shows 3.5, `a10` shows 1.0, and `a11`–`a19` show 1.1–1.9. `a1` is a shuriken
 (ドロン), `a2` a left-right double arrow (あべこべ), `a6` **one** question mark (きまぐれ) and `a7`
-**two** (でたらめ). *Recounted over all 99 captures on 2026-08-09*, **nine** of the nineteen have been
-seen in a captured page — `a3` (39) · `a18` (11) · `a12` (3) · `a16` (3) · `a25` (3) · `a19` (2) ·
+**two** (でたらめ). *Recounted over all **140** captures on 2026-08-09*, **nine** of the nineteen have been
+seen in a captured page — `a3` (42) · `a18` (12) · `a25` (4) · `a12` (3) · `a16` (3) · `a19` (2) ·
 `a14` (1) · `a15` (1) · `a17` (1) — where this line used to name four. The other ten rest on the icon
-art alone.
+art alone. (*The counts were previously given over "all 99 captures", a corpus size that had already
+been superseded; re-deriving over the full 140 leaves the set of nine unchanged and moves three of
+the tallies.*)
 
 `ai-context/reference/option-icons/` holds exactly **19** `status_10_a*` files, which is the whole
 `a` family as far as anyone has looked. The claim that the family is *exhausted* comes from a probe
@@ -287,9 +289,12 @@ when it refuses a request outright, not when a page is missing) and, since 2026-
 full list lives in the [page map](Page-Map); a parser that enumerates it will fall through on the
 fifth one the site adds and report a missing marker instead of an error page.
 
-**And do not tell them apart by size or by status.** All of them are HTTP **200**, and the two
-2.2–2.3 KB shells differ by a couple of dozen bytes — close enough that a length test would be a coin
-flip, and the per-response GTM `nonce` moves the length anyway. Read the message *after* the shell has identified it — see above; the shell is the test.
+**And do not tell them apart by size or by status.** All of them are HTTP **200**, and the four
+bodies run 2296 / 2316 / 2331 / 2343 bytes — the two largest **12 bytes apart**, close enough that a
+length test would be a coin flip. The per-response GTM `nonce` does **not** rescue that: it is
+13 characters in all 140 captures, so it changes the bytes without changing the length
+([page map](Page-Map)). Read the message *after* the shell has identified it — see above; the shell
+is the test.
 
 The consequence of missing it: every parser downstream then reports a **missing marker** for
 whatever it asked for, which is true but useless — the real cause is the request, not the markup.

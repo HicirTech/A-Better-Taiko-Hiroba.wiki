@@ -201,10 +201,11 @@ So the panel's scope is **levels 4 and 5, 双打 excluded**. Two things follow f
   be marked as inference and is now executed.** *Executed 2026-08-09*: `double_song_disp` was written
   to `0`, `score_list.php?genre=6` captured, and the setting restored. The genre's five 双打 blocks
   are **gone** — 769 blocks / 621 distinct `song_no` / 5 双打 at `1`, against 764 / 617 / **0** at
-  `0`, with a line-by-line `song_no` diff differing in those five lines and nowhere else, and the
+  `0`, with a line-by-line diff removing those five blocks and nothing else, and the
   restored list line-identical to the baseline ([score list](Reading-Score-List),
-  [settings](Writing-Settings)). The rows are removed, not blanked. *One genre* — genres 1 and 5 hold
-  the other three 双打 songs and were not fetched in that state.
+  [settings](Writing-Settings)). The rows are removed, not blanked. **Five blocks, four songs** —
+  song 1239 has both an おに and a 裏 block, so distinct `song_no` falls by 4, not 5. *One genre* —
+  genres 1 and 5 hold the other **four** 双打 songs (1 and 3) and were not fetched in that state.
 
 Every figure in the tables above re-derives from the eight genre captures and
 `profile-2026-08-09.html`; re-computing them is a few lines of script, and reading them off the page

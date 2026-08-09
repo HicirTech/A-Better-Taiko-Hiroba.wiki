@@ -37,8 +37,12 @@ The names are the same ones used by the `songNameFont<name>` classes on every so
 `genre=N` exactly one tab is `_on`, and it is the name in the row — checked on all eight, and on
 the two `other-player/` pages, which are `kids_on` for genre 3 and `variety_on` for genre 7. The
 **Japanese** column is not. The tab images carry `alt=""`, and **none of the eight Japanese names
-occurs as a genre label anywhere in the 140 captured pages** — the only one that occurs at all is
-クラシック, and every occurrence is inside the song title クラシックメドレー. They are the names the
+occurs as a genre label anywhere in the 140 captured pages**. Two of them do occur, and neither as a
+label: クラシック **16 times**, every one inside the song titles クラシックメドレー（ロック編） and
+（冬休み編）; and ナムコオリジナル **twice**, inside the player title 「ナムコオリジナルの達人」 in
+`user-search-area29-page1.html` and its over-range twin. *(This line said クラシック was "the only one
+that occurs at all" — the second one was sitting in a capture, and it is the kind of miss a
+substring search finds and a label search does not.)* They are the names the
 game itself uses and no capture on disk confirms them; a parser needs the `<name>` suffix, not the
 Japanese, so nothing depends on it.
 
@@ -65,11 +69,18 @@ absent, taking the table to 181 / 121 / 64 / 88 / 171 / **617** / 75 / 43 and th
 **That is now measured on one genre and predicted for the rest.** *Executed 2026-08-09*: the setting
 was written to `0`, `score_list.php?genre=6` captured, and the setting restored. Genre 6 went from
 769 blocks / 148 ura / **621** distinct `song_no` / 5 【双打】 blocks to 764 / 147 / **617** / **0**,
-and back again. A line-by-line diff of the two `song_no` lists differs in exactly the five 双打
-blocks and nowhere else, order included; the restored list is line-identical to the baseline. So the
-rows are **removed, not blanked** — there is no empty placeholder to notice — and 617 is the measured
-figure, not the arithmetic one. Genres 1 and 5 hold the other three 双打 songs and were **not**
-fetched at `0`; their numbers above are still arithmetic.
+and back again. A line-by-line diff removes exactly the five 双打 blocks and nothing else, order
+included; the restored list is line-identical to the baseline. So the rows are **removed, not
+blanked** — there is no empty placeholder to notice — and 617 is the measured figure, not the
+arithmetic one.
+
+**Five blocks, four songs — do not read the two counts as the same number.** The distinct `song_no`
+total falls by **4** (621 → 617) while **5** blocks disappear, because song **1239** 【双打】 Many wow
+bang! contributes two blocks, an おに one and a separate 裏 one. The four song numbers that vanish are
+**900, 1224, 1239 and 1430**. *(Re-derived 2026-08-09 from the two genre-6 captures.)*
+Genres 1 and 5 hold the other **four** 双打 songs — 1 in genre 1 and 3 in genre 5, per the count above
+— and were **not** fetched at `0`; their numbers above are still arithmetic. *(This said "the other
+three", which does not reconcile with the eight-song total stated a few lines up: 8 − 4 = 4.)*
 
 Either way a client that compares two accounts', or two days', catalogues must not read a difference
 of eight as songs arriving or leaving.
@@ -348,9 +359,9 @@ is unobserved.
 ## Still open
 
 - **Genres 1 and 5 at `double_song_disp=0`.** Genre 6 was captured with the setting off and its five
-  双打 songs are simply gone (above). The other three 双打 songs live in genres 1 and 5, which were
-  not fetched in that state — so the per-genre figures for those two are still arithmetic. Two more
-  captures during one write settle it.
+  双打 **blocks** — four distinct songs — are simply gone (above). The other **four** 双打 songs live
+  in genres 1 and 5 (1 and 3 respectively), which were not fetched in that state — so the per-genre
+  figures for those two are still arithmetic. Two more captures during one write settle it.
 - Whether `crown_button_gold_0` is ever served **anywhere** — i.e. whether a full combo can score
   below 白粋 at all. On this account gold never falls below 金雅 and `_0` appears only on `played`.
 - Whether `_1` and `_9` rank suffixes exist at all, on any crown.

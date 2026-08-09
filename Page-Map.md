@@ -96,17 +96,27 @@ happened.
 > *which* mistake it was. (This line used to open "match on the message", which contradicted the
 > paragraph directly above it and is the half a client must not build its detector on.)
 > All four are HTTP **200**.
-> The 指定されたページ shell is ~2.2 KB and the プロフィール非公開 one ~2.3 KB — close enough that a
-> length test is a coin flip — and every one of them carries a per-response Google Tag Manager
-> `nonce`, so two fetches of the *same* shell need not be the same length either. Byte-identity does
-> hold once the nonce is discounted: `dan-detail-noparam.html`, `rank-list-noparam.html` and
-> `campaign-top.html` — three triggers across three pages — differ only there, which is what makes
-> the shell site-wide rather than per-page.
-> **A second token varies and it is not the shell either**: the stylesheet carries a deploy stamp
-> (`css/style.css?dt=20260809100000` against `…?dt=20260809180000`), and that is the *only*
-> difference between the four `dan_detail.php` shells and the `rank_detail.php` pair of
-> 指定されたページ shells — same message, same 2,331 bytes, different bytes. Discount the nonce **and**
-> the `?dt=` before comparing two captures, or compare the message and the shape instead.
+> The four bodies weigh 2296 / 2316 / 2331 / 2343 bytes — the two largest are **12 bytes apart**, so
+> a length test is a coin flip.
+> **Two tokens vary per response, and neither of them moves the length.** The Google Tag Manager
+> `nonce` is **13 characters in every one of the 140 captures** (286 occurrences; the site renders it
+> unquoted in some pages and quoted in others), and the stylesheet's deploy stamp
+> `css/style.css?dt=` is always 14 digits. So repeated fetches of the *same* shell **are** the same
+> length and are **not** byte-identical — which is the trap, because a length test then looks stable
+> and is really only distinguishing four messages a dozen bytes apart.
+> *(This passage previously said the nonce "moves the length". It does not, and the corpus shows it
+> directly: three `パラメータが不正です。` shells with three different nonces are all exactly 2316
+> bytes, and six `指定されたページは存在しません。` shells with six different nonces and **three**
+> different `?dt=` values are all exactly 2331.)*
+> Once the nonce **and** the `?dt=` are discounted the ten shells are byte-identical within a
+> message: all six 指定された shells reduce to the same bytes, and so do the three
+> `パラメータが不正です。` ones — `dan-detail-noparam.html`, `rank-list-noparam.html` and
+> `campaign-top.html`, three triggers across three pages — which is what makes the shell site-wide
+> rather than per-page. The `?dt=` split does **not** follow the page: among the six 指定された shells
+> `dan-detail-16`/`-19` carry `…100000`, `dan-detail-17`/`-18` carry `…220000` and the two
+> `rank_detail.php` ones carry `…180000`, so it tracks *when the capture was taken*, not which page
+> served it. Discount both tokens before comparing two captures, or compare the message and the shape
+> instead.
 > *(Re-derived from the **ten** shell captures 2026-08-09: three `パラメータが不正です。` at 2316
 > bytes, six `指定されたページは存在しません。` at 2331, one `※プロフィール非公開…` at 2343.)*
 
@@ -148,8 +158,16 @@ it saying "your input was wrong", and the ranking one is new enough that nobody 
 | What the message is for | explaining which mistake | explaining why it is empty |
 
 **Detect the empty case on the missing data, not on this container either** — the container is the
-explanation, not the test. `#error` is also emitted **empty** on `mypage_top.php` (three captures,
-class only, no `id`), so its presence alone means nothing at all.
+explanation, not the test.
+
+**And be exact about which selector false-positives, because the loose phrasing has already been
+mis-copied.** `mypage_top.php` emits a **class-only** `div class="contentBox errorArea"` with **no
+`id` at all**, always empty, immediately above `#renameFormArea` — three captures (`profile.html`,
+`profile-2026-08-08`, `profile-2026-08-09`), and `id="error"` occurs **zero** times in each. So
+`.errorArea` matches something meaningless on my page; `#error` does not. An earlier version of this
+line said "`#error` is also emitted empty on `mypage_top.php`", and the skill copied it as "never test
+for `#error` itself" — advice that steers a reader off the one selector that is actually safe. Either
+selector is still the wrong *test*; the point is that the class is wrong in a second way.
 
 **A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
 404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
@@ -389,8 +407,10 @@ than to annotate**: it is an exception list, so a growing corpus does not merely
 
 ## Not covered here
 
-`mypage_comment.php` (マイコメント) returned 指定されたページは存在しません when it was opened in a
-live session — the feature is gone from the site. Both halves of it still ship: `mypage_top.php`
+`mypage_comment.php` (マイコメント — **an unsourced gloss**: the string occurs nowhere in the corpus,
+and since the page itself never rendered, nobody has seen the site's own name for it; the only
+related literal on disk is the class `.mycommentButton`) returned 指定されたページは存在しません when
+it was opened in a live session — the feature is gone from the site. Both halves of it still ship: `mypage_top.php`
 carries an inline handler that sends `.mycommentButton` to that URL, and `js/corner/mydon.js` still
 carries the `mycommentComp` submit handler with its own result codes. Neither has anything behind it.
 

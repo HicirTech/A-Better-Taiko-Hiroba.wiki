@@ -104,7 +104,8 @@ more than any spacing number, because the cheapest request is the one not made.
 
 [`history_recent_score.php`](Reading-History) is an even cheaper first look: one page saying which
 songs were played recently, instead of eight genre lists. And it goes deep — *measured 2026-08-09*,
-**one request and ~27 KB per five charts**, and the feed **ends at page 200, or 1000 charts**
+**one request and ~28 KB per five charts** (28,159–28,519 bytes across the 13 captures), and the feed
+**ends at page 200, or 1000 charts**
 (`page=201` clamps back to page 1). So "walk back until you meet something you know" has a known
 price per page and a known worst case: 200 requests and ~5.6 MB to exhaust it, which is not a sync
 plan. **The walk is bounded by what the client already has, or by 1000 charts, whichever comes

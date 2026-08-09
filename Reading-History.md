@@ -14,7 +14,7 @@ here: **no score page carries a date**, so for scores the row order of these fee
 
 | Tab | URL | Captured as | What it lists |
 |---|---|---|---|
-| ニュース | `history_mynews.php` | `history-mynews.html`, `history-mynews-2026-08-09.html`, `history-mynews-page2.html`, `history-mynews-page99999.html` | Ten events a page — best-score updates and titles obtained, interleaved. **Paginates**; ordering is now proved, see below |
+| ニュース | `history_mynews.php` | `history-mynews.html`, `history-mynews-2026-08-09.html`, `history-mynews-page2.html`, `history-mynews-page99999.html` | Ten events a page — best-score updates and titles obtained, interleaved. **Paginates**; ordering is newest-first on strong evidence with a known ceiling, see below |
 | 称号 | `history_gettitle.php` | `history-gettitle.html` | Titles obtained, newest date first, each date approximate. Not quite every title owned — see below |
 | あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` … `page10`, `page30`, `page50` | Recently played charts, five to a page, each with its full count block. The feed's last page is **200** |
 
@@ -67,7 +67,7 @@ says what they read as. Prefer the `level` parameter, which needs no table.
 
 **No timestamps and no ids.** No date string of any form appears on the page, and a row carries no
 identifier of any kind — not an ordinal, not an event id. **DOM order is the only ordering signal
-this tab has.** (Ordering is nonetheless settled; see below.)
+this tab has.** (Ordering is nonetheless well evidenced; see below.)
 
 **It paginates, ten rows a page.** The page ends with `ul#pager` holding
 `<a href="history_mynews.php?page=2" rel="next">もっと見る</a>`, plus a `div#loading` spinner — the
@@ -80,7 +80,7 @@ the `css/style.css?dt=` deploy stamp. So — exactly as on `rank_detail.php` —
 the end of this feed by overshooting.** How deep it actually goes is still unmeasured; nobody walked
 to the end, and unlike the recent feed nothing here says where it is.
 
-### Its ordering is proved, not assumed
+### Its ordering is evidenced, not assumed — and the evidence has a known ceiling
 
 *Captured 2026-08-09, and re-derivable from disk.* This tab has no dates of its own, so it was
 checked against one that has. The **six title events** across pages 1 and 2 — page 1 rows 7 and 8,
@@ -96,14 +96,15 @@ dated and which that page proves reverse-chronological from its own 229 dates:
 | 5 | 2026/08/02頃 | RAGING FIRE | p2 row 8 |
 | 6 | 2026/08/02頃 | ENDLESS PARTY TIME | p2 row 9 |
 
-**Six for six, in order, and the agreement survives the page boundary.** So `history_mynews.php` is
-**newest-first**, and the page break is not a re-sort.
-
-Read the strength of that honestly. The dates separate the six into only *two* groups (08/04 and
-08/02), so what the dates alone prove is that the 08/04 pair precedes the 08/02 four. The order
-*within* the 08/02 group matches `gettitle`'s exactly, which two independently-ordered feeds would
-manage once in 24 — strong, but it is two feeds agreeing rather than either being checked against a
-clock.
+**Six for six, in order, and the agreement survives the page boundary — but the dates behind it form
+only two groups.** So `history_mynews.php` is **newest-first** on strong evidence, and the page break
+is not a re-sort. The bare "6 for 6" is the part that travels badly, so read the strength here rather
+than quoting the score: the dates separate the six into only *two* groups (08/04 ×2 and 08/02 ×4),
+so what the dates alone prove is that the 08/04 pair precedes the 08/02 four. The order *within* the
+08/02 group matches `gettitle`'s exactly, which two independently-ordered feeds would manage once in
+24 — strong, but it is two feeds agreeing rather than either being checked against a clock. **This is
+not the peer of `history_gettitle.php`'s own 229-row proof**, and anywhere it is restated as simply
+"proved" is overstating it.
 
 **What it does not settle:** only title events could be cross-dated. Nothing independently dates a
 自己ベスト更新 row — the recent feed carries no dates and no one read the update timestamps off the
@@ -254,7 +255,7 @@ middle**:
 
 | Image | This page | Compare `crown_large_<N>` | Footing |
 |---|---|---|---|
-| `crown_01_640.png` | no crown — **played, not cleared** | `crown_large_0` — no crown | **observed 2026-08-09**, twice, both with a clear count of zero |
+| `crown_01_640.png` | no crown — **played, not cleared** | `crown_large_0` — no crown | **observed 2026-08-09**, **three** rows, all with a clear count of zero |
 | `crown_02_640.png` | **gold** | `crown_large_1` — silver | verified against captured pages |
 | `crown_03_640.png` | **silver** | `crown_large_2` — gold | verified against captured pages |
 | `crown_04_640.png` | donderful | `crown_large_3` — donderful | **never observed** — icon art only |
@@ -308,7 +309,7 @@ no longer an icon file either. That firms one end of the comparison and leaves t
 was: no recent-plays row has ever carried `crown_04`. Average non-black/non-white RGB was compared
 pixel-wise for the middle pair (`crown_02` (218,190,58) against `crown_large_2` (227,198,58);
 `crown_03` (164,196,196) against `crown_large_1` (171,205,205)) — see
-`ai-context/reference/crown-icons/`. `crown_01` no longer rests on elimination — see the two rows above. A donderful player's
+`ai-context/reference/crown-icons/`. `crown_01` no longer rests on elimination — see the **three** rows tabulated above. A donderful player's
 recent-plays page would settle `crown_04`, which is now the only unobserved one of the four.
 
 A parser that reuses the detail numbering here reports every clear as a full combo and back,
@@ -417,7 +418,10 @@ and then binary-searched 50 / 100 / 150 / 200 / 201 … 300.
   `<a href="history_recent_score.php?page=N+1" rel="next">もっと見る</a>`. Page 200 is a full page.
 - **`page=201` and everything beyond it is silently clamped to page 1.** Seventeen values were tried
   (201–205, 212, 215–218, 227, 231, 233, 235, 236, 260, 300) and **all seventeen returned page 1's
-  27,745 characters byte for byte**. So this feed clamps exactly as
+  27,745 characters**, identical apart from the per-response GTM `nonce` — which is fixed-width, so
+  the length matched every time ([page map](Page-Map)). *(This read "byte for byte", which cannot be
+  literally true of a page carrying a per-response token, and the same 27,745 is a **character**
+  count, not a byte count — see the size figure below.)* So this feed clamps exactly as
   [`rank_detail.php`](Reading-Dan-and-Rankings) and `history_mynews.php` do, and the same rule
   follows: **you cannot find the end by overshooting** — you find it by noticing you are back on
   page 1.
@@ -425,6 +429,12 @@ and then binary-searched 50 / 100 / 150 / 200 / 201 … 300.
   **28 KB and one request per five charts**. (*Recomputed 2026-08-09*: this said "26.8–27.5 KB",
   which no capture matches under either convention; `reference/exploration-2026-08-09-batchA.md`
   carries the same wrong figure.)
+  **Do not confuse this with the 27,745 *characters* above.** The pages are UTF-8 with Japanese in
+  them, so a page is several hundred bytes larger than it is long, and "~27 KB" is what you get by
+  reading the character count as a byte count. *(Re-derived 2026-08-09 across all 13 recent-feed
+  captures: min 28,159, max 28,519. The "~27 KB" figure had survived this file's own recomputation in
+  four other places — later in this page, [fetch safety](Fetch-Safety), [data model](Data-Model) and
+  the skill's `contracts.md` — and all four now read 28.)*
 
 **So the feed is bounded, at 200 pages × 5 rows = 1000 charts.** That replaces this section's old
 claim that it "was still going at page 30", which was true of the walk and not of the feed.
@@ -457,7 +467,7 @@ sensible sync; it is a bound, not a plan.
   one page replaces eight genre lists and several detail pages. Where the last five plays are not
   enough, page back — each further page is another five at the same fidelity, and a sync that has
   been away a while can walk pages until it meets something it already knows, instead of falling
-  back to the genre lists. **The measured price is one request and ~27 KB per five charts**, and
+  back to the genre lists. **The measured price is one request and ~28 KB per five charts**, and
   **the feed ends at page 200 — 1000 charts** — so the walk is bounded by what the client already
   knows, or by that ceiling, whichever comes first.
 - The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
@@ -470,8 +480,8 @@ sensible sync; it is a bound, not a plan.
 
 ## Still open
 
-- What `crown_04` looks like in a served row. (`crown_01` was **settled 2026-08-09** — two rows,
-  both played with a clear count of zero; see above.)
+- What `crown_04` looks like in a served row. (`crown_01` was **settled 2026-08-09** — **three**
+  rows, all played with a clear count of zero; see above. `crown_04` is 0 of 65 rows.)
 - What the サポート譜面 cell holds when the option is on.
 - **Whether `history_recent_score.php`'s 1000 rows are a site cap or this account's whole history.**
   Where the feed *ends* is settled — page 200, and `page=201` clamps to page 1 (above). What 200×5
@@ -541,8 +551,10 @@ So at least one of three things is false: ニュース is newest-first, the rece
 or the two recent captures are one contiguous window.
 
 **One of the three has since been removed, and it was not the one the contradiction needed.**
-`history_mynews.php` **is** newest-first — proved 2026-08-09 against `history_gettitle.php`'s dates,
-[above](#its-ordering-is-proved-not-assumed) — so the doubt now sits entirely on the other two: the
+`history_mynews.php` **is** newest-first — strongly evidenced 2026-08-09 against
+`history_gettitle.php`'s dates, with the ceiling on that evidence set out
+[above](#its-ordering-is-evidenced-not-assumed--and-the-evidence-has-a-known-ceiling) — so the doubt
+now sits mostly on the other two: the
 recent feed's order (corroborated, never proved) and whether its two page captures were one
 contiguous window (they were taken about two hours apart). **The contradiction itself is unchanged**:
 `history_mynews.php` was re-fetched that day and its page 1 is content-identical to the earlier

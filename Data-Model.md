@@ -147,10 +147,12 @@ shape — and its pager links `history_recent_score.php?page=3`. Page 1's pager 
 
 **How far back it goes is now settled: the last real page is 200, and `page=201` clamps to page 1.**
 *Executed 2026-08-09.* Every page fetched from 1 to 200 returned five rows and a live `rel="next"`;
-seventeen values from 201 to 300 all returned page 1 byte for byte. So the feed holds **1000 charts**
+seventeen values from 201 to 300 all returned page 1, identical apart from the per-response GTM
+`nonce` (which is fixed-width, so the length matched every time). So the feed holds **1000 charts**
 and no more. (This paragraph previously said "at least 150, no end found, still going at page 30",
-which was true of the walk rather than of the feed.) The measured price is one request and ~27 KB per
-five charts ([reading: history](Reading-History)).
+which was true of the walk rather than of the feed; it also said "byte for byte", which cannot be
+literally true of a page carrying a per-response token.) The measured price is one request and
+~28 KB per five charts ([reading: history](Reading-History)).
 
 **Whether 1000 is a cap or this account's whole history is not settled** — the score list holds ~1,181
 crowned charts, so the feed is short of it, which is suggestive and is not proof. Either way the model
@@ -196,11 +198,15 @@ its dated rows are non-increasing in document order — but that is the tab that
 supports newest-first there is positional drift across three page-1 captures (one chart moved from
 position 1 to position 37 in two weeks) plus the user's own testimony. That is *testimony and
 corroboration*, explicitly weaker than the `gettitle` result, and it does not exclude the finer rule
-"ordered by the most recent play *of that chart*, ties arbitrary". `history_mynews.php` **is** now
-proved newest-first as well — 2026-08-09, its six title events matched against `gettitle`'s six
-newest dated rows, in order and across a page boundary — so of the two feeds only this one's order
-is still unproved, and the contradiction between them now rests entirely on best-score rows, which
-nothing can date. Two captures of both tabs back to back with a known play in between remains the
+"ordered by the most recent play *of that chart*, ties arbitrary". `history_mynews.php` is now
+**strongly evidenced** as newest-first — 2026-08-09, its six title events matched against
+`gettitle`'s six newest dated rows, in order and across a page boundary. Read that at its real
+strength: those six dates fall into only **two** groups (08/04 ×2, 08/02 ×4), so the dates alone
+establish that the pair precedes the four; the exact agreement *within* the four is two feeds
+agreeing rather than either being checked against a clock (1 chance in 24 if they were independent).
+Strong, but not the same thing as `gettitle`'s own 229-row proof. So of the two feeds only this one's
+order is even close to settled, and the contradiction between them now rests entirely on best-score
+rows, which nothing can date. Two captures of both tabs back to back with a known play in between remains the
 experiment that would settle it ([reading: history](Reading-History)).
 
 So "order of one array" is the most the model *can* carry, and it is probably the right order. Prefer
