@@ -203,7 +203,7 @@ form: the first and last rows below are both tokens outside one. Counted across 
 | `friend_wait_list.php` (1 row) | 1 |
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
 | `user_profile.php` | 2 |
-| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all five error shells | 0 |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all seven error shells | 0 |
 | **another player's** `score_list.php?…&taiko_no=T` | **1** — the counterexample |
 
 That last row is the exception to the rule the table is built on. A score list you are merely looking
