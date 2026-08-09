@@ -88,19 +88,13 @@ friend and competition ones stay unexecuted on purpose: they affect other people
 
 ## Reading
 
-- **The residual 3 in the profile panel's crown counts.** The panel's scope is settled — it counts
-  levels 4 and 5 together, and the old "no level slice reconciles them" claim was an artefact of
-  summing the eight genre pages without de-duplicating the 195 multi-genre songs
-  ([profile](Reading-Profile-and-MyDon)). What is left is small and stubborn: de-duplicated by
-  `(song_no, level)`, the score lists give silver 471 and Σ ranks 886 where the same day's panel
-  gives 468 and 883. Gold and donderful match exactly, and so do five of the seven rank buckets; the
-  entire excess is **3 silver charts, two in rank bucket 4 and one in bucket 5**. Tested and
-  rejected: the three songs added since the July snapshot (1497, 1498, 1514 — all uncrowned), and a
-  per-song rather than per-chart rule for ura (33 songs are silver at both levels, not 3). Still
-  worth testing: delisted songs counted on one side only, or a stale server-side aggregate that only
-  the ↻ refresh updates. Settle it by refreshing and re-reading both, then by checking whether the
-  panel moves when a single new crown is earned.
-  → [Friends and players](Friends-and-Players), [Profile](Reading-Profile-and-MyDon)
+- **Whether a score list with `double_song_disp=0` omits the 双打 songs entirely.** The panel's
+  scope is now settled — levels 4 and 5, 双打 excluded, exact on all ten figures
+  ([profile](Reading-Profile-and-MyDon)) — but only on an account that has the setting *on*. The
+  claim that an account at the default never sees these songs at all, and so reconciles trivially,
+  is inference from the setting's help text and nothing else. One capture of a genre list from such
+  an account settles it. → [Reading: score list](Reading-Score-List),
+  [Profile](Reading-Profile-and-MyDon)
 - **Whether `crown_button_gold_0` exists at all.** This page used to assert it beside `played_0`.
   `played_0` is real — 18 rows across the eight genre lists — while `gold_0` did not occur once in
   the original sweep of 11,564 charts across two accounts. Note that only **6,368** of that sweep is
@@ -256,6 +250,13 @@ friend and competition ones stay unexecuted on purpose: they affect other people
   result codes, but it says what the site *would* send, not what the server *answers*. It can also be
   a step behind the server: the title handler's field is `newTitle`, while an older note said
   `setTitle`, and only executing it settled that.
+- **A reconciliation, but only one that cannot cancel.** The profile panel's residual survived
+  months because the identity used to check it — Σ ranks minus Σ crowns — is blind to exactly the
+  thing that was wrong: a 双打 chart carries both a crown and a rank, so omitting one subtracts from
+  both sides and the identity still balances. It was found by comparing the two sides *separately*,
+  bucket by bucket, until the leftover had a shape (3 silver: 2 in bucket 4, 1 in bucket 5) specific
+  enough to name a cause. **An identity that balances proves the errors cancelled, not that there
+  were none** — prefer a per-bucket comparison to a summed one whenever the summed one is available.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
   because it changes a real account. Eight areas have been done: the refresh, the favourite folder,
   the costume, the title, the **title parts**, the settings, the rename, and 大好きな曲. Each was

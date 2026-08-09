@@ -186,12 +186,13 @@ any relationship. What a *followed* player's profile adds, if anything, is unobs
 A rank count of `0` is ordinary: the sampled player's `best_rank_score_2`, `_3` and `_4` all read
 `0` while `_7` and `_8` were in the hundreds.
 
-**The panel counts おに and 裏おに only** — levels 4 and 5 together, not the whole account. An earlier
-version of this paragraph said no level slice reconciled the numbers; that was wrong, and the reason
-is worth knowing: the comparison had been made by summing the eight genre pages, which double-counts
-the 195 songs that sit in more than one genre. De-duplicated by chart, the scope is not in doubt.
-The measurement, and the small residual that survives it, are on
-[profile and My Don](Reading-Profile-and-MyDon).
+**The panel counts おに and 裏おに only, minus 双打** — levels 4 and 5 together, not the whole
+account, and with double-play charts left out. An earlier version of this paragraph said no level
+slice reconciled the numbers; that was wrong twice over, and both reasons are worth knowing: the
+comparison had been made by summing the eight genre pages, which double-counts the 195 songs sitting
+in more than one genre, and the 3-chart residual that survived that fix was the account's crowned
+双打 charts. De-duplicated by chart and with 双打 excluded, the match is exact on all ten figures.
+The measurement is on [profile and My Don](Reading-Profile-and-MyDon).
 
 The sampled player's panel says 67 / 910 / 303 (silver / gold / donderful), and their rank buckets
 sum to 1280 — exactly equal to their crown total of 1280, because they have no played-but-uncleared

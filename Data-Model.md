@@ -346,12 +346,13 @@ side of 4+5, and the measurement is on [profile and My Don](Reading-Profile-and-
 
 The excuse this page offered for the disagreement — "fewer genres synced, an interrupted run" — is
 refuted. All eight genre lists of the verified account are on disk, read the same day as the panel
-they were compared against. De-duplicated by `(song_no, level)`, levels 4+5 give silver 471 /
-gold 320 / donderful 0 and Σ ranks 886, against the panel's 468 / 320 / 0 and 883. Gold and
-donderful match exactly and five of the seven rank buckets match exactly, while level-4-only and
-all-levels miss by far more — silver by 107 and 84, the rank sums by 173 and 101, gold by 28 and 12 — so the scope is not in doubt, and **the residual 3 is still
-unexplained** and must not be rounded away. The old "no level slice reconciles" finding came from
-summing the eight pages *without* de-duplicating the 195 songs that sit in more than one genre.
+they were compared against. De-duplicated by `(song_no, level)` **and with 双打 charts excluded**,
+levels 4+5 give silver 468 / gold 320 / donderful 0 and Σ ranks 883 — **equal to the panel on all
+ten figures**, three crown counts and seven rank buckets, with no residual. Level-4-only and
+all-levels miss by far more — the rank sums by 173 and 101 — so the scope is not in doubt. The old
+"no level slice reconciles" finding came from summing the eight pages *without* de-duplicating the
+195 songs that sit in more than one genre; the 3-chart residual that survived that fix was the
+account's three crowned 双打 charts, which the site excludes from the panel by design.
 
 A second thing that panel settles, and the model has to respect it: **rank counts and crown counts
 count different populations.** For any account,
