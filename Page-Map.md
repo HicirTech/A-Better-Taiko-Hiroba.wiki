@@ -48,16 +48,16 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required**. At `rank=2` it carries no banner at all and lists the same 181 songs as `rank=1` | capture ×2 (`rank=1`, `rank=2`; the bare-parameter error too) |
 | Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=<1-47>` and `&page=N` | The actual table: position, name, score. The three inbound and outbound shapes differ and none is a superset: `rank_list.php`'s links carry `taiko_no` and **no** `area`; `score_detail.php`'s link carries `taiko_no` **and** `area=0`; the page's own tab and paging links carry `area` and **drop** `taiko_no`. *Captured*, counted across the ranking captures and the score-detail ones | capture ×16 — all three `rank` values, a last page, an over-range `page`, an over-range `area`, and a chart with no table |
 | Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
-| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, **14**, 15; plus 16, 19 and bare as errors) |
-| History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
+| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page — **all four probed**, not two | capture (dan 1, 9, **14**, 15; plus **16, 17, 18, 19** and bare as errors) |
+| History — news | `history_mynews.php[?page=N]` | Recent events as sentences, **ten to a page**; paginates, and an over-range `page` clamps to page 1 | capture ×4 — pages 1 (×2), 2, and `page=99999` (which is page 1 again) |
 | History — titles | `history_gettitle.php` | Titles obtained, with approximate dates | capture (08-09) |
-| History — songs | `history_recent_score.php[?page=N]` | Recently played songs with count blocks; paginated, five to a page | capture ×12 — pages 1 (three dates), 2–10 and **30**; every one five rows with a live `rel="next"` |
+| History — songs | `history_recent_score.php[?page=N]` | Recently played songs with count blocks; paginated, five to a page. **The last real page is 200**; `page≥201` clamps to page 1 | capture ×13 — pages 1 (three dates), 2–10, **30** and **50**; every one five rows with a live `rel="next"` |
 | Rewards menu | `reward_top.php` | Links to the five catalogues. The only reward page with no ↻ | capture |
-| Rewards | `reward_kisekae.php[?type=2..5]`, `reward_title.php?type=0\|1`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained | capture ×6 |
-| Other player | `user_profile.php?taiko_no=T` | Another card's public page — or a short 非公開 page if they closed it | capture ×7 (four open, three closed; 2026-08-09) |
+| Rewards | `reward_kisekae.php[?type=1..5]`, `reward_title.php?type=0\|1`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained. **`reward_kisekae.php?type=1` is the bare page** (*executed*: identical response) | capture ×7 |
+| Other player | `user_profile.php?taiko_no=T` | Another card's public page — or a short 非公開 page if they closed it | capture ×19 (eleven open, eight closed; 2026-08-09) |
 | Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers | capture ×3 |
 | Block list | `mypage_block_list.php` | Blocked players (the captured one is empty) | capture |
-| Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` | capture (a results page) |
+| Player search | `user_search.php[?exec=1&…&page=N]` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec`. **20 rows a page**; the only page link is "next" and it **drops `friend_id`**; an over-range `page` clamps to page 1; a search with no filter at all returns no result section | capture ×9 — `dan_id` ×2 pages, `area_id` ×3, an over-range page, and three no-filter pages; plus ×5 exact-number searches under `other-player/` |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters — see [Competitions and challenges](Competitions-and-Challenges) | capture ×3 (08-09) |
 | Challenge form | `challenge_form.php` | Send a challenge letter. Linked from `compe_top.php`'s 挑戦状を送る button | live (read once, no capture) |
 | Competition create form | `compe_form.php` | Where `compe_top.php`'s 大会を作る button sends you, after three client-side checks | linked (never opened) |
@@ -72,7 +72,7 @@ no `#login_form` — with **four** known bodies:
 | Message | Means | Triggered by | Evidence |
 |---|---|---|---|
 | `パラメータが不正です。` | a missing or invalid parameter | `rank_list.php` without `taiko_no`, `dan_detail.php` bare, `campaign_top.php` bare | capture ×3 |
-| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `?dan=19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×4 + live (`mypage_comment.php` is the live one) |
+| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `17` / `18` / `19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×6 + live (`mypage_comment.php` is the live one) |
 | `リクエストされたページは存在しません` (no trailing `。`) | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
 | `※プロフィール非公開のため閲覧できません` | that player has their profile closed | `score_detail.php?taiko_no=<a player whose `open_status` is closed>` | capture, 2026-08-09 |
 
@@ -104,10 +104,52 @@ happened.
 > the shell site-wide rather than per-page.
 > **A second token varies and it is not the shell either**: the stylesheet carries a deploy stamp
 > (`css/style.css?dt=20260809100000` against `…?dt=20260809180000`), and that is the *only*
-> difference between the `dan_detail.php` pair and the `rank_detail.php` pair of 指定されたページ
-> shells — same message, same 2,331 bytes, different bytes. Discount the nonce **and** the `?dt=`
-> before comparing two captures, or compare the message and the shape instead. *(Re-derived from the
-> eight shell captures 2026-08-09.)*
+> difference between the four `dan_detail.php` shells and the `rank_detail.php` pair of
+> 指定されたページ shells — same message, same 2,331 bytes, different bytes. Discount the nonce **and**
+> the `?dt=` before comparing two captures, or compare the message and the shape instead.
+> *(Re-derived from the **ten** shell captures 2026-08-09: three `パラメータが不正です。` at 2316
+> bytes, six `指定されたページは存在しません。` at 2331, one `※プロフィール非公開…` at 2343.)*
+
+### The other container: `div#error.contentBox.errorArea`
+
+**A failure detector keyed on the shell is necessary and not sufficient.** The shell above is how the
+site refuses to *route* a request. It has a sibling that this map had never stated as one thing: an
+**in-page notice box** that appears on a page which rendered perfectly well and simply has nothing to
+show. It is a different element in a different place, and the shell detector sails straight past it.
+
+```html
+<div id="error" class="contentBox errorArea">
+  <img src="image/sp/640/caution_640.png" …> <the message></div><!-- #error -->
+```
+
+Recounted across the whole capture corpus, **seven** distinct messages ride in it:
+
+| Message | Where | Captures |
+|---|---|---|
+| `ランキングデータがありません` | `rank_detail.php` with a table that has no rows — **new 2026-08-09** | 4 |
+| `1文字以上、または検索条件をどれかひとつ入れてドン！` | `user_search.php?exec=1` with every filter empty | 3 |
+| `検索結果に該当するプレイヤーがみつからなかったドン！` | `user_search.php` matching nobody | 2 |
+| `未プレイまたは同期中です。プレイ済みの場合は同期して下さい。` | `score_detail.php` for a chart never played | 1 |
+| `フレンドが登録されていません。` | an empty `friend_list.php` (with `style="border: none;"` on the div) | 1 |
+| `対象者が存在しません。` | an empty `mypage_block_list.php` | 1 |
+| `まだ対戦していないドン！` | an empty `challenge_history.php` | 1 |
+
+Every one of these arrives at **200** with the page's own `<h1>`, tab menu, banners and footer nav
+intact — nothing like `<h1>エラー</h1>` and a bare `<table>`. Some are the site saying "empty", one is
+it saying "your input was wrong", and the ranking one is new enough that nobody was looking for it.
+
+**So a client needs two checks, and they answer different questions.**
+
+| | `<h1>エラー</h1>` shell | `div#error.contentBox.errorArea` |
+|---|---|---|
+| What happened | the request was not served | the page was served and holds nothing |
+| Page furniture | gone — bare `<table>` | intact |
+| How to detect | the shell (heading + bare table + no `#login_form`) | **the absence of the rows you came for** — `ul.rankingDetailArea`, `.friendArea`, `img.crown` |
+| What the message is for | explaining which mistake | explaining why it is empty |
+
+**Detect the empty case on the missing data, not on this container either** — the container is the
+explanation, not the test. `#error` is also emitted **empty** on `mypage_top.php` (three captures,
+class only, no `id`), so its presence alone means nothing at all.
 
 **A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
 404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
@@ -163,19 +205,20 @@ by the browser rather than refused by the server.
 Four more things to keep straight.
 
 **The My Don art is off-host.** Every capture that shows a My Don renders it as
-`src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>"` — 75 `<img>` tags across
-the corpus, and that one URL shape is the only one any of them uses.
+`src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>"` — **331** `<img>` tags
+across the corpus, and that one URL shape is the only one any of them uses.
 
-**The class on those 75 tags is not one class, and mostly there is none.** Counted:
+**The class on those 331 tags is not one class, and mostly there is none.** *Recounted 2026-08-09
+over the widened corpus; these figures were 75 / 56 / 13 / 6 when it was 99 pages.*
 
 | `class` on the `<img>` | Count | Where |
 |---|---|---|
-| *no class attribute at all* | 56 | the search results (20), the three ranking details (10 each), the three score detail pages (1 each), the follower list (2) and the follow list (1). The **friend** list is captured empty and carries none |
-| `newsli icon` | 13 | `history_mynews.php` (10) and the `div#news` block on another player's profile (3) |
-| `customd_mydon` | 6 | my-page (×3 captures), `index.php`, `dan_top.php`, another player's profile |
+| *no class attribute at all* | 250 | every search-result and ranking-table row, the score detail pages, the follower and follow lists. The **friend** list is captured empty and carries none |
+| `newsli icon` | 57 | `history_mynews.php` (10 × 4 captures) and the `div#news` block on the seven other-player profiles that have one (17) |
+| `customd_mydon` | 24 | my-page (×3 captures), `index.php`, `dan_top.php`, and every one of the 19 other-player profiles |
 
 So `img.customd_mydon` finds the *portrait* — the one large render a profile-style page leads with —
-and finds nothing at all on the pages that carry 56 of the 75. Select by the surrounding
+and finds nothing at all on the pages that carry 250 of the 331. Select by the surrounding
 block instead (`.friendMydonImgArea img` on a list row — see
 [Friends and players](Friends-and-Players)), or by `img[src*="kind=mydon"]`, and treat
 `customd_mydon` as one page's decoration rather than the marker.
@@ -200,7 +243,8 @@ and label say has to be read out of the pixels ([Dan and rankings](Reading-Dan-a
 change, so a page's token count tracks how many actions it offers, and a page with nothing to act on
 usually carries none — even when it has a ↻ button. "Roughly", because not every token sits in a
 form: the first and last rows below are both tokens outside one. Counted across the captures
-(`input[name="_tckt"]`, all 99 — **31 of them carry one**, and the table below is by page type):
+(`input[name="_tckt"]`, all 140 — **43 of them carry one** (*recounted 2026-08-09*; it was 31 of 99,
+and the twelve new carriers are all other-player profiles), and the table below is by page type):
 
 | Page | `_tckt` inputs |
 |---|---|
@@ -209,8 +253,8 @@ form: the first and last rows below are both tokens outside one. Counted across 
 | `friend_list.php` (empty list) | **0** |
 | `friend_wait_list.php` (1 row) | 1 |
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
-| `user_profile.php` | **2 on an open profile, 1 on a closed one** — 4 and 3 captures, 7 for 7. The block form (`FriendBlockOn`) is emitted either way; the follow form (`friendFollowOn`) only on the open ones, and its token goes with it. So the count tracks the *player*, not the page. All seven were players this account does not already follow, so what a `friendFollowOff` row does to the count is untested |
-| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all eight error shells | 0 |
+| `user_profile.php` | **2 on an open profile, 1 on a closed one** — *recounted 2026-08-09*, 11 open and 8 closed captures, **19 for 19** (it was 7 for 7). The block form (`FriendBlockOn`) is emitted either way; the follow form (`friendFollowOn`) only on the open ones, and its token goes with it. So the count tracks the *player*, not the page. All 19 were players this account does not already follow, so what a `friendFollowOff` row does to the count is untested |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all **ten** error shells | 0 |
 | **another player's** `score_list.php?…&taiko_no=T` | **1** — the counterexample |
 
 That last row is the exception to the rule the table is built on. A score list you are merely looking
@@ -249,14 +293,15 @@ Apache 404 — the response is on record now, not a live-session recollection. S
 
 Where the endpoints and their fields are declared. **Ten** files are saved under
 `reference/site-js/`, all of them `js/corner/*`. Two further site-written scripts are loaded by
-captured pages and have never been fetched: `js/common.js` (**91 of the 99** captures — everything but
-the eight error-shell pages) and `js/corner/other_faq.js` (one page). Everything else the captures load is a
-library or a widget rather than a place where a Hiroba endpoint is declared, which is why none of it
-is kept. That is the whole remainder, **re-counted over all 99 on 2026-08-09**:
-`js/jquery-3.6.3.min.js` (99), the off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` (99),
-the off-host and conditionally-loaded `ie7-js …/IE9.js` (99) — those three are on *every* capture,
-error shells included — then `js/jquery/jquery.autopager-1.0.0.min.js` (20),
-`js/jquery/jquery-ui.min.js` (19), `js/jquery/jquery.cookie.js` (13, and only ever on
+captured pages and have never been fetched: `js/common.js` (**130 of the 140** captures — everything
+but the ten error-shell pages) and `js/corner/other_faq.js` (one page). Everything else the captures
+load is a library or a widget rather than a place where a Hiroba endpoint is declared, which is why
+none of it is kept. That is the whole remainder, **re-counted over all 140 on 2026-08-09** (the
+previous figures were over 99):
+`js/jquery-3.6.3.min.js` (140), the off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js`
+(140), the off-host and conditionally-loaded `ie7-js …/IE9.js` (140) — those three are on *every*
+capture, error shells included — then `js/jquery/jquery.autopager-1.0.0.min.js` (37),
+`js/jquery/jquery-ui.min.js` (23), `js/jquery/jquery.cookie.js` (13, and only ever on
 `score_list.php` and `rank_list.php`), `js/jquery.touchSwipe.min.js` (1) and
 `film_roll_0.1.16/jquery.film_roll.min.js` (1) — the last two only on `index.php`.
 
@@ -275,14 +320,15 @@ error shells included — then `js/jquery/jquery.autopager-1.0.0.min.js` (20),
 | `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
 | `js/common.js` | Shared helpers, loaded by every content page | **no** |
 
-`logout.js` is loaded by **87 of the 99** captures. The **twelve** without it: `index.php`, which
+`logout.js` is loaded by **125 of the 140** captures. The **fifteen** without it: `index.php`, which
 inlines the identical `confirm('ひろばを出ますか？')` as an `onclick` instead; `other_faq.php`, which
 loads `other_faq.js` and nothing else from `js/corner/`; `login_select.php`, captured 2026-08-09,
-which loads no `js/corner/*` because you are not inside the card session yet; and the **eight**
-error-shell captures plus the logged-out page, which load no `js/corner/*` at all.
-(`campaign_top.php` is one of the eight — the only capture of it is its bare-parameter error.)
-*Re-derived over the 99-page corpus on 2026-08-09; the previous figures were 51 of 59 and a
-list of eight, taken before the corpus grew.*
+which loads no `js/corner/*` because you are not inside the card session yet; and the **ten**
+error-shell captures plus the **two** logged-out captures, which load no `js/corner/*` at all.
+(`campaign_top.php` is one of the ten — the only capture of it is its bare-parameter error.)
+*Re-derived over the 140-page corpus on 2026-08-09; the previous figures were 87 of 99 with a list of
+twelve, and 51 of 59 with a list of eight before that. **This list is the reason to re-derive rather
+than to annotate**: it is an exception list, so a growing corpus does not merely scale it.*
 
 ## Query parameters that matter
 
@@ -295,23 +341,37 @@ list of eight, taken before the corpus grew.*
 - `dan` — 1–19, 五級 through 達人; only 1–15 have a detail page.
 - `type` — the catalogue tab. `reward_kisekae.php` was captured bare and links `?type=2` あたま,
   `?type=3` からだ, `?type=4` メイク, `?type=5` ぷちキャラ — the four tabs it is *not* showing. The
-  bare page is the きぐるみ tab, which is slot 1 in the costume form's own order, so `?type=1` is the
-  obvious spelling; that value has not been requested. `reward_title.php?type=0` is 称号 and `?type=1` is 称号パーツ,
-  both captured.
+  bare page is the きぐるみ tab, slot 1 in the costume form's own order, and **`?type=1` has now been
+  requested and returns exactly that page** (*executed 2026-08-09*: identical line for line once the
+  GTM `nonce` and the `?dt=` stamp are discounted). `type=0`, `type=6` and an empty `type=` are still
+  untried. `reward_title.php?type=0` is 称号 and `?type=1` is 称号パーツ, both captured.
 - `order_type` — the friend lists' sort.
 - `campaign_id` — required by `campaign_top.php`.
 - `session_flg=1` — marks a return from the song picker; it stages state rather than reading it.
 - `page` — 1-based pagination. Used by `history_recent_score.php`, `history_mynews.php`,
   `rank_detail.php` and `user_search.php`, and by nothing else in the captures. `score_list.php` has
-  no pagination at all. **`rank_detail.php` clamps an over-range `page`** — `page=99` on a four-row
-  table came back byte-identical to `page=1` — so overshooting never signals the end; read the right
-  arrow's missing `<a>` ([dan and rankings](Reading-Dan-and-Rankings)). Whether
-  `history_recent_score.php` clamps too is untested; it was walked to page 30 and was still going.
+  no pagination at all.
+
+  **An over-range `page` is silently clamped to page 1 on all four**, which is now measured rather
+  than assumed of one endpoint: `rank_detail.php?page=99` on a four-row table, `user_search.php`
+  `page=9999`, `history_mynews.php` `page=99999`, and `history_recent_score.php` at seventeen
+  separate values from 201 to 300 — every one byte-identical to that endpoint's page 1 apart from the
+  GTM `nonce` (*executed 2026-08-09* for the last three). **So overshooting never signals the end
+  anywhere on this site.** Four endpoints is enough to call it the site's convention and not enough to
+  call it universal; treat an unmeasured fifth as probably the same and check it.
+
+  How you *do* find the end differs per endpoint, and only one of the four announces it: the ranking
+  pager's right arrow `<li>` emits no `<a>` ([dan and rankings](Reading-Dan-and-Rankings)); the recent
+  feed just stops after page **200** with no marker at all; `history_mynews.php`'s and
+  `user_search.php`'s last pages have never been reached.
 - `area` — the **prefecture** on `rank_detail.php` (and echoed onto `score_detail.php` links). Every
   capture before 2026-08-09 had it as `0`; it is now known to be **caller-controlled, 1–47**, with
   `area=0` meaning "resolve mine" — the server rewrites it into every link on the response — and
   `area=48` answering the error shell. **It is not a JIS code**: the banner art names the prefecture,
-  and `26` is 東京都 while `13` is 鹿児島県. Any prefecture's table is readable by any account.
+  and `26` is 東京都 while `13` is 鹿児島県. **The full 47-id map is now on disk and is the same one
+  `user_search.php`'s `area_id` uses** — table on
+  [dan and rankings](Reading-Dan-and-Rankings#the-whole-area-numbering-from-a-capture-we-already-had).
+  Any prefecture's table is readable by any account.
 - `fav` — `1` or `2`, the きせかえタンス preset slot. On `ajax/mypage_kisekae_favorite_save.php` it
   says which slot to write; on `mypage_kisekae.php?fav=N` it **applies** that slot to the Don, which
   makes that GET state-changing. Two slots exist and no third value has been tried.

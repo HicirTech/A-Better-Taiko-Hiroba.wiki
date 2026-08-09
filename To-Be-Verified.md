@@ -118,22 +118,39 @@ affect other people.
   ranks 2–8 because that is what the profile panel's `best_rank_score_*` divs run to, but the crown
   filename allows any digit and neither `_1` nor `_9` has ever been served. Same corpus, same
   caveat as above. → [Reading: score list](Reading-Score-List)
-- **Where `history_recent_score.php` ends.** *Narrowed 2026-08-09, and the narrowing is the answer to
-  the sync question this entry existed for.* Pages 3–10 and page 30 were fetched; **every one
-  returned five rows and a live `rel="next"`**, so the feed reaches at least 150 charts, at a
-  measured **one request and ~27 KB per five charts**. The walk was stopped at 30 by a cap set in
-  advance — **nothing on page 30 said stop** — so what the last page looks like, and whether an
-  over-range `page` clamps the way `rank_detail.php` does, is unknown.
+- **Whether `history_recent_score.php`'s 1000 rows are a site cap.** *Where the feed ends is now
+  settled* — page **200** is the last real page, `page=201` and everything beyond clamps to page 1,
+  and seventeen over-range values were tried (*executed 2026-08-09*). What is not settled is what
+  200 × 5 = 1000 **means**. This account's score list holds ~1,181 crowned charts, so the feed stops
+  short of its own history, which is what a cap looks like — but a round number is a smell, not a
+  measurement, and "the last 1000 plays" and "this account's indexed history happens to end here"
+  predict the same observation. **Settling it needs a second account with a materially different play
+  count.** Related and also open: page 200 is a *full* page with a live `rel="next"`, so nobody has
+  seen a partial final page, and the feed may have no end marker at all.
   → [Reading: history](Reading-History)
+- **How deep `history_mynews.php` goes.** Ten rows a page, pages 1 and 2 captured, `page=99999`
+  clamps to page 1 (*executed 2026-08-09*) — so, as everywhere else on this site, **overshooting
+  cannot find the end**. It has to be walked, and nobody has. Its rows carry no dates and no ids, so
+  a walker has nothing but page numbers to hold on to. → [Reading: history](Reading-History)
+- **Where `user_search.php`'s results end.** 20 rows a page and `page=9999` clamps to page 1
+  (*executed 2026-08-09*), so the same problem: the last page has never been reached, and whether it
+  signals itself the way the ranking pager does — an arrow `<li>` with no `<a>` — or simply stops
+  emitting a next link is unobserved. Also unprobed: all four values of `friend_id`.
+  → [Friends and players](Friends-and-Players)
 - **`history_recent_score.php`'s row order — and it can never be settled from a capture of that
   page.** *Narrowed 2026-08-09.* `history_gettitle.php` **is** now proved reverse-chronological from
   its own 229 dated rows. The recent feed carries no date and no ordinal, so only outside evidence
   can speak to it: positional drift across three page-1 captures (one chart moved from position 1 to
   37 in two weeks) plus the user's own testimony, which together are *corroboration*, not proof, and
-  do not exclude the finer rule "ordered by the most recent play of that chart, ties arbitrary". The
-  two feeds also still contradict each other on four shared events, and **`history_mynews.php` was
-  not re-fetched**, so the experiment that would settle it — two captures of both tabs back to back
-  with a known play in between — is still outstanding.
+  do not exclude the finer rule "ordered by the most recent play of that chart, ties arbitrary".
+
+  *Narrowed again 2026-08-09, on the other side.* **`history_mynews.php` is now proved newest-first**
+  — its six title events across pages 1 and 2 match `history_gettitle.php`'s six newest dated rows in
+  exact order, across the page boundary, 6 for 6 — so of the three things that could have been false
+  when these two feeds contradicted each other, one has been eliminated and it was not the recent
+  feed's. The contradiction stands on four shared **best-score** events, which is the one kind of
+  ニュース row nothing can date independently. The experiment that would settle it — two captures of
+  both tabs back to back with a known play in between — is still outstanding.
   → [Reading: history](Reading-History), [Data model](Data-Model)
 - **A named rank on a my-page label cannot be read yet.** Plates are fine at every rank — their
   templates were measured from unstamped plates, which are fetchable for any dan on any account —
@@ -143,30 +160,36 @@ affect other people.
   十段, and `rank_list.php` shows no taiko numbers. One such account's label closes the gap; until
   then the reader refuses those labels rather than guessing, and the board still answers the
   question a plate at a time. → [Dan and rankings](Reading-Dan-and-Rankings)
-- **Why 玄人–達人 (16–19) have no `dan_detail.php` page** while the numbered dan do.
-  → [Dan and rankings](Reading-Dan-and-Rankings)
+- **Why 玄人–達人 (16–19) have no `dan_detail.php` page** while the numbered dan do. *That they have
+  none is now four probes rather than two* — `dan=17` and `dan=18` were executed 2026-08-09 and
+  answer the same `指定されたページは存在しません。` shell as 16 and 19. Why remains unknown, and
+  nobody has probed outside 16–19 either. → [Dan and rankings](Reading-Dan-and-Rankings)
 - **What the dan board renders for an *earned* named rank.** On an account that has not earned
   them, panels 16–19 are static `dani_plate_16..19_no_640.png` (the `_no` art) rather than
   `imgsrc_dani` renders. Presumably the `_no` suffix drops or the panel switches to the endpoint
   once earned — needs an account that holds one. → [Dan and rankings](Reading-Dan-and-Rankings)
-- **Some accounts return no player-search row although their images serve fine.** Three of the
-  sampled players answered `exec=1` searches with nothing while their plates and labels fetched
-  normally — presumably a 公開設定 effect, unverified which setting does it.
-  → [Friends and players](Friends-and-Players)
+- ~~**Some accounts return no player-search row although their images serve fine.**~~ **Settled
+  2026-08-09** and moved to [friends and players](Friends-and-Players): `user_search.php` **excludes
+  players whose profile is closed**. *Executed* — an exact 12-digit search for each of two
+  `※プロフィール非公開` players returns zero rows, while the same search for two open players returns
+  exactly one row each. That is the 公開設定 effect this entry guessed at, now with the mechanism
+  named. It leaves the general rule for clients: **"no search result" does not mean "no such card".**
 - **Reading your own dan as text stays impossible in your own session** (verified 2026-07-26): the
   player search excludes yourself and `user_profile.php` with your own number redirects to my-page.
   One untested route remains: a **second card on the same Bandai Namco ID** searching for the
   first. With the plate reader this is a cross-check, no longer a need.
   → [Dan and rankings](Reading-Dan-and-Rankings)
-- **A ranking table with zero rows.** *Halved 2026-08-09.* The last-page half is settled: a four-row
-  final page emits **both** `li.arrow.left` and `li.arrow.right` and both are **empty**, so the
-  missing `<a>` is the end signal in each direction — and `page=99` comes back byte-identical to
-  `page=1`, so a walker **cannot** find the end by overshooting. What is still unreached is a table
-  with **no** rows: eight probes at the sparsest corners the catalogue allows bottomed out at two
-  rows, and a chart with no table at all (`song_no=1521&level=5`) answers the
-  `指定されたページは存在しません。` shell instead. Whether zero rows renders an empty `ul`, no `ul`,
-  or that shell is unknown, and the 双打 correction closed off the route this entry used to suggest.
+- **Whether one player can appear in two different prefectures' ranking tables.** *New 2026-08-09,
+  and it replaces the 登録県 entry below, which is settled.* This is the experiment that separates
+  "登録県 is a property of the **player**" from "…of the **score**", and nothing captured touches it.
+  Settling it means picking a player out of one prefecture's table and looking for the same taiko
+  number in another's — cheap, read-only, and it needs a chart popular enough to appear widely.
   → [Dan and rankings](Reading-Dan-and-Rankings)
+- **Whether `reward_kisekae.php` accepts `type=0`, `type=6` or an empty `type=`.** `?type=1` was
+  executed 2026-08-09 and turned out to be the bare page, so the slot space is known to *include*
+  1–5; nothing has been asked outside it, and "1–5 is the whole range" is currently an assumption
+  about a five-slot costume form rather than a measurement of the endpoint.
+  → [Rewards and unlocks](Reading-Rewards)
 - **What an account with *no* registered prefecture gets from `rank=2`.** *The table itself is now
   captured* — `#rank` is `2`, the banner is one image per prefecture, `area=0` is rewritten by the
   server to the caller's own, `area` is caller-controlled over 1–47 and is **not** a JIS code. None of
@@ -174,11 +197,18 @@ affect other people.
   prefecture (area 26) despite shipping `area_id=0` in its settings and having no 都道府県 selector,
   so the no-prefecture case could not be produced, and it is not established that such an account
   exists. → [Dan and rankings](Reading-Dan-and-Rankings)
-- **Whether the ranking's 登録県 and a profile's 都道府県 are the same field.** *New 2026-08-09.* Two
-  of the ten players in the 東京都 (area 26) table declare 神奈川県 and 茨城県 on their own
-  `user_profile.php`. So they are two different fields, or one of them is decorative, and nothing
-  captured distinguishes those. It matters to anything that would display a player's region: reading
-  it off the wrong one is silently wrong. → [Dan and rankings](Reading-Dan-and-Rankings)
+- **What makes a search row's `div.friendDanArea` disappear — and whether it is `dan_disp`.** *New
+  2026-08-09.* A player's dan line in `user_search.php` results has three states: a real dan,
+  `段位：段位なし`, and **the element absent altogether** (six to nine rows in every twenty on a
+  prefecture-filtered search). The third is a property of the player, not of the code path — two open
+  dan-less players render it through both the area and keyword paths while a third open dan-less
+  player renders `段位なし`. **`dan_disp` (◆段位表示設定, `0` 表示しない / `1` 表示する) is the only
+  per-player switch that fits, and the link to it is inference from this account's own settings form,
+  not an executed test.** It matters because reading the missing element as "no dan" invents data
+  about a third of a prefecture listing. **Settle it with one write and one read**: set this
+  account's `dan_disp=0`, search for it (from a second card on the same Bandai Namco ID, since the
+  search excludes yourself), set it back. That is a write on a real account, so it needs consent.
+  → [Friends and players](Friends-and-Players), [Settings](Writing-Settings)
 - **What a dan board renders for an account with no dan at all.** One account is the whole sample.
   (The other half of this entry — why `dan_detail.php?dan=15` hides its second and third 課題曲 as
   `？？？` — is **settled**: `dan=14`, equally unearned on the same account, names all three. The
@@ -188,18 +218,16 @@ affect other people.
   shape (`.friendblocklist`, `img.pict_player`, a sibling `input[name=taiko_no]`) is read from the
   page's own JavaScript and has never been seen rendered.
   → [Friends and players](Friends-and-Players)
-- **What an *unset* 大好きな曲 looks like on someone else's page.** Every captured open profile has
-  one set. (The neighbouring question — whether `user_profile.php` omits blocks for a player with
-  成績表示 off — is **answered**: *captured 2026-08-09*, one open player carries a readable profile
-  and a readable score detail and **no `best_rank_score_*` panel at all**. So the panel goes when
-  `disp_achievement` is off, while everything else stays.)
-  → [Friends and players](Friends-and-Players)
-- **The `open_status` values, and whether there is a middle one.** *Narrowed 2026-08-09.* Six players
-  were sampled and split cleanly: three open pages with identity, panel and favourite; three carrying
-  `※プロフィール非公開` and none of those. But the split was read off **one string**, nothing here
-  enumerates the setting's values, and no intermediate state (friends-only, say) has been observed —
-  this account follows none of the six, so what a *friend* of a closed player sees is untested. Only
-  matters for reading *other* players. → [Friends and players](Friends-and-Players)
+- **Which `open_status` value means *open*, and whether the server honours a state the form cannot
+  express.** *The enumeration half of this entry is closed and should never have been open* — the
+  `<select name="open_status">` in this project's own `settings.html` offers exactly two options,
+  `0` 設定しない (default) and `1` 設定する, and [settings](Writing-Settings#profile-fields) has
+  listed them all along. This page asked for them anyway; see the note on
+  [Home](Home) about that class of error. What is genuinely unknown: the labels do not say which
+  value opens the profile, this account cannot read its own profile as others see it, and no
+  intermediate state (friends-only, say) has been observed in 19 sampled players — of whom this
+  account follows none, so **what a *friend* of a closed player sees is still untested**. Only matters
+  for reading *other* players. → [Friends and players](Friends-and-Players)
 - **What the サポート譜面 cell holds when it is on.** The flag exists only on
   `history_recent_score.php`, and every row ever captured has it off — the cell ships
   `blank_640.gif`. So "blank means off" is verified and "non-blank means on" is inference; the image

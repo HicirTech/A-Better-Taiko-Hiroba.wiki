@@ -37,7 +37,7 @@ The names are the same ones used by the `songNameFont<name>` classes on every so
 `genre=N` exactly one tab is `_on`, and it is the name in the row — checked on all eight, and on
 the two `other-player/` pages, which are `kids_on` for genre 3 and `variety_on` for genre 7. The
 **Japanese** column is not. The tab images carry `alt=""`, and **none of the eight Japanese names
-occurs as a genre label anywhere in the 99 captured pages** — the only one that occurs at all is
+occurs as a genre label anywhere in the 140 captured pages** — the only one that occurs at all is
 クラシック, and every occurrence is inside the song title クラシックメドレー. They are the names the
 game itself uses and no capture on disk confirms them; a parser needs the `<name>` suffix, not the
 Japanese, so nothing depends on it.

@@ -6,9 +6,19 @@ statement of **what a write is allowed to set**. Before setting a title or a cos
 you check the target is actually owned — with one caveat for costumes, below, that matters enough to
 change how you use them.
 
-**Captured pages:** `reward-top.html`, `reward-kisekae.html` (`?type=1`), `reward-title.html`,
+**Captured pages:** `reward-top.html`, `reward-kisekae.html` (bare), `reward-kisekae-type1.html`
+(`?type=1`), `reward-title.html`,
 `reward-title-parts.html` (`reward_title.php?type=1`; the tab links back to the titles list as `?type=0`, not bare), `reward-song.html`, `reward-tone.html`,
-`reward-ura.html` — all seven, one account, 2026-08-09, kept as private reference.
+`reward-ura.html` — all eight, one account, 2026-08-09, kept as private reference.
+
+> **`reward_kisekae.php?type=1` is the bare page — now executed, not assumed.** This page used to say
+> both things at once: the capture line called `reward-kisekae.html` "`?type=1`" while the catalogue
+> table below said `?type=1` had never been requested. *Executed 2026-08-09*: `?type=1` was fetched
+> and its body is **line-for-line identical to the bare page** once the per-response GTM `nonce` and
+> the `css/style.css?dt=` deploy stamp are discounted — same 45 `rewardicon` rows, same tab strip
+> linking only `type=2..5`. So slot 1 is the default and the site simply omits its own tab link.
+> **Only `type=1` was tried**: `type=0`, `type=6` and an empty `type=` are still unrequested, so the
+> slot space is known to *include* 1–5 and is not known to stop there.
 
 ## The pages
 
@@ -23,10 +33,11 @@ own (the site's standard footer nav is still below it), with no `type` parameter
 | `reward_tone.php` | Drum tones (the `default_tone_setting` values in [settings](Writing-Settings)) |
 | `reward_ura.php` | Hidden ura charts (隠し裏譜面) |
 
-**None of the seven pages contains `_tckt`, and none contains a `<form>`.** They are read-only, and
+**None of the eight pages contains `_tckt`, and none contains a `<form>`.** They are read-only, and
 there is nothing on them to submit.
 
-The costume catalogue is per slot: `reward_kisekae.php?type=1…5`. Slot 1 renders its own name as
+The costume catalogue is per slot: `reward_kisekae.php?type=1…5`, and **`?type=1` and the bare URL
+are the same response** (*executed 2026-08-09*, see the box above). Slot 1 renders its own name as
 plain text and links the other four, so the tab strip is also the slot list. The mapping to
 `costume_1..5` is confirmed on the My Don page, whose きぐるみ tab writes `#costume_1` and whose
 thumbnails carry `type=1` ([profile and My Don](Reading-Profile-and-MyDon)).
@@ -87,7 +98,7 @@ Two details in that snippet are easy to get wrong:
 
 | Catalogue | Rows | Owned | Locked | Row `<li>` | Icon class | Item id in the markup |
 |---|---|---|---|---|---|---|
-| `reward_kisekae.php` **bare** (= the きぐるみ tab; `?type=1` was never requested) | 45 | 35 | 10 | `li.clearfix` | `rewardicon` | `cos=<id>` when owned |
+| `reward_kisekae.php` **bare** — and `?type=1`, which is *the same page*, executed (= the きぐるみ tab) | 45 | 35 | 10 | `li.clearfix` | `rewardicon` | `cos=<id>` when owned |
 | `reward_title.php` | **987** | **233** | **754** | `li.clearfix` | `rewardtitleicon` | none |
 | `reward_title.php?type=1` | 3 | 3 | 0 | `li.clearfix` | `rewardtitleicon` | none |
 | `reward_song.php` | 116 | 116 | 0 | bare `li` | `rewardicon` | none |
@@ -106,7 +117,7 @@ tab. A parser that selects `.rewardicon` across all six catalogues silently retu
 titles and parts.
 
 **It is not the largest page on disk.** `reward_title.php` is 404,440 bytes captured;
-`score-list-genre6.html` is 594,498 ([score list](Reading-Score-List)), the largest of the 99
+`score-list-genre6.html` is 594,498 ([score list](Reading-Score-List)), the largest of the 140
 captures. It is still the largest of the reward pages by a wide margin — the next is
 `reward_song.php` at 49,971 — so the caching advice below stands.
 

@@ -241,8 +241,17 @@ captures cannot separate that from "sections need a clear".
 ### Logged out
 
 A logged-out request returns the login page. The reliable marker is **`form#login_form`** — the form
-that submits to `login_process.php`. Of the 99 captured pages on disk, exactly one — the logged-out
-one — carries it, and that is what `parsePage` in `hiroba-dom-parser/parser.ts` tests.
+that submits to `login_process.php`. Of the 140 captured pages on disk, exactly **two** carry it, and
+both are logged-out captures: the original `mypage_top.php` one and
+`score-detail-loggedout-1178-lvl4.html`, a cookie-less `score_detail.php` request that lands on
+`login.php` (*executed 2026-08-09* — see [authentication](Authentication-and-Accounts)). That is what
+`parsePage` in `hiroba-dom-parser/parser.ts` tests, and the second capture is the useful one: it
+shows the marker holds on a **score** page's logged-out answer, which is where a sync will actually
+meet it.
+
+**Another player's score detail is not readable without a session either.** *Executed*: the same
+cookie-less request with `taiko_no=<a public player>&other=1` also lands on `login.php`. So there is
+no anonymous read path to any score page on this site.
 
 An earlier version of this page described a `looksLikeLoginPage` helper comparing content markers
 `songNameTitleScore` / `mydon_area` / `total_score` against `login.php` / バンダイナムコID /

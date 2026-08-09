@@ -34,22 +34,63 @@ A plain GET form; the results come back on the same URL.
 
 | Field | Values |
 |---|---|
-| `keyword` | Donder name or taiko number |
-| `area_id` | 48 options — 指定なし (empty string) plus the 47 prefectures |
+| `keyword` | Donder name or taiko number (`maxlength=12`) |
+| `area_id` | 48 options — 指定なし (empty string) plus the 47 prefectures. **The whole id↔県 map is in this `<select>`**, and it is the same numbering the rankings' `area` uses — table on [dan and rankings](Reading-Dan-and-Rankings#the-whole-area-numbering-from-a-capture-we-already-had) |
 | `dan_id` | 16 options — 指定なし (empty string), 五級…十段 |
-| `friend_id` | `0` any / `1` follows only / `2` followers only / `3` friends only |
+| `friend_id` | `0` any / `1` follows only / `2` followers only / `3` friends only. **None of the four has ever been varied**; every executed search sent `0` or nothing |
 | `exec` | hidden, `1` — **without it the same URL just renders the empty form** |
 
 Verified 2026-07-26 by executing both cases: `exec=1&keyword=<a followed player's taiko number>`
 returns that player's row; the identical query with **your own** taiko number returns nothing —
 **the search excludes yourself**.
 
-**An empty `keyword` with `dan_id` set enumerates players at that dan** — 20 rows a page, paged
-with `page=N`, and each row's avatar links to `user_profile.php?taiko_no=…`, which is where the
-taiko number can be read. Fifteen dan levels therefore open a directory of arbitrary players; it
-is the only listing on the site that does not depend on who you follow. Treat it as other people's
-data and keep any use of it to something the user asked for. `area_id` here is the **prefecture** list, unlike `country_code`
+**An empty `keyword` with `dan_id` or `area_id` set enumerates players** — each row's avatar links to
+`user_profile.php?taiko_no=…`, which is where the taiko number can be read. Fifteen dan levels and
+forty-seven prefectures therefore open a directory of arbitrary players; it is the only listing on
+the site that does not depend on who you follow. Treat it as other people's data and keep any use of
+it to something the user asked for. `area_id` here is the **prefecture** list, unlike `country_code`
 in [settings](Writing-Settings) — a Japanese player has a prefecture, an overseas one has a country.
+
+### Paging, and the three ways a search comes back with nothing
+
+*Executed 2026-08-09* across `dan_id`, `area_id` and exact-number keyword searches; **14 responses
+are on disk** (nine at the top level of `hiroba-pages/`, five under `other-player/`).
+
+- **Twenty rows a page, on six paged captures with no exception** — `dan_id=15` pages 1–2,
+  `area_id=26` pages 1–2, `area_id=29` page 1 and its over-range twin.
+- **The only page link is "next".** It is
+  `user_search.php?exec=1&keyword=&<the filter>&page=<N+1>` — no previous link, no page numbers, no
+  total. **And it drops `friend_id`**: a request carrying `friend_id=0` gets a next-link without it,
+  so a client that follows the link verbatim silently widens its own filter. Rebuild the URL from
+  your own parameters instead of following the anchor.
+- **An over-range `page` is silently clamped to page 1**, like every other paged endpoint here:
+  `area_id=29&page=9999` came back byte-identical to page 1 apart from the GTM `nonce`, still
+  offering `page=2` as next. **You cannot find the last page by overshooting**, and what the last
+  page actually looks like is still unobserved — nobody walked a filter to its end, so whether it
+  mimics the ranking pager's empty arrow or simply stops emitting `next` is unknown.
+- **Ordering is by ascending taiko number.** *Live observation at fetch time only* — the captures
+  redact every taiko number to `000000000000`, so **this one cannot be re-derived from disk**, unlike
+  everything else in this section. What the captures do still show is that page 1 and page 2 share
+  no Donder name, so they are genuinely adjacent pages rather than one repeated.
+
+Three distinct empty answers, and they are not interchangeable:
+
+| Case | What comes back |
+|---|---|
+| **No filter at all** (`exec=1&keyword=&dan_id=`) | The form, re-rendered, with **no 検索結果 section at all** and `div#error.contentBox.errorArea` reading `1文字以上、または検索条件をどれかひとつ入れてドン！`. So `exec=1` does **not** mean "a search ran" |
+| **A filter that matches nobody** | The 検索結果 section **is** present with zero `.friendArea` rows, and `div#error.contentBox.errorArea` reads `検索結果に該当するプレイヤーがみつからなかったドン！` |
+| A filter that matches | Up to 20 `.friendArea` rows |
+
+Neither empty case is the `<h1>エラー</h1>` shell — both are ordinary 200 pages using the site's
+in-page notice box. Detect "no results" on the absence of `.friendArea` rows, and read `#error` to
+say which of the two happened.
+
+**A private profile is not findable at all.** *Executed*: searching the exact 12-digit taiko number
+of a player whose profile carries `※プロフィール非公開` returns **zero rows** — twice, on two
+different private players — while the same search for two public players returns exactly one row
+each. So `user_search.php` excludes closed profiles outright; "no result" does not mean "no such
+card". That is worth stating as a privacy property of the site rather than as a quirk of the
+endpoint.
 
 ### What a list or search row carries
 
@@ -61,7 +102,7 @@ in [settings](Writing-Settings) — a Japanese player has a prefecture, an overs
 |---|---|---|---|
 | Title | `.friendTitleArea` — `称号：…` | yes | yes |
 | Name | `.friendMydonNameArea` — `ドンだーネーム：…` | yes | yes |
-| **Dan with its clear tier, as text** | `.friendDanArea` — `段位：九段(赤クリア)` | yes | yes |
+| **Dan with its clear tier, as text** | `.friendDanArea` — `段位：九段(赤クリア)` | yes | yes — **but it can be missing altogether**, see below |
 | My Don render | `.friendMydonImgArea > a > img` (the img has **no class**) | yes | yes |
 | Taiko number | hidden `input[name=taiko_no]` | yes | **absent** |
 | Write form, `_tckt`, challenge link | `.buttonArea.friend > form[name=friend_request]` | yes | **absent** |
@@ -88,6 +129,49 @@ describes *other* players; see below for why you cannot reach your own.
 
 **`段位なし` breaks the pattern.** Every other value reads `<name>(<tier>)`; a player with no dan
 reads `段位：段位なし`, with no parentheses at all. A regex requiring the brackets fails on it.
+
+#### There is a third state: `div.friendDanArea` missing entirely
+
+**Found 2026-08-09**, and nothing had recorded it. On search results filtered by prefecture, a large
+minority of rows carry **no `.friendDanArea` element at all** — not an empty one, not `段位なし`:
+
+| Search | rows | no `.friendDanArea` | `段位：段位なし` | a real dan |
+|---|---|---|---|---|
+| `area_id=26` page 1 | 20 | **6** | 12 | 2 |
+| `area_id=26` page 2 | 20 | **9** | 9 | 2 |
+| `area_id=29` page 1 | 20 | **9** | 9 | 2 |
+| `dan_id=15` | 20 | 0 | 0 | 20 |
+
+*(`dan_id`-filtered searches never show it, because that filter only returns players who have a dan.)*
+
+**A parser must tell the two apart.** `段位なし` is a statement — this player has no dan — and the
+missing div is not: it says nothing about their dan. Reading the missing element as "no dan" invents
+data about a third of the players in a prefecture listing.
+
+**It is a property of the player, not of the code path.** *Captured*, in four steps:
+
+1. **Player A** — public profile, **no** `imgsrc_danlabel` image on it — searches as
+   `段位：段位なし`.
+2. **Player B** — public profile, *with* a dan label — searches as `段位：四段(金ドンダフル)`.
+3. **Players C and D**, whose search rows have **no** `.friendDanArea` at all, were then fetched:
+   both have **open** profiles and, like A, **no `imgsrc_danlabel` image** — so they are the same
+   kind of player as A and still render differently.
+4. One of them was re-searched through the **keyword** path rather than the prefecture path, and the
+   div was **still** absent. So it is not two templates disagreeing.
+
+**The likely cause is the player's own `dan_disp` setting** — ◆段位表示設定 in
+[settings](Writing-Settings#profile-fields), `0` 表示しない / `1` 表示する (default). That field sits
+in this project's own captured `settings.html` and has never been connected to anything until now.
+
+> **This link is inference from a form, not an executed test.** Nobody has toggled `dan_disp` and
+> re-searched. What is captured is: the field exists with those two values, and two open dan-less
+> players render differently from a third open dan-less player through two different search paths.
+> The inference fits and nothing contradicts it; it is not established. **The experiment is one write
+> and one read — set this account's own `dan_disp=0`, search for this account from a second card, set
+> it back** — and it needs the user's consent because it is a write.
+> → [To be verified](To-Be-Verified)
+
+*Also captured:* an unset title renders `称号： 未設定` in a search row.
 
 The tier vocabulary **is** re-checkable offline: the live sweep was kept, as
 `reference/dan-images/sweep-players.json` — 600 rows, 15 rank names × 40 players each, harvested by
@@ -156,22 +240,27 @@ never appears as text in your own session; reading your own dan stays with the
 
 An **open** profile shows almost the same markers the own my-page uses — **almost**, and the
 exception costs a parser the whole page. (The markers below were read from one captured other-player
-profile; `reference/hiroba-pages/other-player/` now holds **seven**, six of them added 2026-08-09.
-None of the seven players is followed by this account — the pages render a `friendFollowOn` form
-labelled フォローする — and **four** of them are open anyway (recounted 2026-08-09: three of the six
-sampled off the ranking table, plus the earlier `p308` capture), which is the point: the search finds
-strangers, and an open profile is readable without any relationship. What a *followed* player's
-profile adds, if anything, is still unobserved.)
+profile; `reference/hiroba-pages/other-player/` now holds **19**, eighteen of them added 2026-08-09.
+None of the 19 players is followed by this account — the pages render a `friendFollowOn` form
+labelled フォローする — and **11** of them are open (recounted 2026-08-09 over the widened corpus;
+this said seven captures and four open), which is the point: the search finds strangers, and an open
+profile is readable without any relationship. What a *followed* player's profile adds, if anything,
+is still unobserved.)
 
 - `#mydon_area` with title, name, the region line and `太鼓番` as text — but the **dan is an image
   here too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
 
   **The region line's label is the player's, not the page's.** This page writes `都道府県 ：<県>` for
-  a Japanese player and `国・地域 ：<国>` for an overseas one — three of the four open captures give
-  a prefecture, the fourth `国・地域 ：オーストラリア`. An earlier version of this line named only
-  `国・地域`, which is what my page happens to show for the capture account. Read the value after the
-  `：` and infer nothing from which label carried it. Note also the space **before** the colon on the
-  region line and none on `太鼓番：`.
+  a Japanese player and `国・地域 ：<国>` for an overseas one — *recounted 2026-08-09*, **ten** of the
+  eleven open captures give a prefecture and one gives `国・地域 ：オーストラリア`. An earlier version
+  of this line named only `国・地域`, which is what my page happens to show for the capture account.
+  Read the value after the `：` and infer nothing from which label carried it. Note also the space
+  **before** the colon on the region line and none on `太鼓番：`.
+
+  **The field can also be unset, and it says so in words.** One open profile reads
+  `都道府県 ：未設定` (*captured 2026-08-09*, first observation). That player is nonetheless listed in
+  a prefecture ranking table, which is the fact that separates the ranking's 登録県 from this field
+  entirely — see [dan and rankings](Reading-Dan-and-Rankings).
 
   **The nickname's own markup varies between profiles**: on some it is two nested `div`s inside the
   name block, on others the block holds the text directly. Take the block's text whole — a reader
@@ -190,11 +279,12 @@ profile adds, if anything, is still unobserved.)
 > This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
 > single account: your own page is spelled right.
 >
-> *Widened 2026-08-09:* the corpus now holds **three** other-player profiles that carry a score
-> panel, and **all three** spell it `silver_crown_coun`, with `gold_crown_count` and
-> `donderful_crown_count` correct beside it. Three accounts, one page type — so it is the template,
-> not one account's oddity. (The other four captured profiles carry no panel at all: three are
-> closed, and the fourth is open with 成績表示 off.)
+> *Widened again 2026-08-09:* the corpus now holds **ten** other-player profiles that carry a score
+> panel, and **all ten** spell it `silver_crown_coun`, with `gold_crown_count` and
+> `donderful_crown_count` correct beside them. Ten accounts, one page type — so it is the template,
+> not one account's oddity. (The other nine captured profiles carry no panel at all: **eight** are
+> closed, and the ninth is open with 成績表示 off. This paragraph said three and four when the corpus
+> was seven pages.)
 >
 > *Correction, 2026-08-09:* an earlier version of this note also claimed the wrapper classes differ
 > (`total_panel_crown_display` here against `total_panel` / `total_panel_c` on my page). **They do
@@ -248,12 +338,48 @@ earned one.
 >
 > **The wrapper is what differs; the row inside it is shared verbatim.** From `ul#songList` down —
 > `li.contentBox.songLisrArea<genre>` → `div.songNameArea.clearfix` → `div.name` →
-> `span.songName.songNameFont<genre>` — the two pages are identical, except that my page's `li` also
-> carries `mypageSongListArea`. So a row reader written for one works on the other; what does not
-> carry across is everything **around** it, and the song number, which exists only on my page. A
-> favourite song read here is therefore **title only** — the same limitation the folder already has
-> on my page. The favourite-block table on
+> `span.songName.songNameFont<genre>` — the two pages are identical. So a row reader written for one
+> works on the other; what does not carry across is everything **around** it, and the song number,
+> which exists only on my page. A favourite song read here is therefore **title only** — the same
+> limitation the folder already has on my page. The favourite-block table on
 > [profile and My Don](Reading-Profile-and-MyDon) describes my page **only**.
+>
+> *Correction, 2026-08-09:* this note used to add "except that my page's `li` also carries
+> `mypageSongListArea`". That is true of *set* rows and **false as a discriminator** — an unset row on
+> **another player's** page carries `mypageSongListArea` too (below). Do not use it to tell whose
+> page you are on.
+
+#### An unset 大好きな曲 keeps its block and writes 未設定 in it
+
+**Settled 2026-08-09** — *captured*, and it closes a question this wiki had open. Every open profile
+on disk used to have one set; four of the eleven now do not, and all four render the same way:
+
+```html
+<div class="subtitleFriend"><span class="friendFavoriteOneLabel">大好きな曲</span></div>
+<div class="InfoArea"><ul id="songList">
+  <li class="contentBox songLisrArea mypageSongListArea" >
+    <div class="songNameArea clearfix"><div class="name">
+      <span class="songName songNameFont">未設定</span></div></div>
+  </li>
+</ul>
+```
+
+- **The block does not disappear.** `friendFavoriteOneLabel` and `ul#songList` are both present, with
+  exactly one `<li>` whose text is the literal **`未設定`**. So "an element is missing" is the wrong
+  model; "an element says 未設定" is the right one.
+- **The genre suffix is the signal.** A set row's classes carry it —
+  `songLisrArea<genre>` / `songNameFont<genre>`, e.g. `songLisrAreanamco` / `songNameFontnamco` — and
+  an unset row's do not: bare `songLisrArea` and bare `songNameFont`. That holds on all eleven open
+  profiles (7 set, 4 unset) and on all three my-page captures.
+- **It is the same markup my page uses when unset**, `mypageSongListArea` and all
+  (`profile.html`), so one reader covers both pages and both states. Anything that inferred "another
+  player always has a favourite" or "the block vanishes when unset" was wrong; both readings are now
+  refuted.
+- **Do not confuse this with a closed profile.** A `※プロフィール非公開` page has no 大好きな曲 block
+  at all — no label, no `songList`. That is a different case with a different cause.
+
+*Does not settle:* four players at one moment. Nothing rules out a third shape — an open profile
+missing the block entirely — that simply has not occurred in 19 captures.
 
 Outbound links from this page carry **`&other=1`** — all five of them:
 `score_list.php?taiko_no=<T>&other=1`, `dan_top.php?taiko_no=<T>&other=1`, and the three
@@ -261,10 +387,13 @@ score-detail links in the news block. Whether the server requires it is unknown;
 sends it. **Do not read it as "this is someone else's data"** — your own `history_mynews.php` emits
 the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
 
-There is also an undocumented **`div#news` block**: **up to** three rows — *recounted 2026-08-09*,
-three on three of the four open profiles and **one** on the fourth (the `other-player/` filenames
-carry real taiko numbers, so they are not quoted here), so three is the maximum rather than the
-shape, and a reader must not index into it. Each row links
+There is also an undocumented **`div#news` block**: **zero to three rows** — *recounted 2026-08-09
+over the widened corpus*, five of the eleven open profiles carry three rows, two carry one, and
+**four carry none at all** (the `other-player/` filenames carry real taiko numbers, so they are not
+quoted here). So three is the maximum and **not** the shape; a reader must not index into it, and must
+handle the block being absent. (This paragraph said "three on three of the four open profiles and one
+on the fourth" when four open profiles were on disk — the "up to three" was right and the implied
+floor of one was not.) Each row links
 `score_detail.php?song_no=N&level=L&taiko_no=<T>&other=1&mode=0` with the song title, difficulty and
 score in the sentence. That is structured, parseable score data about another player sitting on
 their profile — worth knowing both as a source and as something to be careful with.
@@ -273,9 +402,12 @@ their profile — worth knowing both as a source and as something to be careful 
 `li.newslist.clearfix` rows, each with `img.newsli.icon` (the My Don) and `span.newsli.text` (the
 sentence, wrapping the link) — the same class structure `history_mynews.php` uses for its ten rows.
 Only the inline `style` attributes differ, and inline styles are not selectors. So one reader serves
-both, and the **twenty** `newsli icon` My Don images (*recounted 2026-08-09*: ten on `history_mynews.php` and ten across the four open other-player profiles — it said thirteen when only one such profile was on disk) in the whole corpus are exactly these two blocks'
-rows (10 on my news feed, plus 3 + 3 + 3 + 1 across the four open profiles). What differs is whose card the `taiko_no` names — which is why `other=1` cannot be
-read as an ownership flag.
+both, and the **57** `newsli icon` My Don images in the whole corpus are exactly these two blocks'
+rows: **40** across the four `history_mynews.php` captures (ten each) and **17** across the seven
+open other-player profiles that have a news block (3 + 3 + 3 + 3 + 3 + 1 + 1; the other four open
+profiles have none). *Recounted 2026-08-09* — this line said thirteen when one such profile was on
+disk and twenty when four were. What differs is whose card the `taiko_no` names — which is why
+`other=1` cannot be read as an ownership flag.
 
 Two bits of malformed markup here, absent from my page: a doubled quote in the 段位道場 link
 (`…&other=1""`), and `id="friendMenu"` coexisting with `id="friendmenu"`, differing only in case.
@@ -286,11 +418,14 @@ shows very little, and that is the correct, expected result, not a parse failure
 
 ### A closed profile, and what closes with it
 
-**Captured 2026-08-09**, six players sampled off a ranking table — three open, three closed.
+**Captured 2026-08-09**, nineteen players sampled off ranking tables and search results — eleven
+open, eight closed. (This section was first written from six.)
 
-A **closed** profile renders a short page (≈9.2–9.5 KB) carrying `※プロフィール非公開`, and with it
-goes everything identifying or numeric: **no 太鼓番, no 大好きな曲, no score panel.** An **open** one
-(≈12.9–14.5 KB) carries all three. Six for six.
+A **closed** profile renders a short page (9,629–9,950 bytes) carrying `※プロフィール非公開`, and with
+it goes everything identifying or numeric: **no 太鼓番, no 大好きな曲, no score panel.** An **open**
+one (13,129–15,403 bytes) carries the first two, and the score panel on ten of the eleven. **Nineteen
+for nineteen** on the open/closed split; the one exception is the panel, and it has its own cause
+(`disp_achievement`, below).
 
 **It closes their score pages too.** `score_detail.php?taiko_no=<a closed player>&song_no=…&level=…`
 answers the site's error shell reading **`※プロフィール非公開のため閲覧できません`** — a *fourth*
@@ -303,14 +438,23 @@ the site withholding something — the link would land on the refusal above. The
 the player, not the row or the table. Full working on
 [dan and rankings](Reading-Dan-and-Rankings#rankingdetailmores-anchor-tracks-the-other-players-open_status).
 
-**`open_status` and `disp_achievement` are separable, and one player shows it.** One of the three open
-players has a readable profile *and* a readable score detail *and* **no `best_rank_score_*` panel at
-all**. So the profile can be open with the achievement display off; the anchor follows `open_status`
-and ignores `disp_achievement`.
+**`open_status` and `disp_achievement` are separable, and one player shows it.** One of the eleven
+open players has a readable profile *and* a readable score detail *and* **no `best_rank_score_*`
+panel at all**. So the profile can be open with the achievement display off; the anchor follows
+`open_status` and ignores `disp_achievement`. Still exactly one such player in nineteen.
 
-*Six players, one date.* Nothing here enumerates `open_status`'s values — the open/closed split was
-read off one string — and no **intermediate** state (friends-only, say) has been observed. This
-account follows none of the six, so what a *friend* of a closed player sees is untested.
+**`open_status` has two values, and they were on disk all along.** *Captured* from this project's own
+`settings.html`: `<select name="open_status">` offers exactly `0` 設定しない (default) and `1`
+設定する, under ◆プロフィール公開設定 — the full list is on
+[settings](Writing-Settings#profile-fields), which has carried it for as long as that page has
+existed. So the "is there an intermediate state?" question was answerable without fetching anything,
+and **there is no third option in this account's form**.
+
+*What is still open* is narrower, and it is not the enumeration: nothing establishes **which value
+means open** (the label 設定する is ambiguous on its own and the account's own setting cannot be
+cross-read from its own page), and nothing rules out the server honouring a state this form cannot
+express. Nineteen players sorted cleanly into two buckets by one string, and this account follows
+none of them, so **what a *friend* of a closed player sees remains untested**.
 
 Their score list is reachable the same way every score page is: `score_list.php?taiko_no=T`. That is
 what the `taiko_no` parameter is for, and it is the one place where a fetch pulls another person's

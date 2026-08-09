@@ -276,12 +276,31 @@ All values below are *captured* from `settings.html`.
 | Heading | Field | Values |
 |---|---|---|
 | ◆国・地域 | `country_code` | 20 options, ISO-3166-style alpha-3 with two exceptions — `NON` is the not-set sentinel, and `USA` is labelled 北米 (North America), broader than the code reads: `NON` 設定しない (default), `JPN` 日本, `TWN` 台湾, `KOR` 韓国, `MYS` マレーシア, `HKG` 香港, `MAC` マカオ, `SGP` シンガポール, `AUS` オーストラリア, `NZL` ニュージーランド, `VNM` ベトナム, `IND` インド, `IDN` インドネシア, `THA` タイ, `PHL` フィリピン, `KHM` カンボジア, `BRN` ブルネイ, `LKA` スリランカ, `MMR` ミャンマー, `USA` 北米 |
-| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code`. *Captured*: it has **no control and no script on this page**, so this form cannot change it — post it back exactly as served. Where a prefecture *is* set from, and whether `0` or `""` is the not-set value (the user-search filter uses an empty string for 指定なし, see [friends](Friends-and-Players)), is unsettled. **Do not read `area_id=0` as "no prefecture".** *Captured 2026-08-09*: this account ships `area_id=0` here **and** resolves to a real prefecture in the ranking tables — `rank_detail.php?rank=2&area=0` came back with every link rewritten to `area=26`, 東京都 ([dan and rankings](Reading-Dan-and-Rankings)). Whether `area_id` and the ranking's `area` are even the same numbering is unknown; they are not both `0` |
+| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code`. *Captured*: it has **no control and no script on this page**, so this form cannot change it — post it back exactly as served. Where a prefecture *is* set from, and whether `0` or `""` is the not-set value (the user-search filter uses an empty string for 指定なし, see [friends](Friends-and-Players)), is unsettled. **Do not read `area_id=0` as "no prefecture".** *Captured 2026-08-09*: this account ships `area_id=0` here **and** resolves to a real prefecture in the ranking tables — `rank_detail.php?rank=2&area=0` came back with every link rewritten to `area=26`, 東京都 ([dan and rankings](Reading-Dan-and-Rankings)). **`area_id` and the ranking's `area` *are* the same numbering** — settled 2026-08-09, see the note below the table |
 | ◆プロフィール公開設定 | `open_status` | `0` 設定しない (default) / `1` 設定する |
 | ◆成績表示 | `disp_achievement` | `1` 表示する (default) / `0` 表示しない |
 | ◆成績表示のむずかしさ | `disp_achievement_type` | `0` 設定しない (default), `1` かんたん, `2` ふつう, `3` むずかしい, `4` おに, `5` **おに＋おに裏** |
 | ◆ベストスコア表示を設定 | `pull_chassis` + `disp_level_self` | **commented out of the served page** — see above. When it rendered: 設定しない / 設定する, then a radio choosing which difficulty's crown, score rank and best score are shown, values `1`–`4` with ids `ume` / `take` / `matsu` / `oni` (梅 easy, 竹 normal, 松 hard, 鬼) |
-| ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default) |
+| ◆段位表示設定 | `dan_disp` | `0` 表示しない / `1` 表示する (default). **This is probably what makes a player's dan line vanish from search results** — see below |
+
+**`area_id` uses the same 47-id numbering as the rankings' `area`.** *Settled 2026-08-09, from
+captures already held.* `user_search.php`'s `<select name="area_id">` lists all 47 ids with their
+prefecture names, and the three ids where a `rank_detail.php` banner names itself agree exactly
+(26 東京都, 13 鹿児島県, 47 和歌山県). The full table is on
+[dan and rankings](Reading-Dan-and-Rankings#the-whole-area-numbering-from-a-capture-we-already-had).
+That answers the *numbering* question this row used to carry and **nothing else about `area_id`**:
+this form still has no control for it, `0` versus `""` as the not-set value is still unsettled, and
+`area_id=0` still must not be read as "no prefecture" — the ranking tables put this account in
+area 26 regardless.
+
+**`dan_disp` is the best explanation for a missing dan line on someone else's search row.**
+*Inference, not an executed test.* A search result's `div.friendDanArea` has three states — a real
+dan, `段位：段位なし`, and **the element absent entirely** — and the third accounts for six to nine
+rows in every twenty on a prefecture-filtered search. Open, dan-less players were found rendering
+both of the last two, through two different search code paths, so it is a property of the player, and
+this field is the only per-player switch that fits ([friends and players](Friends-and-Players)).
+**Nobody has toggled it and looked.** The experiment is one write and one read on this account and it
+needs consent. → [To be verified](To-Be-Verified)
 
 Two corrections worth stating plainly:
 

@@ -120,7 +120,11 @@ Consequences the model must carry:
   fills. A list reading knows the rank while knowing nothing about the high score or the counts;
   putting the rank in the record would make a knowable value unreachable.
 - Sync fills detail only where the incremental decision says the chart changed; recent plays are the
-  cheapest full-fidelity delta, **and the delta is as deep as you are willing to page** — see below.
+  cheapest full-fidelity delta, **and the delta is as deep as you are willing to page, up to a hard
+  floor of 1000 charts** — the feed's last real page is 200 and `page=201` clamps back to page 1
+  (*executed 2026-08-09*, [reading: history](Reading-History)). A client that has fallen further
+  behind than that has to go back to the genre lists; the model cannot assume the recent feed reaches
+  everything. See below.
   Recency there is positional — the rows carry no timestamp, and the row order has never been shown
   to be chronological ([Reading: history](Reading-History) sets out why the two history feeds cannot
   both be newest-first). **No score page carries a date.** Two pages elsewhere do: the
@@ -141,12 +145,16 @@ the sync bullet around a fixed window. **It paginates.** *Captured*: `history-re
 holds a genuinely different five from the **August** page-1 capture, same markup, same five-row
 shape — and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`.
 
-**How far back it goes now has a floor: at least 150 charts.** *Captured 2026-08-09*: pages 3–10 and
-page 30 were fetched, and every one of them — page 30 included — returned five rows and a live
-`rel="next"` to the page after. The walk was stopped at 30 by a cap set in advance, not by anything
-the feed said, so **no end has been found**; the honest statement is "still going at page 30". The
-measured price is one request and ~27 KB per five charts
-([reading: history](Reading-History)).
+**How far back it goes is now settled: the last real page is 200, and `page=201` clamps to page 1.**
+*Executed 2026-08-09.* Every page fetched from 1 to 200 returned five rows and a live `rel="next"`;
+seventeen values from 201 to 300 all returned page 1 byte for byte. So the feed holds **1000 charts**
+and no more. (This paragraph previously said "at least 150, no end found, still going at page 30",
+which was true of the walk rather than of the feed.) The measured price is one request and ~27 KB per
+five charts ([reading: history](Reading-History)).
+
+**Whether 1000 is a cap or this account's whole history is not settled** — the score list holds ~1,181
+crowned charts, so the feed is short of it, which is suggestive and is not proof. Either way the model
+must not assume the recent feed reaches everything.
 
 Two cautions the raw fact does not carry. There are **two** page-1 captures, and page 2 *does* share
 a title with the July one — the same chart, at a better score, two weeks later. And the two August
@@ -188,10 +196,12 @@ its dated rows are non-increasing in document order — but that is the tab that
 supports newest-first there is positional drift across three page-1 captures (one chart moved from
 position 1 to position 37 in two weeks) plus the user's own testimony. That is *testimony and
 corroboration*, explicitly weaker than the `gettitle` result, and it does not exclude the finer rule
-"ordered by the most recent play *of that chart*, ties arbitrary". The two feeds also still
-contradict each other, and `history_mynews.php` has not been re-fetched with a known play in between
-— which remains the experiment that would settle it
-([reading: history](Reading-History)).
+"ordered by the most recent play *of that chart*, ties arbitrary". `history_mynews.php` **is** now
+proved newest-first as well — 2026-08-09, its six title events matched against `gettitle`'s six
+newest dated rows, in order and across a page boundary — so of the two feeds only this one's order
+is still unproved, and the contradiction between them now rests entirely on best-score rows, which
+nothing can date. Two captures of both tabs back to back with a known play in between remains the
+experiment that would settle it ([reading: history](Reading-History)).
 
 So "order of one array" is the most the model *can* carry, and it is probably the right order. Prefer
 it to nothing, do not build a timeline on it, and carry the question

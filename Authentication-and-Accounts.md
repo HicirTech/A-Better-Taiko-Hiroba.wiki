@@ -130,6 +130,25 @@ and byte-identical without a cookie* ([page map](Page-Map#generated-images)). Wi
 User-Agent and no cookie, `user_profile.php` and `user_search.php` both redirect to `login.php` —
 the whole site sits behind the session, and the login form makes the logged-out answer detectable.
 
+**Score pages are behind it too, including another player's.** *Executed 2026-08-09*, cookie-less
+with a full Chrome User-Agent: `score_detail.php?song_no=1178&level=4&genre=1` answers **200 with a
+final URL of `https://donderhiroba.jp/login.php`**, an 8,036-byte body carrying `#login_form`
+(`score-detail-loggedout-1178-lvl4.html`), and **the same request with
+`taiko_no=<a public player>&other=1` returns exactly the same thing**. So:
+
+- **There is no anonymously readable score page on Hiroba.** A public profile is public *to a
+  logged-in reader*, not to the world — worth knowing before designing anything that reads other
+  players.
+- The logged-out answer is a **redirect to the login page**, not the error shell and not a 404. So
+  detecting the dead session on `#login_form` is right here as well as on `mypage_top.php`, and the
+  body matches the existing `logged-out.html` capture line for line once the `?dt=` deploy stamp is
+  discounted.
+- The full browser UA is what got a real login page (8,036 bytes) rather than the 2,460-byte
+  "recommended browsers" shell below — the two failure modes are distinguishable, and only if you
+  send a proper UA.
+
+*Does not settle:* one chart, one UA, one date, and `rank_detail.php` was not tried logged out.
+
 With a non-browser User-Agent (a bare `fetch`), the same request instead gets **HTTP 200 and a
 small "recommended browsers" shell** (2,460 bytes) — no data, and **no login form either**, so it
 defeats both a status check and login-page detection while looking like content. Any client must

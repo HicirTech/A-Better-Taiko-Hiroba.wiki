@@ -75,11 +75,12 @@ Two things to correct against the older notes:
 
 **Verified across the captures.** The block is byte-identical — same markup, same numbers — on
 `profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html` and `index.html`: the same
-3,033 characters in all four, and byte-identical by checksum. All **seven** `other-player/`
+3,033 characters in all four, and byte-identical by checksum. All **19** `other-player/`
 profiles carry the block too, with that player's numbers — **and so does `login-select.html`**, the
 card-select page captured 2026-08-09, whose card row wraps the taiko number and nickname in the same
-id. **Thirteen of the 99 captures carry `#mydon_area`** (*recounted 2026-08-09*; this section named
-four plus one). So a "am I on my page?" check written as *`#mydon_area` exists*, or as *the
+id. **25 of the 140 captures carry `#mydon_area`** (*recounted 2026-08-09 over the widened corpus;
+this said thirteen of 99, and four plus one before that*). So a "am I on my page?" check written as
+*`#mydon_area` exists*, or as *the
 nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_top.php`,
 `login_select.php` and someone else's `user_profile.php` — and the card-select page is the worst of
 those to accept, because it is the one page where you are **not yet in a card session at all**.
@@ -91,7 +92,7 @@ those to accept, because it is the one page where you are **not yet in a card se
 An earlier version said `#renameForm` / `#renameFormArea` were on those two edit pages as well.
 The *strings* are — twice each, inside the inline script that wires the dialog up
 (`$( '#dialog' ).find( '#renameFormArea > form' )`, `$( '#renameForm' ).submit()`). The
-**elements** are not: across all 99 captures only the three `mypage_top.php` pages carry a tag with
+**elements** are not: across all 140 captures only the three `mypage_top.php` pages carry a tag with
 either id. So a DOM query for `#renameForm` really does single out my page today, while a text grep
 for it does not — which is exactly the kind of difference that makes a marker look reliable in one
 tool and useless in another. Do not lean on it: it is one page's dialog markup, not a documented
@@ -102,10 +103,26 @@ What is unique in the captures is the **combination** — `#mydon_area` present 
 carry two `favoriteSong` blocks. Use the pair, or match `h2.subtitleMypage` reading 大好きな曲
 alongside `#mydon_area`.
 
-**`id="_tckt"` is not a handle on this page.** It occurs **three times** — in `div.mypage_menu`, in
-the 大好きな曲 form, and in the rename form — with the same value in all three. A duplicate id, so
-`#_tckt` is only well-defined by luck of document order (which is what the page's own rename script
-relies on). Read the token from the form you are about to use, not from the page.
+**`id="_tckt"` is not a handle on this page.** It occurs **three times**, in three quite different
+places (*captured* — the locations are re-derivable from `profile.html`):
+
+1. inside `div.mypage_menu`, **in no `<form>` at all**;
+2. in the 大好きな曲 block, beside `input[name=song_no]`, in `form[action=mypage_top.php]`;
+3. in `#renameForm`, `form[action=ajax/change_mydon_profile.php]`.
+
+**The three carried the same value on the one page load anyone has checked.** *Live-session
+2026-08-09*: the comparison was run inside the page, and only structural facts left the browser —
+three elements by id, three by name, all equal, one distinct value, 32 lowercase hex characters. Note
+what that replaces: this paragraph used to assert equality flatly, and it **could not have been read
+off a capture**, because the capture pipeline rewrites every token to the same `TCKT_REDACTED`
+placeholder. Equality is now measured; before, it was assumed and unfalsifiable from disk.
+
+**The advice is unchanged, and one observation is why.** One page load is one page load — nothing
+says the three agree on every page, at every moment, or on other pages that carry several
+(`mypage_kisekae.php` and the lists). And three elements sharing one `id` is invalid HTML in the
+first place, so `document.getElementById("_tckt")` returns whichever the implementation picks — the
+page's own rename script gets away with it by luck of document order. **Read `_tckt` from inside the
+form you are about to post**, never from the page.
 
 ### What the score panel counts — おに ＋ おに裏, minus 双打
 

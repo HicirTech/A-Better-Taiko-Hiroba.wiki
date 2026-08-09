@@ -21,18 +21,25 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
 1. **Executed** — a request this project sent, with its body and its response recorded. The records
    live beside the captures, under `reference/executed-writes/`, and are **not published** for the
    same reason the captured pages are not: they are writes made against a real account.
-2. **Captured** — read off something saved under `reference/`: **99** HTML pages in
-   `hiroba-pages/` (**11** of them another player's), **10** scripts in `site-js/`, **12** crown
+2. **Captured** — read off something saved under `reference/`: **140** HTML pages in
+   `hiroba-pages/` (**28** of them another player's, in the `other-player/` **subdirectory**),
+   **10** scripts in `site-js/`, **12** crown
    icons, **19** `status_10_` option icons, **7** score-rank icons, **119** dan plate and label
    images, and a nine-file dump of the song catalogue. Re-checkable offline.
 
-   *The page count grew from 59 to 99 on 2026-08-09, and every claim that had been phrased "across
-   the 59 captured pages" has since been re-run over all 99* — a note saying "those were measured
-   over a smaller corpus" was the first answer and it was not good enough, because two of them were
-   not stale *counts* but stale **exception lists**: `logout.js`'s absentees went from eight to
-   twelve (`login_select.php` joined them) and the error-shell captures from five to eight. Both are
-   now restated. If you find another sentence that still says 59, treat it as unrevised rather than
-   as a measurement over today's corpus.
+   *The page count grew 59 → 99 → **140** over 2026-08-09, and every claim phrased "across the N
+   captured pages" has to be re-run each time* — a note saying "those were measured over a smaller
+   corpus" was the first answer and it was not good enough, because some of them were not stale
+   *counts* but stale **exception lists**: `logout.js`'s absentees went from eight to twelve
+   (`login_select.php` joined them) and the error-shell captures from five to eight to **ten**. The
+   third round moved the My Don image census (75 → 331 tags), the other-player profile figures
+   (7 → 19) and the recent-feed row count (60 → 65). If you find a sentence that still says 59 or 99,
+   treat it as unrevised rather than as a measurement over today's corpus.
+
+   **And glob recursively.** `other-player/` is a subdirectory holding a fifth of the corpus, and a
+   non-recursive glob over `hiroba-pages/` silently drops all of it. That has already produced one
+   wrong published claim — the error-shell census, which read seven captures and two messages when
+   the eighth capture and the third message were sitting in that subdirectory.
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`. **Authoritative for endpoints, field names and result
    codes, but it says what the site *sends*, not what the server *answers*.**
@@ -116,6 +123,37 @@ every other one on this list.** Both fell on 2026-08-09, to requests rather than
 
 Neither was carelessness, and neither was found by re-reading the prose. One was found by writing the
 two cases nobody had written; the other by making the one request the claim said would fail.
+
+### A third kind of error: questions left open that the evidence already answered
+
+**Every failure listed above is a claim asserted beyond its evidence. This one runs the other way,
+and it turned up on 2026-08-09.** A read-only sweep set out to answer a list of open questions, and
+**six of them needed no request at all** — the answers were in captures this project had held for
+days:
+
+| Recorded as unobserved | Where the answer already was |
+|---|---|
+| `open_status`'s value set, "nothing here enumerates the setting's values" | the whole `<select>` in `settings.html` — and [settings](Writing-Settings) had listed both values the entire time, so **the wiki asked on one page a question it answered on another** |
+| `dan_disp` — never connected to anything | the same `settings.html`, one field lower |
+| The 47-id `area_id` ↔ prefecture map, which [dan and rankings](Reading-Dan-and-Rankings) said "would have to be enumerated banner by banner" | the whole `<select>` in `user-search-dan15.html` |
+| Where my page's three `id="_tckt"` elements sit | countable in `profile.html` |
+| "the fifteen recent rows" | the recent captures held **60** rows across twelve files; counting the files says so |
+| Which charts carry `crown_button_played_0` | one grep over the eight genre lists gives all sixteen |
+
+**The corpus was under-read, not insufficient.** That is a different failure from the ones above and
+it needs a different habit, because "check the claim against a capture" does not catch it — there is
+no wrong claim to check. What catches it is the reverse move: **before spending a request on an open
+question, grep the corpus for the field, the id or the string it is about.** It costs seconds and it
+is the cheapest evidence on the ladder.
+
+Two related traps that produced the same result:
+
+- **A question in `To-Be-Verified` outlived its answer.** Settling something means deleting the open
+  item *and* moving the answer, in the same change — the rule the skill already states. When only
+  half happens, the wiki disagrees with itself and the open list is the half people read.
+- **Counts get quoted from prose instead of from disk.** "The fifteen rows here" was written when
+  three captures existed and survived the corpus quadrupling twice. Re-derive a number when you use
+  it in an argument; a number that has been carried forward is a claim like any other.
 
 So what this page promises is this, and it is narrower and true: **on the two strongest rungs, a
 claim re-derives from disk unless its own page says otherwise.** Every executed request is recorded

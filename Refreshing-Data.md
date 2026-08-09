@@ -35,7 +35,7 @@ deliberate user action, and it blocks the page while it runs.
 So `UpdatePlayer` is dead code that ships but has nothing behind it. This used to rest on a single
 live-session observation with no response body kept; that hedge is gone — the request was made and
 the response recorded. The supporting half was always solid: `UpdatePlayer(` does not occur in any of
-the 99 captured pages. Every ↻ on the site posts `update_score.php`: my-page's anchor is *named*
+the 140 captured pages. Every ↻ on the site posts `update_score.php`: my-page's anchor is *named*
 `UserUpdate` but is bound to `UpdateScore`, and the competition corner's `UpdateBattle` posts the
 same endpoint with a shorter timeout. Do not build a "refresh profile" action on the dead one.
 

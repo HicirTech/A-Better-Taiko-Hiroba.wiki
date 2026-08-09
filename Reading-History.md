@@ -14,20 +14,36 @@ here: **no score page carries a date**, so for scores the row order of these fee
 
 | Tab | URL | Captured as | What it lists |
 |---|---|---|---|
-| ニュース | `history_mynews.php` | `history-mynews.html` | Ten events — eight best-score updates and two titles obtained in the capture. Ordering: see the note at the foot of this page |
+| ニュース | `history_mynews.php` | `history-mynews.html`, `history-mynews-2026-08-09.html`, `history-mynews-page2.html`, `history-mynews-page99999.html` | Ten events a page — best-score updates and titles obtained, interleaved. **Paginates**; ordering is now proved, see below |
 | 称号 | `history_gettitle.php` | `history-gettitle.html` | Titles obtained, newest date first, each date approximate. Not quite every title owned — see below |
-| あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Recently played charts, five to a page, each with its full count block |
+| あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` … `page10`, `page30`, `page50` | Recently played charts, five to a page, each with its full count block. The feed's last page is **200** |
 
-**None of them carries `_tckt`** — verified by grep on all **fourteen** captures of these three tabs
-(*recounted 2026-08-09*; it was five before the recent feed was walked); nothing here is writable.
+**None of them carries `_tckt`** — verified by grep on all **eighteen** captures of these three tabs
+(*recounted 2026-08-09*; it was five before the recent feed was walked and fourteen before the news
+feed was); nothing here is writable.
 All three share the same `#tabMenu` with the other two tabs as links, so the tab you are on is the
 `<li class="tab trio">` that holds text rather than an `<a>`.
 
 ## ニュース — `history_mynews.php`
 
-Ten `li.newslist.clearfix` rows inside `div#news.mainArea > ul.newsThumbList`. Each holds the
+**Exactly ten `li.newslist.clearfix` rows** per page, inside `div#news.mainArea > ul.newsThumbList` —
+ten on every one of the four captures, pages 1 and 2 and an over-range page. Each row holds the
 player's mydon image and one `span.newsli.text` wrapping a single `<a>` whose text is a free-form
-Japanese sentence. Two templates, eight best-score rows and two title rows in the capture:
+Japanese sentence:
+
+```html
+<li class="newslist clearfix">
+  <img class="newsli icon" src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<T>">
+  <span class="newsli text">
+    <a href="score_detail.php?song_no=<S>&level=<L>&taiko_no=<T>&other=1&mode=0">
+      <name>が、自己ベスト更新！「<song>」の「<difficulty>」で「<score>」点とったドン！
+    </a>
+  </span>
+</li>
+```
+
+**Two sentence templates, mixed freely** — page 1 holds eight best-score rows and two title rows,
+page 2 holds six and four:
 
 ```
 <name>が、自己ベスト更新！「<song>」の「<difficulty>」で「<score>」点とったドン！
@@ -44,24 +60,68 @@ so the song number and level are on the page in machine-readable form; only the 
 out of the sentence. A title row links to `mypage_top.php` and carries nothing but the title name
 between its brackets. Distinguishing the two kinds by the link target is safer than by the wording.
 
-The difficulty word and the `level` parameter agree on the rows seen: `おに` with `level=4`,
-`おに【裏】` with `level=5`. Those are the only two difficulty words in the capture — an account
-that plays lower difficulties would show more, and nothing here says what they read as. Prefer the
-`level` parameter, which needs no table.
+The difficulty word and the `level` parameter agree on **all 30 best-score rows across the four
+captures**: `おに` with `level=4` (16), `おに【裏】` with `level=5` (14). Those are still the only two
+difficulty words seen — an account that plays lower difficulties would show more, and nothing here
+says what they read as. Prefer the `level` parameter, which needs no table.
 
-**No timestamps.** No date string of any form appears on the page; recency is row order and nothing
-more.
+**No timestamps and no ids.** No date string of any form appears on the page, and a row carries no
+identifier of any kind — not an ordinal, not an event id. **DOM order is the only ordering signal
+this tab has.** (Ordering is nonetheless settled; see below.)
 
-**It paginates.** The page ends with `ul#pager` holding
-`<a href="history_mynews.php?page=2" rel="next">もっと見る</a>`, plus a `div#loading` spinner —
-so the site itself expects the list to continue. Only page 1 has been captured; how far back it goes
-and whether `rel="prev"` ever appears are unmeasured.
+**It paginates, ten rows a page.** The page ends with `ul#pager` holding
+`<a href="history_mynews.php?page=2" rel="next">もっと見る</a>`, plus a `div#loading` spinner — the
+autopager. *Captured 2026-08-09*: `?page=2` serves ten different rows and links `page=3`.
+`rel="prev"` does not appear on either page.
+
+**An over-range `page` is silently clamped to page 1.** *Executed*: `?page=99999` returns page 1's
+ten rows and a `next` link to `page=2`, differing from the page-1 capture only in the GTM `nonce` and
+the `css/style.css?dt=` deploy stamp. So — exactly as on `rank_detail.php` — **a walker cannot find
+the end of this feed by overshooting.** How deep it actually goes is still unmeasured; nobody walked
+to the end, and unlike the recent feed nothing here says where it is.
+
+### Its ordering is proved, not assumed
+
+*Captured 2026-08-09, and re-derivable from disk.* This tab has no dates of its own, so it was
+checked against one that has. The **six title events** across pages 1 and 2 — page 1 rows 7 and 8,
+page 2 rows 6, 7, 8, 9 — were matched against `history_gettitle.php`'s six newest rows, which are
+dated and which that page proves reverse-chronological from its own 229 dates:
+
+| # | `gettitle` date | title | in `mynews` |
+|---|---|---|---|
+| 1 | 2026/08/04頃 | 7つの島の英雄 | p1 row 7 |
+| 2 | 2026/08/04頃 | 闇の魂 | p1 row 8 |
+| 3 | 2026/08/02頃 | UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM150編】 | p2 row 6 |
+| 4 | 2026/08/02頃 | ミ( ﾟдﾟ )FIRE!!( ﾟдﾟ )彡 | p2 row 7 |
+| 5 | 2026/08/02頃 | RAGING FIRE | p2 row 8 |
+| 6 | 2026/08/02頃 | ENDLESS PARTY TIME | p2 row 9 |
+
+**Six for six, in order, and the agreement survives the page boundary.** So `history_mynews.php` is
+**newest-first**, and the page break is not a re-sort.
+
+Read the strength of that honestly. The dates separate the six into only *two* groups (08/04 and
+08/02), so what the dates alone prove is that the 08/04 pair precedes the 08/02 four. The order
+*within* the 08/02 group matches `gettitle`'s exactly, which two independently-ordered feeds would
+manage once in 24 — strong, but it is two feeds agreeing rather than either being checked against a
+clock.
+
+**What it does not settle:** only title events could be cross-dated. Nothing independently dates a
+自己ベスト更新 row — the recent feed carries no dates and no one read the update timestamps off the
+score pages — so **whether the two event kinds interleave on one true timeline is still unproved**,
+and that is exactly the gap behind the contradiction recorded at the foot of this page.
 
 Earlier versions of this page called this tab a **feed for display, not a data source**, and treated
 it as unstructured. That was written before the page was captured and it undersold it: with
 `song_no` and `level` in the href it is a usable "what changed" cursor. It is still the weaker of
 the two deltas, because the score is embedded in prose and only ten events fit on a page, and the
 same facts arrive fully structured through the [score pages](Reading-Score-Detail).
+
+**But it is the only history tab that names a chart by number at all.** `history_recent_score.php`
+rows carry **no `song_no` link and no date** (below), and `history_gettitle.php` is about titles. So
+the trade between the two feeds is sharper than "richer versus poorer": the あそんだ曲 tab has every
+*value* and no key, and the ニュース tab has the key and buries the values in a Japanese sentence.
+A client that cannot resolve titles to song numbers has exactly one way to learn *which* charts
+moved, and this is it.
 
 ## 称号 — `history_gettitle.php`
 
@@ -122,9 +182,9 @@ Per row (`div.scoreUser`):
 |---|---|
 | Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
 | Genre | *also* `div.contentBox.songLisrArea<genre>`, the div that wraps the title block inside the row — see below |
-| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the fifteen rows here. The family reaches lower: *recounted 2026-08-09*, **the whole 1–5 family is now on disk**, all of the lower three on `rank_detail.php`: `_1` on five captures, `_2` on four (e.g. `rank-detail-1519-lvl2-pref47.html`), `_3` on one (`rank-detail-1521-lvl3-pref47.html`). This line used to say `_2` and `_3` were unobserved anywhere |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the 65 rows here. The family reaches lower: *recounted 2026-08-09*, **the whole 1–5 family is now on disk**, all of the lower three on `rank_detail.php`: `_1` on five captures, `_2` on four (e.g. `rank-detail-1519-lvl2-pref47.html`), `_3` on one (`rank-detail-1521-lvl3-pref47.html`). This line used to say `_2` and `_3` were unobserved anywhere |
 | Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
-| Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`. Every one of the 15 captured rows carries it; whether it is absent on a played-but-unranked chart is **unobserved here**, the same gap [score detail](Reading-Score-Detail) records |
+| Score rank | **an `img.crownIcon` whose `src` matches `best_score_rank_<N>_640.png`** — usually the second of two, but **absent entirely on a played-but-unranked chart**, which leaves the row with one `img.crownIcon` instead of two. **Match on `src`, never on position.** See the trap below |
 | High score | `div.scoreScore` — `950180点`, no thousands separator |
 | 良 / 最大コンボ / 可 / 連打 / 不可 / 回数 / クリア / フルコンボ / ドンダフル | `div.playDataScore` beside each `img.score_name` → `score_name_<key>_640.png`, keys `good` `combo` `ok` `pound` `ng` `stage` `clear` `full_combo` `dondaful_combo` |
 | Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度 |
@@ -143,8 +203,49 @@ indentation (`<div class="playDataScore">\n\t\t\t\t\t11回\n\t\t\t\t</div>`). Bo
 captured row. A parser that trims nothing gets the first five right and the last four wrong.
 
 There is also a **sixth `div.modeArea`** sitting after the five option cells in the same strip. It
-is empty in all fifteen captured rows. Anything that takes "the option cells" as "every div in this
+is empty in all 65 captured rows. Anything that takes "the option cells" as "every div in this
 strip" picks it up as a sixth option.
+
+### The rank image is absent on an unranked row — the two-`crownIcon` trap
+
+**Found 2026-08-09, by going and looking for it.** The rank image was known to be absent on
+[score detail](Reading-Score-Detail) for a played-but-unranked chart, and this page recorded the same
+question as unobserved. It is now observed here, once:
+
+```html
+<!-- ranked (page 50, row 4) -->
+<div class="playDataArea scoreElement" >
+  <img class="levelIcon" src="image/sp/640/icon_course02_4_640.png">
+  <img class="crownIcon" src="image/sp/640/crown_02_640.png">
+  <img class="crownIcon" src="image/sp/640/best_score_rank_7_640.png">
+  <div class="scoreScore">960900点</div>
+</div>
+
+<!-- unranked (page 50, row 5) -->
+<div class="playDataArea scoreElement" >
+  <img class="levelIcon" src="image/sp/640/icon_course02_5_640.png">
+  <img class="crownIcon" src="image/sp/640/crown_01_640.png">
+  <div class="scoreScore">313320点</div>
+</div>
+```
+
+**The `best_score_rank_*` `<img>` is not there at all** — no placeholder, no `_0` suffix. So the row
+drops from two `img.crownIcon` to one, and **a parser that reads the rank as `crownIcon[1]` silently
+gets nothing on exactly the rows where the answer matters.** Select both images by their `src`
+(`crown_0<N>` versus `best_score_rank_<N>`), never by their index. This is the same shape the detail
+page has, so one rule covers both pages.
+
+*How it was found, and how thin it is.* The score list names 16 charts carrying
+`crown_button_played_0` — played, uncleared **and** unranked. Pages 11–30 were walked (100 rows, no
+hit); sampling then found one at **page 50, row 5**: マルトーアンフェール at 裏鬼, song 1465 level 5,
+`crown_01` with no rank. **One row is one instance.** It does not show the other 15 charts render the
+same way, and it does not prove the converse ("no image ⇒ no rank") — the image being absent is
+consistent with the rank being absent, which is all that has been checked.
+
+**Rank and crown are independent axes, and `played_0` is the small overlap.** *Recounted over the
+eight genre lists*: `crown_button_played_0` ×18, `_2` ×25, `_3` ×52, `_4` ×31, `_5` ×1. So an
+uncleared chart routinely carries a rank of 2–5, and only the `played_0` group has neither — which is
+the same conclusion the [score list](Reading-Score-List) reaches from the other direction.
 
 ### The crown numbering is not the detail page's
 
@@ -186,17 +287,19 @@ table says.
 
 **`crown_01` is now served; `crown_04` still is not.** *Found 2026-08-09 by re-deriving over the
 widened corpus* — the recent feed was walked to page 30 that day and nobody recounted the crowns
-afterwards. Two of the 60 captured rows carry `crown_01_640.png`, both at position 1 of their page:
+afterwards. **Three** of the 65 captured rows carry `crown_01_640.png`:
 
 | Page | Song | Level | Rank | Score | 演奏回数 | クリア |
 |---|---|---|---|---|---|---|
 | `history-recent-page6.html` | RAGING FIRE | 5 (ura) | `best_score_rank_3` | 695310点 | 5回 | **0回** |
 | `history-recent-page30.html` | Player's High | 4 | `best_score_rank_4` | 705840点 | 1回 | **0回** |
+| `history-recent-page50-unranked.html` | マルトーアンフェール | 5 (ura) | **none — the image is absent** | 313320点 | 1回 | **0回** |
 
-Both were played and neither was cleared, so **`crown_01` = played-but-not-cleared is measured, not
-inferred by elimination** — and the row still carries a `best_score_rank`, which matches the score
-list's `crown_button_played_<2..5>`. The distribution over all 60 rows is `crown_03` 40, `crown_02`
-18, `crown_01` 2, `crown_04` 0.
+All three were played and none was cleared, so **`crown_01` = played-but-not-cleared is measured, not
+inferred by elimination**. Two of the three still carry a `best_score_rank`, matching the score
+list's `crown_button_played_<2..5>`; the third carries none at all, which is the trap above and the
+`crown_button_played_0` case. The distribution over all 65 rows is `crown_03` 43, `crown_02` 19,
+`crown_01` 3, `crown_04` 0.
 
 `crown_04` rests on icon art:
 the fill of `crown_04` matches `crown_large_3` — which is itself now **served**, on another player's
@@ -228,14 +331,14 @@ when the option was off; ランダム / あべこべ / ドロン hold `&nbsp;` w
 image when on; 速度 always holds one. So read the support cell by position and by "is it blank",
 and keep it out of the `status_10_` decoder.
 
-**What the サポート譜面 cell holds when the option is *on* has never been seen.** In all fifteen
+**What the サポート譜面 cell holds when the option is *on* has never been seen.** In all **65**
 captured rows it is `blank_640.gif`, and ランダム / あべこべ / ドロン are `&nbsp;` in every one of
 them — so the "image when on" half of the rule above is untested for those three too, and rests on
-the cells' own HTML comments. Only 速度 has ever been populated here. *Recounted over all 99 captures
-on 2026-08-09*, **nine** distinct speed codes are served, not the four this line used to name:
-`a3` (39) · `a18` (11) · `a12` (3) · `a16` (3) · `a25` (3) · `a19` (2) · `a14` (1) · `a15` (1) ·
-`a17` (1). Playing one chart with support on and capturing the row would settle the support cell;
-nothing on disk can.
+the cells' own HTML comments. Only 速度 has ever been populated here. *Recounted over the whole
+capture corpus on 2026-08-09*, **nine** distinct speed codes are served, not the four this line used
+to name: `a3` (42) · `a18` (12) · `a25` (4) · `a12` (3) · `a16` (3) · `a19` (2) · `a14` (1) ·
+`a15` (1) · `a17` (1). Playing one chart with support on and capturing the row would settle the
+support cell; nothing on disk can.
 
 ### What the page does not carry
 
@@ -305,28 +408,47 @@ what earlier prose only asserted:
 An earlier version of this page called five rows "the whole page" and treated the feed as a fixed
 window; it is not one.
 
-#### How deep it goes: at least 150 charts, and it was still going
+#### How deep it goes: the last real page is **200**
 
-*Captured 2026-08-09.* Pages 3–10 and page **30** were fetched, one request each at a fixed 1600 ms
-gap, on top of the two already on disk.
+*Executed 2026-08-09.* Pages 3–10 and page 30 were fetched first; a later run walked 11–30 one by one
+and then binary-searched 50 / 100 / 150 / 200 / 201 … 300.
 
-- **Every page fetched — 1, 2, 3…10, and 30 — returned exactly five rows** and a live
-  `<a href="history_recent_score.php?page=N+1" rel="next">もっと見る</a>`.
-- Page 30's five rows are ordinary played charts and its pager links `page=31`.
+- **Every page from 1 to 200 that was fetched returned exactly five rows** and a live
+  `<a href="history_recent_score.php?page=N+1" rel="next">もっと見る</a>`. Page 200 is a full page.
+- **`page=201` and everything beyond it is silently clamped to page 1.** Seventeen values were tried
+  (201–205, 212, 215–218, 227, 231, 233, 235, 236, 260, 300) and **all seventeen returned page 1's
+  27,745 characters byte for byte**. So this feed clamps exactly as
+  [`rank_detail.php`](Reading-Dan-and-Rankings) and `history_mynews.php` do, and the same rule
+  follows: **you cannot find the end by overshooting** — you find it by noticing you are back on
+  page 1.
 - Pages run **28,159–28,519 bytes** each — 27.5–27.9 KiB, or 28.2–28.5 KB — so a walk costs roughly
   **28 KB and one request per five charts**. (*Recomputed 2026-08-09*: this said "26.8–27.5 KB",
   which no capture matches under either convention; `reference/exploration-2026-08-09-batchA.md`
   carries the same wrong figure.)
 
-So the feed reaches **at least 150 charts** and does not end at 30. **It was not shown to end
-anywhere** — the walk was stopped at page 30 by a hard cap set before it started, not because
-anything on page 30 said stop. Nothing is known about what the last page looks like, whether an
-over-range `page` clamps the way [`rank_detail.php` does](Reading-Dan-and-Rankings), or whether the
-feed is bounded at all.
+**So the feed is bounded, at 200 pages × 5 rows = 1000 charts.** That replaces this section's old
+claim that it "was still going at page 30", which was true of the walk and not of the feed.
 
-That is the number the "walk pages instead of eight genre lists" argument needs: a client that has
-been away long enough to miss 150 charts is still cheaper here (30 requests, ~800 KB) than a full
-genre sweep, and one that has missed five is enormously cheaper.
+**Whether 1000 is a *cap* is a hypothesis, and the round number is the reason to distrust it.** This
+account's score list holds roughly 1,181 charts with a non-`none` crown, so the feed stops short of
+its own history — which is what a cap would look like. But a round number is a smell, not a
+measurement: 1000 is equally what you would get if the site kept the last 1000 *plays*, or if this
+account's older plays predate whatever the feed indexes. **Settling it needs a second account whose
+play count differs enough to distinguish 1000-is-the-limit from 1000-is-this-account's-history**, and
+there isn't one.
+
+**The last page has no end marker of its own.** Page 200 looks like any other full page — five rows
+and a live `rel="next"` to `page=201` — and `page=201` is page 1 again. So this feed appears to have
+**no last-page signal at all**, unlike the ranking pager's empty arrow `<li>`. That is inferred from
+those two observations rather than seen: nobody has watched a *partial* final page, which is what an
+account with a play count not divisible by five would produce.
+
+That is the number the "walk pages instead of eight genre lists" argument needs, and it now has a
+ceiling: a client that has been away long enough to miss 150 charts is still cheaper here (30
+requests, ~800 KB) than a full genre sweep, and one that has missed five is enormously cheaper — but
+**a client that has missed more than 1000 charts cannot catch up from this feed at all** and must
+fall back to the genre lists. Walking the whole feed is 200 requests and ~5.6 MB, which is not a
+sensible sync; it is a bound, not a plan.
 
 ## For this project
 
@@ -335,13 +457,13 @@ genre sweep, and one that has missed five is enormously cheaper.
   one page replaces eight genre lists and several detail pages. Where the last five plays are not
   enough, page back — each further page is another five at the same fidelity, and a sync that has
   been away a while can walk pages until it meets something it already knows, instead of falling
-  back to the genre lists. **The measured price is one request and ~27 KB per five charts**, and the
-  feed has been walked to at least 150 charts without ending — so the walk is bounded by what the
-  client already knows, not by the feed.
+  back to the genre lists. **The measured price is one request and ~27 KB per five charts**, and
+  **the feed ends at page 200 — 1000 charts** — so the walk is bounded by what the client already
+  knows, or by that ceiling, whichever comes first.
 - The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
-  page needs the catalogue in hand first. `history_mynews.php` is the exception: its rows carry
-  `song_no` and `level` outright, at ten events per page, so it can say *which charts* changed
-  without the catalogue — just not by how much, without parsing prose.
+  page needs the catalogue in hand first. `history_mynews.php` is the exception, and the only one:
+  its rows carry `song_no` and `level` outright, at ten events per page, so it can say *which charts*
+  changed without the catalogue — just not by how much, without parsing prose.
 - `history_gettitle.php` is the only source for "obtained at" dates, which the score pages do not
   carry.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
@@ -351,10 +473,13 @@ genre sweep, and one that has missed five is enormously cheaper.
 - What `crown_04` looks like in a served row. (`crown_01` was **settled 2026-08-09** — two rows,
   both played with a clear count of zero; see above.)
 - What the サポート譜面 cell holds when the option is on.
-- Where `history_recent_score.php` ends. It was walked to page 30 — 150 charts, still five rows and
-  still a live `rel="next"` — and stopped there deliberately. What the last page looks like, and
-  whether an over-range `page` clamps or errors, is unknown.
-- How deep `history_mynews.php` pages. Only its page 1 has ever been fetched.
+- **Whether `history_recent_score.php`'s 1000 rows are a site cap or this account's whole history.**
+  Where the feed *ends* is settled — page 200, and `page=201` clamps to page 1 (above). What 200×5
+  means is not. A second account with a materially different play count settles it.
+- Whether the rank image's absence generalises. **One** unranked row has been seen, against 16 charts
+  the score list says should produce one.
+- How deep `history_mynews.php` pages. Pages 1 and 2 are captured and `page=99999` clamps to page 1,
+  so overshooting cannot find the end — the depth has to be walked.
 - Whether either feed ever emits `rel="prev"`. Neither has, on any capture.
 - Why `history_gettitle.php` logs the same title, on the same date, more than once.
 - Whether the four owned-but-unlogged titles simply predate the log's 2022/01/14 start, or whether
@@ -413,10 +538,21 @@ order best scores are obtained must be a subsequence of the order charts are pla
 `[桂月, シル・ヴ, 闇の魂, EE]` is not a subsequence of `[EE, …, 桂月, シル・ヴ, …, 闇の魂]`.
 
 So at least one of three things is false: ニュース is newest-first, the recent feed is newest-first,
-or the two recent captures are one contiguous window. The evidence above leans on the recent feed
-being newest-first, which pushes the doubt onto the other two — but that is a lean, not a result.
-**`history_mynews.php` was not re-fetched on 2026-08-09**, so the two tabs have still never been
-compared with a known play in between, which is what would settle it.
+or the two recent captures are one contiguous window.
+
+**One of the three has since been removed, and it was not the one the contradiction needed.**
+`history_mynews.php` **is** newest-first — proved 2026-08-09 against `history_gettitle.php`'s dates,
+[above](#its-ordering-is-proved-not-assumed) — so the doubt now sits entirely on the other two: the
+recent feed's order (corroborated, never proved) and whether its two page captures were one
+contiguous window (they were taken about two hours apart). **The contradiction itself is unchanged**:
+`history_mynews.php` was re-fetched that day and its page 1 is content-identical to the earlier
+capture, the same four shared events in the same order, so nothing about the four moved.
+
+Note also what the ordering proof does *not* cover: only ニュース's **title** rows could be dated
+independently, and all four contradicting events are 自己ベスト更新 rows. It remains possible that
+ニュース orders its two event kinds on separate clocks. The experiment that settles this is still the
+one named before — **two captures of both tabs back to back with a known play in between** — and it
+has not been run.
 
 **Until then, do not use either feed's row order as a clock.** Use it to find *which* charts changed,
 then read the values from the row itself.

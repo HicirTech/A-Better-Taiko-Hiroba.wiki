@@ -104,9 +104,11 @@ more than any spacing number, because the cheapest request is the one not made.
 
 [`history_recent_score.php`](Reading-History) is an even cheaper first look: one page saying which
 songs were played recently, instead of eight genre lists. And it goes deep — *measured 2026-08-09*,
-**one request and ~27 KB per five charts**, walked to page 30 (150 charts) with no end in sight. So
-"walk back until you meet something you know" has a known price per page, and the walk is bounded by
-what the client already has rather than by the feed.
+**one request and ~27 KB per five charts**, and the feed **ends at page 200, or 1000 charts**
+(`page=201` clamps back to page 1). So "walk back until you meet something you know" has a known
+price per page and a known worst case: 200 requests and ~5.6 MB to exhaust it, which is not a sync
+plan. **The walk is bounded by what the client already has, or by 1000 charts, whichever comes
+first** — a client further behind than that has to fall back to the genre lists.
 
 Fingerprint tuning is a real risk: too loose and it misses genuine changes; too tight and it
 re-fetches everything. Test both directions.

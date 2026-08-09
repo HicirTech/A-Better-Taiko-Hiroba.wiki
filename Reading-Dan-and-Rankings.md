@@ -15,9 +15,15 @@ KUROTO  MEIJIN  CHOJIN  TATSUJIN
 
 Only the first **15** panels link anywhere: `dan_detail.php?dan=1…15`, in board order — `1` = 五級
 through `15` = 十段, so the kyu ranks take 1–5 and the dan ranks start at `6` = 初段 (`dan=9` is
-四段, FOURTH DAN). 玄人 / 名人 / 超人 / 達人 have no detail page: both `dan=16` and `dan=19` were
-fetched and both return `指定されたページは存在しません。` (17 and 18 were not tried).
-`dan_detail.php` **without** `dan` returns `パラメータが不正です。`
+四段, FOURTH DAN). 玄人 / 名人 / 超人 / 達人 have no detail page: **all four of `dan=16`, `17`, `18`
+and `19` were fetched and all four return `指定されたページは存在しません。`** (*executed
+2026-08-09* for 17 and 18, which had never been tried before; the four captures are textually
+identical, 2331 bytes each, differing only in the GTM `nonce` and the `css/style.css?dt=` stamp). So
+"16–19 have no page" is now four probes rather than two extrapolated to four. `dan_detail.php`
+**without** `dan` returns `パラメータが不正です。`
+
+*Does not settle:* that these four values will never have a page — if the site adds one, the shell
+goes away — nor what `dan>19`, `dan=0` or a negative `dan` return. Nobody has asked for those.
 
 ### Which dans you have passed is not in the HTML
 
@@ -86,10 +92,14 @@ sweep and wrongly said 赤ドンダフル has no row text, corrected 2026-08-09)
   |---|---|---|
   | `sweep-players.json` | 600 | all six |
   | `harvest-log.json` | 33 | five — no 赤ドンダフル |
-  | the 99 captured pages | — | three — 赤クリア and 金クリア and 金フルコン on `user-search-dan15.html`, 赤クリア again on `friend-wait-list.html`, 金クリア on `friend-request-list.html`; never 赤フルコン, 金ドンダフル or 赤ドンダフル |
+  | the 140 captured pages | 51 dan lines | **all six**, but lopsidedly: 赤クリア 22, 金フルコン 11, 金クリア 10, 金ドンダフル 6, **赤ドンダフル 1, 赤フルコン 1** |
 
-  So 赤ドンダフル is the one tier whose row text exists nowhere but the sweep. Check the sweep;
-  checking either of the others gives a wrong answer, and has — twice. The
+  *Recounted 2026-08-09 over the widened corpus, and it changes this row's answer.* The capture set
+  used to carry three of the six; the prefecture-filtered searches added the other three, so all six
+  tiers now have served row text on disk. **Prefer the sweep anyway** — one row each for 赤ドンダフル
+  and 赤フルコン is an existence proof, not a distribution, and it is the sweep that supports the
+  counts above. This page previously said the captures never carry those three, and before that said
+  they carry none; both were true when written. The
   `reference/dan-images/README.md` beside these files recorded 赤ドンダフル as having no row text
   at all, which is the harvest-log answer (corrected 2026-08-09); and this page had made the same
   mistake again two bullets down, over the labels, where it is now corrected.
@@ -335,7 +345,7 @@ accident: `_off` is the same "inactive" suffix the score list puts on an *unsele
 image*, and the site is rendering the row greyed. Two earned captures are clean and two unearned ones
 are suffixed — 4/4, which is a small sample but no longer a shrug.
 
-`classicoff` still names exactly one song in all 99 captured pages, and neither it nor `namcooff` is
+`classicoff` still names exactly one song in all 140 captured pages, and neither it nor `namcooff` is
 a value any `score_list.php` ever emits — the score list's classic suffix is plain `classic`.
 
 **Match the prefix and keep the rest as an opaque string** — do not parse the genre out of it, and do
@@ -450,9 +460,10 @@ text claimed. `rank_list.php` carries a different, site-wide banner about the 10
 ### `rank_detail.php` — the table
 
 ```
-ul.rankingDetailArea                    exactly one; its absence is the missing marker
+ul.rankingDetailArea                    exactly one — and **absent** when the table has no rows
+                                        at all (below), which is the empty case's only marker
 └── li.rankingDetailChild               ten on a full page — but **not a constant**:
-                                        short tables run 2, 3, 4 and 8 rows (below). Count them.
+                                        short tables run 1, 2, 3, 4 and 8 rows (below). Count them.
     ├── .rankingDetailRank > span       "8955位"
     ├── .rankingDetailMydon > a[href]   ./user_profile.php?taiko_no=<T>   ← the only id
     ├── .rankingDetailScore
@@ -507,10 +518,10 @@ a separate switch that changes what the profile shows without touching the link.
 intermediate setting (friends-only, say) has never been observed — this account follows none of the
 sampled players, so what a *friend* of a closed player sees is untested.
 
-The `div.rankingDetailMore` itself is emitted on **every one of the 111 rows across the sixteen real
-`rank_detail.php` captures** (*recounted 2026-08-09*), empty when there is no anchor, so its presence
-carries no meaning: treat the link as optional and never use the div to find row
-boundaries.
+The `div.rankingDetailMore` itself is emitted on **every one of the 117 rows across the 24 real
+`rank_detail.php` captures** (*recounted 2026-08-09 over the widened corpus — it said 111 rows and
+sixteen captures*), empty when there is no anchor, so its presence carries no meaning: treat the link
+as optional and never use the div to find row boundaries.
 
 ### It does not open on page 1
 
@@ -518,9 +529,11 @@ boundaries.
 account sits at 8955th in the world table, it answered rows **8951–8960**, with `←page=895` /
 `→page=897` arrows. So the default landing is at least sometimes your own placement, and a caller
 that fetches the URL `rank_list.php` prints and assumes it has the top ten will be wrong. (The
-「ベスト10」 button back to `page=1` is on all **sixteen** real `rank_detail.php` captures, page 1
-included (the two remaining `rank-detail-*` files are error shells) — it is standard
-furniture, not a sign that you have landed deep in the table.)
+「ベスト10」 button back to `page=1` is on **every `rank_detail.php` capture that has at least one
+row** — 20 of the 26 on disk, page 1 included; two of the remaining six are error shells and **four
+are the zero-row tables below, which drop the button entirely**. So it is standard furniture on a
+populated table, not a sign that you have landed deep in one — and *recounted 2026-08-09*, because
+this line used to say "all sixteen real captures" from a corpus that had no empty table in it.)
 
 The two **Japan** captures behave the other way: both open on `1位`–`10位`, with an empty
 `li.arrow.left` and only a `page=2` right arrow. The **prefecture** captures behave like the Japan
@@ -573,12 +586,56 @@ server clamps rather than erroring, so a walker that increments until something 
 `指定されたページは存在しません。` shell — at status **200**, like every other shell on this site
 ([page map](Page-Map)).
 
-**A zero-row table has still never been produced.** Eight probes at the sparsest corners the
-catalogue allows — the two newest songs, low difficulties, the least populated prefectures — bottomed
-out at **two** rows (and produced 3-, 4- and 8-row tables on the way). Short tables keep the same
-`ul.rankingDetailArea` + `li.rankingDetailChild` structure as full ones. Whether zero rows renders an
-empty `ul`, no `ul`, or the error shell is **still unknown** — and note that the 双打 result above
-closes off the route that used to be suggested for reaching it.
+### A zero-row table exists, and it is a **different container** from the error shell
+
+**Settled 2026-08-09** — *executed*, eight more `rank=2` probes at the sparsest corners the catalogue
+allows (the newest songs, low difficulties, the least populated prefectures). **Four came back with
+no rows at all**, and they are on disk: `rank-detail-1430-lvl1-area29.html` (鳥取),
+`rank-detail-1430-lvl3-area24.html` (島根), `rank-detail-1430-lvl2-area21.html` (佐賀),
+`rank-detail-1519-lvl3-area27.html` (徳島). The same run also produced **one-row** tables
+(`rank-detail-1520-lvl3-area19.html`, `rank-detail-1521-lvl3-area29.html`), where the previous floor
+had been two.
+
+A zero-row table is **not** the `指定されたページは存在しません。` shell and must not be detected as
+one:
+
+```html
+<div class="contentBox"> 前日までのランキングです。本日のプレイ結果は明日反映されるよ。 </div>
+<div id="error" class="contentBox errorArea">
+  <img src="image/sp/640/caution_640.png" style="width: 50px; height: 50px; float: left;">
+  ランキングデータがありません</div><!-- #error -->
+```
+
+- **`ul.rankingDetailArea` is absent entirely** — not an empty `<ul>`. Its absence is the marker, as
+  the table sketch above already said.
+- Everything else is intact: HTTP **200**, `<h1>ランキング詳細</h1>`, the per-prefecture banner
+  (`rank_title_pref_29_640.png`), the song box, the difficulty icon, the nav buttons. The page
+  rendered; it just has nothing to list.
+- **The message lives in `div#error.contentBox.errorArea`, not in the `<h1>エラー</h1>` shell.** That
+  matters more than the message does: a client that detects failures on the shell — the advice this
+  wiki gives, and correctly — sees a perfectly ordinary page here and then finds no rows. **Detect the
+  empty case on the absent `ul`, and read `#error`'s text to explain it.** The same container carries
+  the empty-list text on [friends and players](Friends-and-Players) and 未プレイ on
+  [score detail](Reading-Score-Detail); it is the site's in-page notice box, and the shell is its
+  page-level failure. Two containers, two jobs.
+- **The 「ベスト10」 button disappears** on a zero-row page — only 「自己成績へ」 is left — while a
+  one-row page still has it. Another case of absence carrying a value, and a reason not to treat that
+  button as fixed furniture.
+- The out-links are still emitted, and **the server supplies `genre` even though the request did
+  not**: `score_detail.php?song_no=1430&level=1&mode=0&area=29` and
+  `rank_detail.php?rank=1|3&area=29&song_no=1430&level=1&genre=6`.
+- Incidentally confirmed: **双打 charts have their own prefecture tables** — song 1430 is
+  【双打】桂月 and `rank=2` serves it, empty in three prefectures and with rows in a fourth
+  (`rank-detail-1430-lvl1-area19.html`, two rows). This is the same correction the 双打 paragraph
+  above records, now at `rank=2` as well as `rank=1`.
+
+Short tables otherwise keep the same `ul.rankingDetailArea` + `li.rankingDetailChild` structure as
+full ones.
+
+*Does not settle:* four instances, one date, all at `rank=2`. The ranking updates 毎日AM10:00 JST, so
+the same URL may have rows tomorrow. **`rank=1` (Japan) and `rank=3` (world) were not probed for a
+zero-row case** — intuitively harder to reach, but untried is untried — and nor was "zero rows plus
+`page=2`".
 
 Your own row is not marked in any way — no class, no attribute. Match the `taiko_no` in
 `.rankingDetailMydon a[href]` against your own.
@@ -600,14 +657,49 @@ is in the `area` parameter:
   the caller's registered prefecture and echoes it. **Read `area` off the response**, not off your
   request.
 - **`area` is caller-controlled, and any prefecture is readable by any account.** `area=13` returned
-  a completely different ten players and a different banner. The range is **1–47**: `area=47` is
-  valid, `area=48` returns the `指定されたページは存在しません。` shell.
+  a completely different ten players and a different banner — and it is now known *which* prefecture
+  that is: **鹿児島県** (see the id table below; the capture was called
+  `rank-detail-1061-lvl5-pref-area13.html`, whose `-pref-` implied it was the account's own 東京都
+  table, and has been renamed `rank-detail-1061-lvl5-area13.html`). The range is **1–47**: `area=47`
+  is valid, `area=48` returns the `指定されたページは存在しません。` shell.
 - **`area` is *not* a JIS prefecture code.** The banners name themselves, and they disagree with JIS:
   `rank_title_pref_26_640.png` reads **東京都** (JIS 26 is 京都府) and `rank_title_pref_13_640.png`
-  reads **鹿児島県** (JIS 13 is 東京都). The mapping is Namco-internal and would have to be
-  enumerated banner by banner. **Do not generate it from a JIS table.**
+  reads **鹿児島県** (JIS 13 is 東京都). The mapping is Namco-internal. **Do not generate it from a
+  JIS table** — use the table below, which is the whole of it.
 - **`rank_list.php?…&rank=2` carries no `rank_title*` banner at all** — the banner lives on
   `rank_detail.php` only. It lists the same 181 songs as `rank=1` and still omits 【双打】 紅.
+
+#### The whole `area` numbering, from a capture we already had
+
+**Settled 2026-08-09, and it did not need a request.** This page used to say the Namco-internal
+numbering "would have to be enumerated banner by banner". It does not: `user_search.php`'s
+`<select name="area_id">` lists **all 47 ids with their prefecture names**, and that select has been
+on disk in `user-search-dan15.html` the whole time. The two numberings are **the same one** — the
+three ids where a `rank_detail.php` banner independently names itself agree exactly (26 東京都,
+13 鹿児島県, 47 和歌山県), which is what closes the
+[settings](Writing-Settings) question of whether `area_id` and `area` were even the same scheme.
+
+| id | 県 | id | 県 | id | 県 | id | 県 |
+|---|---|---|---|---|---|---|---|
+| 1 | 愛知県 | 13 | 鹿児島県 | 25 | 千葉県 | 37 | 福井県 |
+| 2 | 青森県 | 14 | 神奈川県 | 26 | 東京都 | 38 | 福岡県 |
+| 3 | 秋田県 | 15 | 岐阜県 | 27 | 徳島県 | 39 | 福島県 |
+| 4 | 石川県 | 16 | 京都府 | 28 | 栃木県 | 40 | 北海道 |
+| 5 | 茨城県 | 17 | 熊本県 | 29 | 鳥取県 | 41 | 三重県 |
+| 6 | 岩手県 | 18 | 群馬県 | 30 | 富山県 | 42 | 宮城県 |
+| 7 | 愛媛県 | 19 | 高知県 | 31 | 長崎県 | 43 | 宮崎県 |
+| 8 | 大分県 | 20 | 埼玉県 | 32 | 長野県 | 44 | 山形県 |
+| 9 | 大阪府 | 21 | 佐賀県 | 33 | 奈良県 | 45 | 山口県 |
+| 10 | 岡山県 | 22 | 滋賀県 | 34 | 新潟県 | 46 | 山梨県 |
+| 11 | 沖縄県 | 23 | 静岡県 | 35 | 兵庫県 | 47 | 和歌山県 |
+| 12 | 香川県 | 24 | 島根県 | 36 | 広島県 | | |
+
+*Evidence class:* **captured** — copied out of the `<select>`, which also holds a 48th option,
+`指定なし` with the empty string, for "no filter". The ids are alphabetical by the prefecture's
+*rōmaji* reading (aichi, aomori, akita, ishikawa, ibaraki…), which is why they look scrambled next to
+JIS. *Does not settle:* that the ranking endpoint accepts nothing outside 1–47 — `area=48` answers
+the `指定されたページは存在しません。` shell, which is one probe above the range and none below it —
+nor that the two numberings will stay aligned; three ids were cross-checked, not forty-seven.
 
 **What this did *not* settle is the question that was asked.** [To be verified](To-Be-Verified) had
 this down as "what an account with **no** registered prefecture gets". This account **has** one —
@@ -615,10 +707,42 @@ area 26 — even though its settings page shows a non-Japanese `country_code` an
 of `0` and offers no 都道府県 selector. So the no-prefecture case could not be produced here, and it
 is not even established that such an account exists.
 
-**And it opened a new question.** Two of the ten players in the 東京都 (area 26) table declare a
-*different* 都道府県 on their own `user_profile.php` — 神奈川県 and 茨城県. So the ranking's 登録県 and
-the profile's 都道府県 are either two different fields or one of them is decorative. Nothing fetched
-distinguishes those. → [To be verified](To-Be-Verified)
+**And it opened a new question, which the next round mostly answered.**
+
+*Captured 2026-08-09.* Every player in the two 東京都 (area 26) tables whose profile is open was
+fetched — **eight** of them — and their `都道府県` compared with the table they were sitting in:
+
+| 都道府県 on their profile | players |
+|---|---|
+| **東京都** — agrees with the table | 1 |
+| 神奈川県 / 千葉県 / 愛知県 / 茨城県 ×2 / 埼玉県 | 6 |
+| **`未設定`** | 1 |
+
+(The other nine players sampled off those tables carry `※プロフィール非公開` and no region line at
+all.)
+
+**They are not the same field.** Seven of the eight disagree with the table they appear in — this
+page previously recorded *two* such players, having sampled fewer, and missed 愛知県, 千葉県 and
+埼玉県. The decisive one is the eighth: a player whose profile reads **`都道府県 ：未設定`** is
+nevertheless in the 東京都 table. **A field the player never set cannot be what put them there**, so
+the ranking's 登録県 has some other source.
+
+**Where it comes from is a hypothesis, and it is worth labelling as one.** 登録県 behaves like
+something derived from *where you play* — a cabinet's or registering store's prefecture — while the
+profile's 都道府県 is a self-declared display field. The supporting circumstance is this account: its
+settings ship `area_id=0`, a non-Japanese `country_code` and **no 都道府県 control at all**, and it
+still resolves into area 26. **That is consistent with the hypothesis and does not establish it** —
+"the prefecture of the store where the card was first registered, fixed thereafter" predicts the same
+observations. Nothing on the site exposes 登録県 as a field; it is drawn into the banner image and
+nowhere else, so no request reads it directly.
+
+*Also captured, first observations of two renderings:* `都道府県 ：未設定` is how the profile shows
+that field unset, and an overseas player's line is labelled **`国・地域 ：<country>`** rather than
+`都道府県` ([friends and players](Friends-and-Players)).
+
+**Still open**, and it is the judgment experiment: whether one player can appear in **two different
+prefectures'** tables. That is what separates "登録県 is a property of the player" from "…of the
+score". Nobody has run it. → [To be verified](To-Be-Verified)
 
 ## For this project
 
