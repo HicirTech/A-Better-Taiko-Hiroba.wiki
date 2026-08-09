@@ -34,9 +34,15 @@ Three controls, all bound in the page's inline script:
 | 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself |
 | 設定 | `.songChangeButton` | `favoriteSongComp()` → POST `ajax/mypage_song.php` with the three fields above |
 
-Same two-step shape as the folder: pick in `select_song.php`, which links back with
-`session_flg=1`, then save from this page. Staging **against `mypage_top.php` does nothing** — that
-was a wrong door, and it is why this looked unresolvable for a while.
+**This one is a single step, unlike the folder.** The page's own controls walk you through
+`select_song.php` and link back with `session_flg=1`, so the flow *looks* like the folder's
+stage-then-save shape — but the staging is the picker's convenience, not the endpoint's
+requirement. Executed 2026-08-09: sitting on the edit page with `1383` staged, a bare POST carrying
+`song_no=1370` wrote **1370**. The body decides; the server-side staged value was ignored. No
+`session_flg=1` GET was made at any point.
+
+Staging **against `mypage_top.php` does nothing** — that was a wrong door, and it is why this
+looked unresolvable for a while.
 
 ### The whole flow, as recorded from a real save
 
@@ -63,27 +69,31 @@ A successful save answers `{"result":0}` and nothing else — no `errmsg`, unlik
 `{"result":0,"errmsg":"更新しました。"}`. Two endpoints, two response shapes; do not write one
 parser for both.
 
-### Clearing it is two steps as well
-
-`song_del=1` reads like a one-step clear and is not. The GET **stages** an empty selection: the edit
-page comes back showing 未設定, with `#song_no` **and `#bsf`** both empty. Nothing has been saved.
-Leave the page without pressing 設定 and the staging is simply dropped — my page still shows the old
-song, and so does the edit page the next time it loads. An earlier note here called this GET the
-clear; it is the same two-step shape as everything else on this page.
+### Clearing it is the same single step
 
 The clear is the ordinary save with an empty body:
 
 ```
-GET  portal_favorite_song_select.php?song_del=1               ← stage the empty selection
-POST ajax/mypage_song.php   body: song_no=&bsf=&_tckt=<32>    ← save
+POST ajax/mypage_song.php   body: song_no=&bsf=&_tckt=<32>
 ```
 
-`bsf` goes out empty because the staged page no longer carries a value for it — nothing computes it
-here either. The response is the usual `{"result":0}`, and my page then renders 未設定.
+The response is the usual `{"result":0}`, and my page then renders 未設定, with `#song_no` and
+`#bsf` both empty on the edit page. Executed 2026-08-09 with no preceding GET of any kind.
 
-Executed 2026-07-27: the favourite was cleared and set back to song 1383, reading my page back after
-each step. The clear left the お気に入り folder untouched, so this endpoint does not reach past its
-own field.
+`song_del=1` is the button's route to the same place: the GET **stages** an empty selection and
+re-renders the edit page showing 未設定 without saving anything. Leave without pressing 設定 and the
+staging is dropped. It is the picker's way of emptying the form; a client that posts the empty body
+directly does not need it.
+
+Executed 2026-07-27 and again 2026-08-09: the favourite was set to another song, cleared, and set
+back to song 1383, reading my page back after each step and ending byte-identical to the snapshot.
+Every step left the お気に入り folder untouched — all 18 slots, in order — so this endpoint does not
+reach past its own field.
+
+**`result: 0` meant written here, all three times.** That is worth saying because the opposite is
+true of the folder endpoint below, and the two are easy to conflate. Read back anyway — the posture
+costs one GET and is what caught the folder's behaviour — but do not carry "this endpoint lies"
+across from one to the other.
 
 ## お気に入りの曲 — `ajax/myfavorite_song.php`
 

@@ -76,13 +76,35 @@ no "yourself as others see you" view. Combined with the search excluding yoursel
 never appears as text in your own session; reading your own dan stays with the
 [dan pages](Reading-Dan-and-Rankings).
 
-An **open** profile (verified against a followed player whose profile is public) shows, with the
-same markers the own my-page uses:
+An **open** profile (verified against a followed player whose profile is public) shows almost the
+same markers the own my-page uses — **almost**, and the exception costs a parser the whole page:
 
 - `#mydon_area` with title, name, `国・地域` and `太鼓番` as text — but the **dan is an image here
   too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
 - The **full `total_score` panel**: `best_rank_score_2..8` and the three crown counts, on the same
   `total_score_image_5` panel. Another player's crown and rank summary is public data.
+
+> **The silver crown count is misspelled on this page.** `user_profile.php` renders it as
+> `class="silver_crown_coun total_panel_crown_display"` — **`silver_crown_coun`, no final `t`** —
+> while `gold_crown_count` and `donderful_crown_count` beside it are spelled correctly, and my page
+> spells all three correctly. A parser written against my page therefore refuses another player's
+> profile with a missing-marker failure for a block that is plainly there. Verified 2026-08-09 on
+> taiko REDACTED.
+>
+> This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
+> single account: your own page is spelled right. The wrapper classes differ too —
+> `total_panel_crown_display` here against my page's `total_panel` / `total_panel_c` — so match on
+> the count class, not on the wrapper.
+
+A rank count of `0` is ordinary: the sampled player's `best_rank_score_2`, `_3` and `_4` all read
+`0` while `_7` and `_8` were in the hundreds.
+
+**The panel's crown counts do not equal the crown images on that player's score lists**, and the
+relationship is not known. The sampled player's panel says 67 / 910 / 303 (silver / gold /
+donderful) while their eight genre pages carry 80 / 1068 / 369; on the verified account the panel
+says 468 / 320 / 0 against 630 / 422 / 0. Slicing by level (おに only, おに+裏, excluding 裏) does not
+reconcile either pair. Until that is settled, treat the panel as its own figure rather than a total
+you can recompute. → [To be verified](To-Be-Verified)
 - The My Don render, and their 大好きな曲.
 - **No medal block** (`.token_name` is absent) — the seasonal medal is not exposed.
 - Buttons: their score list, a challenge form, follow/unfollow, block.

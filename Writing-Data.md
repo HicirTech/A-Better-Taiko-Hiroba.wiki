@@ -33,15 +33,23 @@ resetting the rest.
 
 ### Choose, then save — Hiroba's staging pattern
 
-Wherever a write involves **picking** something, the choice and the save are two separate moves. The
-pick is an ordinary **GET** that writes the choice into the server-side session; the save is the POST
-that makes it permanent. Nothing in the POST's field list says a GET had to come first.
+Wherever a write involves **picking** something, the site walks you through two moves. The pick is
+an ordinary **GET** that writes the choice into the server-side session; the save is the POST that
+makes it permanent. Nothing in the POST's field list says a GET came first.
 
-| Write | The staging GET | Then |
-|---|---|---|
-| お気に入り folder, per slot | `favorite_song_select.php?song_no_<slot>=<id>&session_flg=1` | POST all 30 slots |
-| 大好きな曲, set | `portal_favorite_song_select.php?song_no=<id>&session_flg=1&bsf=0` | POST `song_no`, `bsf` |
-| 大好きな曲, clear | `portal_favorite_song_select.php?song_del=1` | POST with both fields empty |
+| Write | The staging GET | Then | Is the GET required? |
+|---|---|---|---|
+| お気に入り folder, per slot | `favorite_song_select.php?song_no_<slot>=<id>&session_flg=1` | POST all 30 slots | **Yes** |
+| 大好きな曲, set | `portal_favorite_song_select.php?song_no=<id>&session_flg=1&bsf=0` | POST `song_no`, `bsf` | **No** |
+| 大好きな曲, clear | `portal_favorite_song_select.php?song_del=1` | POST with both fields empty | **No** |
+
+**That last column is the whole point, and it cannot be read off the markup.** Both pages present
+the same choose-then-save shape, and only one of them enforces it. Verified 2026-08-09: a bare POST
+to `ajax/mypage_song.php` carrying `song_no=1370` wrote 1370 while the server-side staged value was
+still 1383 — the body won, with no staging GET at any point. The folder, sent the same way, answers
+success and changes nothing. So the staging GET is the **picker's** mechanism; whether the endpoint
+*depends* on it is a separate question, and the only way to answer it is to send the write both
+ways and read back.
 
 The picker pages (`select_song.php`, reached through the `form_data.php` handoff) exist only to
 produce those links, which is why they cannot be read as catalogues
@@ -49,10 +57,11 @@ produce those links, which is why they cannot be read as catalogues
 
 Two consequences, both learned by getting them wrong:
 
-- **A save without its staging succeeds and does nothing.** The folder answered
-  `{"result":0,"errmsg":"更新しました。"}` to a POST whose slot was never staged.
-- **Staging without its save also does nothing, and looks convincing.** After `song_del=1` the edit
-  page shows 未設定 — but leave without pressing 設定 and the choice is dropped. The edit page's own
+- **A save without its staging can succeed and do nothing.** The folder answered
+  `{"result":0,"errmsg":"更新しました。"}` to a POST whose slot was never staged. 大好きな曲, given
+  the same treatment, wrote correctly — do not generalise either result to the other endpoint.
+- **Staging without its save does nothing, and looks convincing.** After `song_del=1` the edit page
+  shows 未設定 — but leave without pressing 設定 and the choice is dropped. The edit page's own
   rendering is the staged state, not the saved one, so it cannot be used as a read-back.
 
 So the read-back rule has a sharper form here: **the page you staged on is never the page that tells
@@ -172,8 +181,8 @@ Four writes were executed against a real account and recorded. Request bodies ar
 | `ajax/check_ip_title.php` | `mode=title&newTitle=791` | `{"result":false}` |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=title`, `getStatus=1`, `newTitle=791` | `{"result":0,"mode":"title","detail":{"value":791,"value_name":"電脳神化 Ver.3.0","_tckt":""},"err_reason":0,"err_message":""}` |
 | `ajax/myfavorite_song.php` | `_tckt`, `song_no_1…30` (after staging) | `{"result":0,"errmsg":"更新しました。"}` |
-| `ajax/mypage_song.php` | `song_no=1383&bsf=0&_tckt=<32>` (after staging) | `{"result":0}` — the site alerts 設定を更新しました。and goes to `mypage_top.php` |
-| `ajax/mypage_song.php`, clearing | `song_no=&bsf=&_tckt=<32>` (after `song_del=1`) | the same; my page then reads 未設定 |
+| `ajax/mypage_song.php` | `song_no=1383&bsf=0&_tckt=<32>` — **no staging needed** | `{"result":0}` — the site alerts 設定を更新しました。and goes to `mypage_top.php` |
+| `ajax/mypage_song.php`, clearing | `song_no=&bsf=&_tckt=<32>` — **no `song_del=1` needed** | the same; my page then reads 未設定 |
 | `ajax/mypage_other.php` | the form **plus** appended fields (see [settings](Writing-Settings)) | `{"result":0,"errmsg":""}` — and `{"result":600,"errmsg":"パラメータが不正です。"}` without them |
 | `ajax/change_mydon_profile.php` | `_tckt`, `mode=name`, `oldName`, `newName` | `{"result":0,"mode":"name","detail":{"value":"Timm","value_name":"Timm","_tckt":"<fresh 32>"},…}` |
 

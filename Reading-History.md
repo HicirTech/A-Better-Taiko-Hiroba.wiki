@@ -128,16 +128,27 @@ and keep it out of the `status_10_` decoder — what it holds when it is *on* ha
 An ura chart's level icon already says **5** — the ura badge (`li.songNameTable` with
 `icon_ura_640.png`) beside the title is decoration, not the difficulty.
 
-So it *is* per chart, not per song — the difficulty is right there in the level icon. Five rows is
-the whole page; it is a window on the most recent plays, not a history. Fewer than five is a quiet
-account, not a broken page.
+So it *is* per chart, not per song — the difficulty is right there in the level icon. Fewer than
+five rows is a quiet account, not a broken page.
+
+### It paginates — five rows is the page, not the history
+
+`history_recent_score.php?page=2` returns **five more rows**, a different five, in the same markup;
+page 2 links on to `page=3`. Verified 2026-08-09. An earlier version of this page called five rows
+"the whole page" and treated the feed as a fixed window; it is not one. How far back the paging goes
+was not measured — walking it costs a request per page, and nobody has had a reason to yet.
+
+`rel="next"` is present on both pages read; `rel="prev"` was **absent** on page 2, so do not rely on
+it to detect where you are. The page number is the only reliable cursor.
 
 ## For this project
 
 - `history_recent_score.php` is a **complete five-chart delta in one request**: crown, rank, score,
   every count and the play options. For a user who played a handful of charts since the last sync,
   one page replaces eight genre lists and several detail pages. Where the last five plays are not
-  enough, it still tells you exactly which charts to go look at.
+  enough, page back — each further page is another five at the same fidelity, and a sync that has
+  been away a while can walk pages until it meets something it already knows, instead of falling
+  back to the genre lists.
 - The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
   page needs the catalogue in hand first.
 - They are also the only source for "obtained at" dates, which the score pages do not carry.

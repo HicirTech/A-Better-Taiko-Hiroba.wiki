@@ -80,9 +80,37 @@ the hard way: the parser refused a real genre page for an account that owns dond
 one refused row failed the whole genre. The verified account owns none, which is why no captured
 page and no fixture had ever contained the image.
 
-The suffix is the **score rank** on that chart, 2–8, with `0` where there is none (`played_0`,
-`gold_0` both occur). Cross-checked on one chart: the list served `crown_button_silver_6` and the
-same chart's detail page showed `best_score_rank_6`.
+The suffix is the **score rank** on that chart, 2–8, with `0` where there is none. Cross-checked on
+one chart: the list served `crown_button_silver_6` and the same chart's detail page showed
+`best_score_rank_6`.
+
+### What has actually been served
+
+Two accounts, all eight genres each, 5,782 charts apiece, read 2026-08-08 and 2026-08-09. Nineteen
+of the nominal thirty-three combinations have been seen:
+
+| Crown | Suffixes served | Where |
+|---|---|---|
+| `none` | none at all (the image is `crown_button_none_640`) | both |
+| `played` | `0`, `2`, `3`, `4`, `5` | own account only |
+| `silver` | `2`, `3`, `4`, `5`, `6`, `7`, `8` | `8` only on the other account |
+| `gold` | `5`, `6`, `7`, `8` | both |
+| `donderfull` | `7`, `8` | other account only |
+
+Two things this settles and one it does not:
+
+- **The two axes really are independent.** `played_5` and `gold_5` both occur, so a rank cannot be
+  inferred from a crown or the other way round.
+- **`donderfull` carries an ordinary rank suffix**, `crown_button_donderfull_8_640.png` and
+  `_7_`, on a real page — no longer an inference from the filename namespace.
+- **`gold_0` has not been observed.** An earlier version of this page asserted it alongside
+  `played_0`. `played_0` is real and common (18 rows); `gold_0` does not appear once in 11,564
+  charts across two accounts. Absence is not disproof — a gold crown with no rank may simply be a
+  state neither player holds — but it is no longer something to state as seen. A parser must still
+  accept it: `0` means "no rank" for every crown, and refusing it would fail a whole genre.
+
+Never served on either account: any `_1` or `_9`, `gold_0/2/3/4`, `donderfull_0/2..6`, `silver_0`,
+`played_6/7/8`. They are accepted by the vocabulary and unseen in the wild.
 
 > **Design note — do not inherit the bookmarklet's filter.** The bookmarklet kept only rows whose
 > crown was present and not `crown_button_none`, i.e. **silver-and-above only**, and only levels

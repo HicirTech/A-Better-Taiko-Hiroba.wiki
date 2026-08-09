@@ -48,6 +48,23 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 ## Reading
 
+- **What the profile panel's crown counts actually count.** They do not equal the crown images on
+  the same account's score lists, and no level slice reconciles them. Sampled player: panel 67 /
+  910 / 303 against lists 80 / 1068 / 369. Verified account: panel 468 / 320 / 0 against 630 / 422
+  / 0. Tried and rejected: おに only, おに+裏, 表 only. Candidates worth testing — delisted songs
+  still counted, a per-song rather than per-chart rule, or a stale server-side aggregate that only
+  the ↻ refresh updates. Settle it by refreshing and re-reading both, then by checking whether the
+  panel moves when a single new crown is earned.
+  → [Friends and players](Friends-and-Players), [Profile](Reading-Profile-and-MyDon)
+- **Whether `crown_button_gold_0` exists at all.** This page used to assert it beside `played_0`.
+  `played_0` is common; `gold_0` does not occur once in 11,564 charts across two accounts. Either a
+  gold crown always carries a rank, or neither player holds the state. A third account's lists
+  would settle it; so would any account that full-comboed a chart without reaching 良.
+  → [Reading: score list](Reading-Score-List)
+- **How far `history_recent_score.php` pages back.** Pages 1 and 2 were read and page 3 is linked;
+  the end was not looked for. It matters because a sync that has been away can walk pages instead
+  of falling back to eight genre lists, and the cost of that walk is unknown.
+  → [Reading: history](Reading-History)
 - **A named rank on a my-page label cannot be read yet.** Plates are fine at every rank — their
   templates were measured from unstamped plates, which are fetchable for any dan on any account —
   but the label's 96×40 rendering needs its own templates, and no account whose highest rank is
