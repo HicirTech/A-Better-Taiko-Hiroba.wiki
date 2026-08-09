@@ -102,27 +102,103 @@ fixed names in a fixed font, which makes shape matching exact:
 
 ### A dan is its own thing, not a score
 
-段位道場 is a separate game mode, and its record does not fit a `Score`. `dan_detail.php?dan=N`
-carries:
+段位道場 is a separate game mode, and its record does not fit a `Score`.
+
+> **This section was rewritten 2026-08-09 against captured pages** (`dan=9` earned, `dan=1` earned,
+> `dan=15` not earned). The previous marker table was wrong in three places — it named the count
+> label images as the condition markers, named the condition block as the song block, and undercounted
+> the totals. What follows is checked against real markup, class by class.
 
 | Part | Markers |
 |---|---|
-| The plate | `.dani_plate` → `imgsrc_dani.php` |
-| Best attempt total | `.total_score_area`, `.total_score_score` (e.g. `2691580`) |
-| Its count block | `.total_status` — 良 / 可 / 不可 / 連打 / combo |
-| Pass conditions vs achieved | `.dan_txt`, `.condition_area_child` — e.g. 魂ゲージ 98%以上 → 100%, 良 1653以上 → 1710回, 不可 33未満 → 25回, 連打数 90打以上 → 146回 |
-| The three 課題曲 | `.odai_total_song*`, `.board.contentBox.songLisrArea<genre>`, `.songName`, and `.good_cnt` / `.ok_cnt` / `.ng_cnt` / `.pound_cnt` / `.combo_cnt` per song |
-| When it was set | `スコア更新日時：2026/06/15 16:20:59` |
-| Best per condition | a second block, 条件毎の成績が最も良いもの — best result for each condition separately, which need not come from the same attempt |
+| The plate | `img.dani_plate` → `imgsrc_dani.php?taiko_no=<T>&dan=<N>&img=0` — the **only** place the detail page names the taiko number or the dan |
+| Best attempt total | `.total_score_area` → `.total_score_score` (e.g. `2691580`) |
+| Its count block | **six** `td.total_status` cells in a 3×2 table, each labelled by an `img.dan_txt` named `txt_score_001..006` |
+| Pass conditions vs achieved | `.odai_total_song_wrap` → `.odai_total_song` → `.odai_total_song_border` (two spans: name, threshold) and `.odai_total_song_result > span` (achieved) |
+| Per-song conditions | a **second shape**, `.odai_song_wrap` → `.odai_song` → `.odai_song_border_name` + three `.odai_song_border_border` — see below |
+| The three 課題曲 | `#songList` → `.dan_score_head` (`1曲目`…) + `.board.contentBox.songLisrArea<genre>`, title in `.songName` |
+| Per-song counts | `.good_cnt`, `.pound_cnt`, `.ok_cnt`, `.combo_cnt`, `.ng_cnt`, `.hit_cnt` — in that DOM order, each value inside a span with a `回` suffix |
+| When it was set | `p.head_update_day` — `スコア更新日時：2026/06/15 16:20:59` |
+| Best per condition | a second condition block, introduced by `条件毎の成績が最も良いものを記録、表示します。` |
+| Whether it was passed at all | `p.head_error` — empty when earned, `スコアが登録されてないドン！` when not |
 
-Two things to carry into the model: the **conditions** (a threshold and what you achieved against it)
-have no equivalent anywhere else on the site, and the **per-condition bests** mean a dan record is
-not a single attempt. The songs carry `level_icon_4` **or `level_icon_5`** — a dan course can
-include an ura chart (both icons observed on the live 四段 page), so the songs are not uniformly
-おに as an earlier note said.
+`.dan_txt` and `.condition_area_child` are **not** condition markers, whatever an earlier version of
+this page said. `.dan_txt` is the count table's label image; `.condition_area_child` is a lone banner
+image with no data in it.
 
-The page header carries the same profile block as [my page](Reading-Profile-and-MyDon), so the dan
-label there and the dan board agree.
+### The six totals, and what the sixth one is
+
+`txt_score_001..006` are 良 / 可 / 不可 / 最大コンボ / 連打 / **叩けた数**. The last was missing from
+the old five-item list. Each was confirmed by summing the three songs' own counts on the 四段 page —
+良 681+441+588 = 1710, 叩けた数 911+604+741 = 2256 — and 叩けた数 appears independently as a
+*condition name* on 五級 (`叩けた数 / 678打以上 / 1196回`, matching that page's `txt_score_006`).
+最大コンボ is the exception: it carries across songs rather than summing.
+
+### Conditions come in two shapes, and one dan can use both
+
+The ordinary shape is one threshold for the whole course. The second shape gives **one threshold per
+song**, three to a condition, each with its own achieved value:
+
+```html
+<div class="odai_song_wrap">
+  <div class="odai_song">
+    <div class="odai_song_border_name"><span>可</span></div>
+    <div class="odai_song_border_border"><span>18未満</span><span>-回</span></div>
+    <div class="odai_song_border_border"><span>25未満</span><span>-回</span></div>
+    <div class="odai_song_border_border"><span>30未満</span><span>-回</span></div>
+  </div>
+</div>
+```
+
+十段 uses both at once: 魂ゲージ and 不可 whole-course, 可 and 連打数 per song. So a condition is not
+reliably one (threshold, achieved) pair, and a model that assumes it is cannot hold this page. The
+HTML comment `<!-- 3曲通じての場合-->` is emitted before **both** shapes and is not a discriminator.
+
+### The two condition blocks are class-identical
+
+The best attempt's conditions and the per-condition bests use the same classes, with no id and no
+wrapper class to tell them apart. The only discriminators are document order and the banner image
+above each — `best_score_plate_640.png` for the first, `odai_score_plate_640.png` for the second.
+They really do differ: 連打数 reads `146回` in the first and `172回` in the second on the same page.
+
+### A dan you have not passed still renders the whole page
+
+`dan_detail.php?dan=15` on an account that has not passed 十段 returns every block, filled with
+placeholders. It is not an error and must not be read as one:
+
+| | Earned | Not earned |
+|---|---|---|
+| `p.head_error` | empty | `スコアが登録されてないドン！` |
+| `.total_score_score` | the score | `0` |
+| six `.total_status` | numbers | `-` |
+| count table class | `.scoreDetailTable` | `.scoreDetailTableNoClear` |
+| per-song counts | `1710回` | `-回` |
+| `p.head_update_day` | a real timestamp | `スコア更新日時：----/--/-- --:--:--` |
+| song titles | real | song 1 real; songs 2–3 `？？？`, genre class `noclear`, **level icon element absent entirely** |
+
+`0` is what an unpassed dan prints for its total — never blank — so a reader that wants "unpassed" to
+be an absence must map it deliberately, and `head_error` is the honest signal to map from. Why song 1
+shows while 2–3 hide is unknown from one page.
+
+### The songs
+
+`songLisrArea<genre>` carries a genre **name**, and it varies song by song within one page
+(`anime`, `jpop`, `namco`, `classicoff`), with `noclear` standing in where there is no genre. The
+level is `level_icon_<n>` — **any level, not just おに**: 五級's three songs are all `level_icon_2`.
+An ura chart shows `level_icon_5` *and* an inline `icon_ura_640.png` placed before `.songName`, so
+there are two independent signals.
+
+**A dan song carries no `song_no`.** No link, no id, no data attribute — only the title. Joining a
+課題曲 back to the catalogue therefore runs into the ambiguous-title problem
+([reading: history](Reading-History)).
+
+### Two smaller corrections
+
+The detail page does **not** carry my page's profile block — `mydon_area` appears zero times on all
+three captures. Only `dan_top.php` has it, with `imgsrc_danlabel.php?taiko_no=<T>`.
+
+The markup has a stray quote: `<img style="width:290px" " src="…best_score_plate_640.png" />`.
+Lenient parsers recover; a strict one will not.
 
 The entrance is easy to miss: `dan_top.php` is reachable from the top page's menu (段位道場) and by
 URL, but it is not on the my-page button grid where the other features sit.

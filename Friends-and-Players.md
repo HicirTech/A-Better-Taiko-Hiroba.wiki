@@ -50,19 +50,81 @@ in [settings](Writing-Settings) — a Japanese player has a prefecture, an overs
 
 ### What a list or search row carries
 
-The same `.friendArea` row shape serves the three relationship lists and the search results:
+> **Corrected 2026-08-09 against captured pages.** This section used to say one `.friendArea` shape
+> serves the lists and the search alike. The wrapper and the three text fields are shared; **the
+> search row carries nothing else**, and the block list is not this shape at all.
 
-| Field | Marker |
-|---|---|
-| Title | `.friendTitleArea` — `称号：…` |
-| Name | `.friendMydonNameArea` — `ドンだーネーム：…` |
-| **Dan with its clear colour, as text** | `.friendDanArea` — `段位：九段(赤クリア)` |
-| Taiko number | hidden `input[name=taiko_no]` in the row's form |
-| My Don render | the row's image |
+| Field | Marker | Lists | Search |
+|---|---|---|---|
+| Title | `.friendTitleArea` — `称号：…` | yes | yes |
+| Name | `.friendMydonNameArea` — `ドンだーネーム：…` | yes | yes |
+| **Dan with its clear tier, as text** | `.friendDanArea` — `段位：九段(赤クリア)` | yes | yes |
+| My Don render | `.friendMydonImgArea > a > img` (the img has **no class**) | yes | yes |
+| Taiko number | hidden `input[name=taiko_no]` | yes | **absent** |
+| Write form, `_tckt`, challenge link | `.buttonArea.friend > form[name=friend_request]` | yes | **absent** |
+
+Counted on a real search page: 20 `.friendArea`, **zero** `input[name=taiko_no]`, **zero** `_tckt`.
+So on search results the taiko number comes from the row's `a[href="./user_profile.php?taiko_no=…"]`
+or from the My Don `img` (`fn=mydon_<T>`) — it appears twice, which is a free cross-check. A parser
+that requires the hidden input fails on every search row.
+
+Two more traps in the row markup:
+
+- **Select `.friendMydonImgArea img`, not `.friendArea img`.** A list row holds three images: the My
+  Don and two button PNGs.
+- `.friendTitleArea`'s text is inline on list rows and **wrapped in tabs and newlines** on search
+  rows, and titles carry raw `&nbsp;`. Trim and normalise before comparing.
 
 The dan line matters more than it looks: it is the **only place on the whole site where a dan and
-its clear colour appear as text** — everywhere else they are server-rendered images. But it only
-ever describes *other* players; see below for why you cannot reach your own.
+its clear tier appear as text** — everywhere else they are server-rendered images. But it only ever
+describes *other* players; see below for why you cannot reach your own.
+
+**`段位なし` breaks the pattern.** Every other value reads `<name>(<tier>)`; a player with no dan
+reads `段位：段位なし`, with no parentheses at all. A regex requiring the brackets fails on it. The
+six tiers, and nothing else, appear across 600 collected rows: 赤クリア, 赤フルコン, 赤ドンダフル,
+金クリア, 金フルコン, 金ドンダフル — note the site abbreviates フルコン and ドンダフル. With
+`段位なし` that is exactly the seven states the model carries.
+
+Only the 15 numbered ranks ever appear, because the search cannot filter above 十段. Careful when
+matching names: 達人, 名人 and 超人 also occur inside **称号** strings (`狸囃子の達人`), so never
+look for a rank name outside `.friendDanArea`.
+
+### An empty list, and the shape the rows sit in
+
+An empty list is a normal reading, and each page words it differently — the wiki previously named
+only the block list's string:
+
+| Page | Empty text |
+|---|---|
+| `friend_list.php` | `フレンドが登録されていません。` |
+| `mypage_block_list.php` | `対象者が存在しません。` |
+
+Both render as `div#error.contentBox.errorArea` holding `caution_640.png` and the text. Telling an
+empty list from a broken page: an empty list keeps its own `<h1>`, its tab menu and the footer
+menus, and has `#error`; a real error page has `<h1>エラー</h1>`, a bare table, and none of those.
+
+**`_tckt` lives inside a row, not on the page**, so an empty list carries none at all — its absence
+is not a logged-out signal. It is also duplicated into every row with the same value *and* the same
+`id="_tckt"`, which is invalid HTML: select by `[name=_tckt]`, never by `#_tckt`. Of the hidden
+inputs in a row form, only `taiko_no` is data — `self_url` is the reader's own URL, not the row
+subject's.
+
+The same form renders `フォロー解除` on the follow tab and **`フォローする`** on the follower tab,
+binding opposite writes. The markup is identical; only the `.buttonLabel` text and the URL say which.
+
+**Rows are `<div>`s placed directly inside a `<ul>`, with no `<li>`.** Any selector assuming
+`ul > li` finds nothing — match `.friendArea` directly.
+
+**The three tabs cannot be told apart by their heading**: all three render `<h1>フレンド一覧</h1>`.
+Use `#tabBody`'s class (`tabColor1/2/3`), or `friend_list.php`'s unique
+`input#friend_type[value=FRIEND]`, which is emitted even when the list is empty.
+
+The sort control is rendered only alongside rows — an empty list has no `.sortForm` at all.
+
+`mypage_block_list.php` is **not** a `.friendArea` page. Its own script names `.friendblocklist` and
+`img.pict_player` with a sibling `input[name=taiko_no]` outside any form. The captured page is
+empty, so that is read from the site's JavaScript, not observed — a populated block list would
+settle it.
 
 ## Other players — `user_profile.php?taiko_no=T`
 
@@ -92,9 +154,14 @@ same markers the own my-page uses — **almost**, and the exception costs a pars
 > taiko REDACTED.
 >
 > This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
-> single account: your own page is spelled right. The wrapper classes differ too —
-> `total_panel_crown_display` here against my page's `total_panel` / `total_panel_c` — so match on
-> the count class, not on the wrapper.
+> single account: your own page is spelled right.
+>
+> *Correction, 2026-08-09:* an earlier version of this note also claimed the wrapper classes differ
+> (`total_panel_crown_display` here against `total_panel` / `total_panel_c` on my page). **They do
+> not.** Both pages use `total_panel_crown_display`, and the whole captured corpus contains only two
+> wrapper tokens, `total_panel_crown_display` and `total_panel_display`. The claim came from reading
+> a debug tool's truncated output as if it were the full class attribute. Match on the count class
+> anyway — but because the count class is the only thing that differs, not because the wrapper does.
 
 A rank count of `0` is ordinary: the sampled player's `best_rank_score_2`, `_3` and `_4` all read
 `0` while `_7` and `_8` were in the hundreds.
@@ -105,9 +172,40 @@ donderful) while their eight genre pages carry 80 / 1068 / 369; on the verified 
 says 468 / 320 / 0 against 630 / 422 / 0. Slicing by level (おに only, おに+裏, excluding 裏) does not
 reconcile either pair. Until that is settled, treat the panel as its own figure rather than a total
 you can recompute. → [To be verified](To-Be-Verified)
-- The My Don render, and their 大好きな曲.
+- The My Don render, and their 大好きな曲 — **in different markup from my page's**, see below.
 - **No medal block** (`.token_name` is absent) — the seasonal medal is not exposed.
-- Buttons: their score list, a challenge form, follow/unfollow, block.
+- **No お気に入りの曲 folder at all** — the feature is not on this page.
+- Buttons: their score list, a challenge form, follow/unfollow, block, and a 段位道場 banner.
+
+> **The 大好きな曲 block is not my page's block.** This costs a parser as much as the misspelling
+> above, and it is a separate trap. My page wraps it in `div.favoriteSong` with an `h2` heading, a
+> `ul#songList`, and a hidden `input#song_no`. The other player's page has **none of those** — zero
+> `div.favoriteSong`, **zero `<h2>` elements on the whole page**, and no song number anywhere:
+>
+> ```html
+> <div class="subtitleFriend"><span class="friendFavoriteOneLabel">大好きな曲</span></div>
+> <div class="InfoArea">
+>   <ul id="songList">
+>     <li class="contentBox songLisrArea<genre>">
+>       <div class="songNameArea clearfix">
+>         <div class="name"><span class="songName songNameFont<genre>"><title></span></div>
+> ```
+>
+> `ul#songList` is the only marker the two pages share. So a favourite song read here is **title
+> only** — the same limitation the folder already has on my page. The favourite-block table on
+> [profile and My Don](Reading-Profile-and-MyDon) describes my page **only**.
+
+Outbound links from this page carry **`&other=1`** — `score_list.php?taiko_no=<T>&other=1`,
+`dan_top.php?taiko_no=<T>&other=1`, and the score-detail links in the news block. Whether the server
+requires it is unknown; the page always sends it.
+
+There is also an undocumented **`div#news` block**: three rows, each linking
+`score_detail.php?song_no=N&level=L&taiko_no=<T>&other=1&mode=0` with the song title, difficulty and
+score in the sentence. That is structured, parseable score data about another player sitting on
+their profile — worth knowing both as a source and as something to be careful with.
+
+Two bits of malformed markup here, absent from my page: a doubled quote in the 段位道場 link
+(`…&other=1""`), and `id="friendMenu"` coexisting with `id="friendmenu"`, differing only in case.
 
 What it shows depends on that player's プロフィール公開設定 (`open_status`) and 成績表示
 (`disp_achievement`) — see [settings](Writing-Settings). A player who never opened their profile

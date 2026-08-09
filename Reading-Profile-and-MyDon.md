@@ -77,6 +77,10 @@ Whether the crown and score-rank summary reflects one difficulty or all of them 
 
 ### The two favourite blocks
 
+**This section describes `mypage_top.php` only.** Another player's `user_profile.php` shows their
+大好きな曲 in entirely different markup — no `div.favoriteSong`, no `h2`, no song number — and shows
+no folder at all ([friends and players](Friends-and-Players)). Do not carry these markers across.
+
 Both are `div.favoriteSong`, both sit outside `#mydon_area`, and — the trap — **both inner lists
 carry `id="songList"`**. Neither the class nor the id separates them; the heading does, so match on
 `h2.subtitleMypage` reading 大好きな曲 or お気に入りの曲. They are different features with different
