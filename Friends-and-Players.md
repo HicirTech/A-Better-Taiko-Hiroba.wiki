@@ -163,8 +163,20 @@ sampled off the ranking table, plus the earlier `p308` capture), which is the po
 strangers, and an open profile is readable without any relationship. What a *followed* player's
 profile adds, if anything, is still unobserved.)
 
-- `#mydon_area` with title, name, `国・地域` and `太鼓番` as text — but the **dan is an image here
-  too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
+- `#mydon_area` with title, name, the region line and `太鼓番` as text — but the **dan is an image
+  here too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
+
+  **The region line's label is the player's, not the page's.** This page writes `都道府県 ：<県>` for
+  a Japanese player and `国・地域 ：<国>` for an overseas one — three of the four open captures give
+  a prefecture, the fourth `国・地域 ：オーストラリア`. An earlier version of this line named only
+  `国・地域`, which is what my page happens to show for the capture account. Read the value after the
+  `：` and infer nothing from which label carried it. Note also the space **before** the colon on the
+  region line and none on `太鼓番：`.
+
+  **The nickname's own markup varies between profiles**: on some it is two nested `div`s inside the
+  name block, on others the block holds the text directly. Take the block's text whole — a reader
+  that descends to a child at a fixed position (which my page's reader does) fails on the flat form.
+  Measured over the seven captured profiles.
 - The **full `total_score` panel**: `best_rank_score_2..8` and the three crown counts, on the same
   `total_score_image_5` panel. Another player's crown and rank summary is public data.
 
