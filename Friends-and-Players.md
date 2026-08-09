@@ -74,20 +74,29 @@ that requires the hidden input fails on every search row.
 Two more traps in the row markup:
 
 - **Select `.friendMydonImgArea img`, not `.friendArea img`.** A list row holds three images: the My
-  Don and two button PNGs.
+  Don and the two button PNGs (フォロー解除 / フォローする, and 挑戦状). A search row holds only the
+  My Don, because it has no buttons — so `.friendArea img` happens to work there and fails on the
+  lists, which is the worst way for a selector to be wrong. The My Don `<img>` carries **no class**
+  on either; `customd_mydon` is the portrait on profile-style pages only ([page map](Page-Map)).
 - `.friendTitleArea`'s text is inline on list rows and **wrapped in tabs and newlines** on search
-  rows, and titles carry raw `&nbsp;`. Trim and normalise before comparing.
+  rows, and some titles carry raw `&nbsp;` (3 of the 20 rows on the captured search page). Trim and
+  normalise before comparing.
 
 The dan line matters more than it looks: it is the **only place on the whole site where a dan and
 its clear tier appear as text** — everywhere else they are server-rendered images. But it only ever
 describes *other* players; see below for why you cannot reach your own.
 
 **`段位なし` breaks the pattern.** Every other value reads `<name>(<tier>)`; a player with no dan
-reads `段位：段位なし`, with no parentheses at all. A regex requiring the brackets fails on it. The
-six tiers, and nothing else, appear across 600 rows collected in a live sweep — a count from that
-run, not something re-checkable on disk: 赤クリア, 赤フルコン, 赤ドンダフル,
-金クリア, 金フルコン, 金ドンダフル — note the site abbreviates フルコン and ドンダフル. With
-`段位なし` that is exactly the seven states the model carries.
+reads `段位：段位なし`, with no parentheses at all. A regex requiring the brackets fails on it.
+
+The tier vocabulary **is** re-checkable offline: the live sweep was kept, as
+`reference/dan-images/sweep-players.json` — 600 rows, 15 rank names × 40 players each, harvested by
+walking `user_search.php?dan_id=1..15`. Re-parsed, every row matches `<name>(<tier>)` and the tiers
+are exactly six: 赤クリア (381), 金クリア (131), 金ドンダフル (39), 金フルコン (37), 赤フルコン (8),
+赤ドンダフル (4) — note the site abbreviates フルコン and ドンダフル. **No row in the sweep is
+`段位なし`**, because the search's `dan_id` filter only returns players who have a dan; the one
+`段位なし` on disk is a row in `friend-request-list.html`. Together that is the seven states the model
+carries, and it is two sources, not one.
 
 Only the 15 numbered ranks ever appear, because the search cannot filter above 十段. Careful when
 matching names: 達人, 名人 and 超人 also occur inside **称号** strings (`狸囃子の達人`), so never
@@ -133,17 +142,24 @@ settle it.
 ## Other players — `user_profile.php?taiko_no=T`
 
 Another card's public page; the friend rows link to it as `./user_profile.php?taiko_no=<12 digits>`.
-It carries a `_tckt` and two POST forms — a follow/unfollow (`taiko_no`, `self_url`, `_tckt`) and a
-second one keyed by `from_type` — plus links to that player's `score_list.php` and to
-`challenge_form.php`.
+It carries a `_tckt` and two POST forms, both with an empty `action` (the endpoint comes from
+`friend.js`, not the markup): `form[name=friendFollowOn]` with `taiko_no`, `self_url`, `_tckt`, and
+`form[name=FriendBlockOn]` with `_tckt`, `taiko_no` and `from_type=1` — the block button.
+`from_type` is what `FriendBlockReleaseComp` later reads to decide where to send you back to
+(`0` → `mypage_block_list.php`, anything else → `user_profile.php`); it is not posted. Plus links to
+that player's `score_list.php` and to `challenge_form.php`.
 
 **Requesting your own taiko number redirects to `mypage_top.php`** (verified 2026-07-26) — there is
 no "yourself as others see you" view. Combined with the search excluding yourself, your own dan
 never appears as text in your own session; reading your own dan stays with the
 [dan pages](Reading-Dan-and-Rankings).
 
-An **open** profile (verified against a followed player whose profile is public) shows almost the
-same markers the own my-page uses — **almost**, and the exception costs a parser the whole page:
+An **open** profile shows almost the same markers the own my-page uses — **almost**, and the
+exception costs a parser the whole page. (Everything below is read from the single captured
+other-player profile in `reference/hiroba-pages/other-player/`. That player is **not** followed by
+this account — the page renders a `friendFollowOn` form labelled フォローする — and their profile is
+open anyway, which is the point: the search finds strangers, and an open profile is readable without
+any relationship. What a *followed* player's profile adds, if anything, is unobserved.)
 
 - `#mydon_area` with title, name, `国・地域` and `太鼓番` as text — but the **dan is an image here
   too** (`imgsrc_danlabel.php?taiko_no=T`); the text form exists only in the list rows.
@@ -191,7 +207,9 @@ earned one.
 > **The 大好きな曲 block is not my page's block.** This costs a parser as much as the misspelling
 > above, and it is a separate trap. My page wraps it in `div.favoriteSong` with an `h2` heading, a
 > `ul#songList`, and a hidden `input#song_no`. The other player's page has **none of those** — zero
-> `div.favoriteSong`, **zero `<h2>` elements on the whole page**, and no song number anywhere:
+> `div.favoriteSong`, **zero `<h2>` elements on the whole page**, and no song number *in the block*
+> (the only `song_no` on the page are the three in the `div#news` links, described below, and they
+> name recently played charts, not the favourite):
 >
 > ```html
 > <div class="subtitleFriend"><span class="friendFavoriteOneLabel">大好きな曲</span></div>

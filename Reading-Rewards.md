@@ -12,8 +12,8 @@ change how you use them.
 
 ## The pages
 
-`reward_top.php` is a five-entry menu — five `<a class="button blue">`, nothing else, no `type`
-parameter on any of them:
+`reward_top.php` is a five-entry menu — five `<a class="button blue">` and no other content of its
+own (the site's standard footer nav is still below it), with no `type` parameter on any of them:
 
 | URL | Catalogue |
 |---|---|
@@ -60,8 +60,11 @@ Two details in that snippet are easy to get wrong:
 - **Every locked row ends its text span with an empty `<b></b>`; no owned row does.** True on all
   764 locked rows across the captures (754 title, 10 kisekae) and on none of the 407 owned ones —
   but **the literal differs by catalogue**: kisekae rows are exactly `<br><b></b>`, while the 754
-  title rows are `<br />` then a newline and eight tabs before `<b></b>`. Matching the kisekae
-  literal finds 10 of 764. A curiosity rather than a marker to rely on — the badge is cleaner.
+  title rows are `<br />` then a newline and **ten** tabs before `<b></b>`. Matching the kisekae
+  literal finds 10 of 764. A curiosity rather than a marker to rely on — the badge is cleaner. Its
+  value is as a cross-check: on the title catalogue, where the badge is the only ownership signal,
+  the `<b></b>` split (754 / 233) agrees with the badge split exactly, which is what keeps
+  "the badge marks ownership" from being a circular reading of that page.
 
 ### Ownership markers, strongest first
 
@@ -100,10 +103,10 @@ the badge and 754 do not.
 tab. A parser that selects `.rewardicon` across all six catalogues silently returns nothing for
 titles and parts.
 
-**It is not the largest page on the site.** `reward_title.php` is 404,440 bytes captured;
-`score-list-genre6.html` is 594,517 ([score list](Reading-Score-List)). It is still the largest of
-the reward pages by a wide margin — the next is `reward_song.php` at 49,971 — so the caching advice
-below stands.
+**It is not the largest page on disk.** `reward_title.php` is 404,440 bytes captured;
+`score-list-genre6.html` is 594,517 ([score list](Reading-Score-List)), the largest of the 59
+captures. It is still the largest of the reward pages by a wide margin — the next is
+`reward_song.php` at 49,971 — so the caching advice below stands.
 
 **The icons are per-catalogue constants except on kisekae.** Titles and parts:
 `icon_new_shogo_640.png` on all 990 rows. Songs: `icon_new_song_640.png` ×116. Tones:
@@ -147,12 +150,18 @@ attribute — and the `src` is the same constant on every row of the page. So:
   multiset: the select has 235 options — the reward page's 233 owned titles, plus
   `(称号を選択してください)` (value `""`) and `(称号をはずす)` (value `-`).
 
+  Matching the two sides needs one layer of brackets removed from the reward page's name, and
+  **removing more than one layer breaks it**: `「歌劇「リコレクトブルー」」` is a title whose own
+  name contains 「」. Strip exactly one leading 「 and one trailing 」 and the two multisets are
+  equal; strip greedily and that one row stops matching.
+
   **But a title name is not a key, so do not build a `name → id` map from it.** Those 233 entries
   carry only **214 distinct names**: thirteen names repeat, four of them twice over
-  (ダジャレdeオシャレ ×4, `UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM180編】` ×4, 桂月 ×3, and one more ×3), nine more
-  ×2 — 33 of the 233 rows. The `<option>` **values** are all distinct, so a map keyed by name
-  silently collapses those 33 rows to 13 entries and keeps whichever id happened to come last. The
-  wrong id then goes out as `newTitle` on a **write**, and nothing about it looks wrong.
+  (ダジャレdeオシャレ ×4, `UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM180編】` ×4, 桂月 ×3,
+  `UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM150編】` ×3), nine more ×2 — **32** of the 233 rows. The `<option>`
+  **values** are all distinct, so a map keyed by name silently collapses those 32 rows to 13
+  entries and keeps whichever id happened to come last. The wrong id then goes out as `newTitle` on
+  a **write**, and nothing about it looks wrong.
 
   This is the same duplication the titles-obtained history shows
   ([reading: history](Reading-History)), and the same fragility

@@ -57,8 +57,10 @@ the server not finding the field it wants. *Executed.*
 ### What the page can and cannot tell you about the current title
 
 **The `<select>` cannot.** The only option carrying `selected` is the empty placeholder,
-`<option selected value="">(称号を選択してください)</option>`; **no title option is ever marked
-selected.** *Captured.* So this page is not a read-back for the title — the [rule to read back on the
+`<option selected value="">(称号を選択してください)</option>` — one `selected` among 235 options, on
+an account that **did** have a title equipped at capture time (791, which the heading names). So the
+page does not mark the equipped title, at least in the one state where it would show. *Captured,
+once.* This page is not a read-back for the title — the [rule to read back on the
 page that shows saved state](Writing-Data) has a specific consequence here: read my page, not this
 one.
 
@@ -96,6 +98,12 @@ Two things follow, and both are easy to get wrong:
 
 There is also a guard before any of this: if `newTitle` is the empty placeholder and `setTitle` is
 not `"off"`, the site alerts 称号を選ぶドン！ and sends nothing.
+
+One detail of the shape, since a client is building the body by hand anyway: **both the `-`→`0`
+rewrite and the pre-check live inside `if (setTitle == "on")`.** On the captured title page
+`setTitle` is `on`, so both apply there — but that is a property of the page, not of the endpoint. A
+client should do the rewrite unconditionally; `newTitle=-` has never been posted and there is no
+reason to find out what it does.
 
 ### The pre-check
 
@@ -218,7 +226,8 @@ inputs directly rather than replaying the site's click path.
 
 ### The posted body
 
-*Site JS — from `title.js`'s `titlepartsComp`, with the caveat above.*
+*Site JS — from **`title_parts.js`**'s `titlepartsComp`, the copy this page loads. (An earlier
+version of this section still cited `title.js`; that was the stale reading corrected above.)*
 
 | Field | Value |
 |---|---|
@@ -253,8 +262,28 @@ POST mypage_titleparts_edit_sp.php   { ex_sort_vl:   <value> }     ← ジャン
 ```
 
 The handler then splices `li.part_list` out of the returned document into `ul.parts_list`, and — worth
-knowing — replaces `.parts_val`'s contents with the response's `#_tckt`, so **a filter rotates the
-page's token**. Nothing is posted when the value is `0`, the "choose one" option.
+knowing — **replaces the page's `_tckt` input**: `.parts_val` is the `<span>` that wraps
+`<input id="_tckt">` (*captured*), and `parts_pdwn_chng` sets its contents to the `#_tckt` found in
+the response. Whether the server issues a *different* token each time has never been observed, so
+"the filter rotates the token" is more than the evidence carries; what is certain is that the element
+you read the token from is swapped out. **Re-read `#_tckt` after any filter or tab click, rather than
+holding one from page load.** `parts_pdwn_chng` posts nothing when the value is `0`, the "choose one"
+option (`if (val > 0)`).
+
+A *second* function, `parts_chng`, POSTs to the same URL and does the same `.parts_val` replacement.
+It is what the 全て表示 tab and the three slot boxes call — the よみがな検索 and ジャンル検索 tabs
+themselves only show or hide a dropdown and reset it to option 0; they post nothing:
+
+```
+全て表示 tab, and slot 1 / slot 3 when coming back from the connector list
+    parts_chng("All", …)      POST mypage_titleparts_edit_sp.php   { kana_sort_vl: 0 }
+slot 2 (the connector box)
+    parts_chng("Connect")     POST with no body — `data` is only assigned on the "All" branch
+```
+
+So 全て表示 *does* post `kana_sort_vl=0`, the one value `parts_pdwn_chng` suppresses, and the
+connector box posts an empty body. Both replace `.parts_val`. *Site JS, `title_parts.js`, plus the
+page's captured inline script for which control calls which.*
 
 Neither field name appears anywhere in the page's markup; both are constructed in the script. That is
 why an earlier version of this page, which named them correctly, could not be checked against the
@@ -263,17 +292,21 @@ what gets saved.
 
 ### Result codes
 
-*Site JS, `titlepartsComp` in `title.js` — and see the caveat: the running file may differ.*
+*Site JS, `titlepartsComp` in **`title_parts.js`** — the file this page loads, on disk since
+2026-08-09. Eight codes, the same set as the title write. Every row below is a branch the site's
+handler takes; **none has been seen come back.***
 
 | `result` | Meaning |
 |---|---|
 | `0` | 設定を更新しました |
 | `3` | Saved, but the game-server sync failed |
-| `1` | 称号が選択されていません |
+| `1` | 称号**が**選択されていません — the title endpoint's wording, verbatim, not 称号パーツが… |
 | `5` | 選択した称号パーツは獲得していません — you do not own that part |
 | `6` | エラーが発生しました — generic, choose again |
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
+
+Only `5` is worded for parts. Anything outside the set falls through to 更新に失敗しました。
 
 **Never executed by this project.** No response has been seen, and it is unknown whether a composed
 title needs anything staged.
@@ -304,7 +337,14 @@ There is no rename page: it is a dialog on [my page](Reading-Profile-and-MyDon),
 *Captured.*
 
 This is one of the two writes where **the body is the form**: `profileUpdate` in `dialog.js` posts
-`$(this).serialize()`.
+`$(this).serialize()`. `renameConfirm` is bound to `#renameFormArea > form`, so the serialised form
+is `#renameForm` and nothing else — exactly the four fields below.
+
+*Captured*: my page carries **three** elements with `id="_tckt"` — one in `.mypage_menu`, one below
+the 大好きな曲 block and one inside `#renameForm` — and on the capture all three hold the same value.
+`rename()` overwrites the dialog's from the first one anyway, so it does not matter to the site; it
+matters to a client, which should take the token from `#renameForm` for this write rather than from
+whichever `#_tckt` its parser reaches first. Whether the three can ever differ is unobserved.
 
 | Field | Markup ships | Notes |
 |---|---|---|
@@ -362,8 +402,14 @@ So: pass `err_message` straight through to the user. Do not paraphrase it as "th
 because it might not be about the word at all. *Site JS*: `result: 1` is the only branch that renders
 `err_message` — it goes into the dialog's `.errorArea` and the dialog stays open.
 
-**Renaming is blocked during maintenance.** Hiroba's daily window is 02:00–07:00 JST, and name and
-title changes are unavailable then — which is what the page's `normal_maint` flag is for.
+**Renaming is blocked during maintenance.** *Captured*, `other-faq.html`: Hiroba's daily
+定期メンテナンス is **AM 5:00 – AM 7:00 JST**, and the FAQ lists what is unavailable in it —
+対戦申し込みの承諾, フレンド設定, マイどんの ドンだーネーム設定 / カラー編集 / きせかえ / 称号編集,
+お気に入り曲の設定, 大会を作る, 大会に参加する. So it blocks the rename *and* the title write *and*
+the costume write, not just the rename. (An earlier version of this page said 02:00–07:00; the
+capture says 5–7, and nothing on disk supports the earlier hours.) `normal_maint` is the flag my page
+uses to close the rename dialog off; no capture has ever shipped it as `1`, and no response from
+inside the window has been seen, so what the endpoints return then is unknown.
 
 ## The response
 

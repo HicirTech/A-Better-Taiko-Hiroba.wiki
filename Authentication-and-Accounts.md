@@ -45,6 +45,19 @@ a promise that neither exists.
 Endpoints in the flow: `login.php`, `login_process.php`, `login_select.php`, and the Bandai Namco ID
 host above (app id `nbgi_taiko`).
 
+How much of that survives offline, so the next reader knows what to trust:
+
+- **Re-checkable on disk.** The logged-out body is captured, and it holds exactly one form:
+  `<form id="login_form" method="get" action="./login_process.php">` with `<input type="hidden"
+  name="mode" value="exec">`. The ID-form selectors and the interstitial are written into the capture
+  toolkit — `tools/edge-capture/login.mjs` sets `#mail` and `#pass`, ticks `#retention-c`, clicks
+  `#btn-idpw-login`, and handles `account.bandainamcoid.com/passkeyInfo.html` by clicking `#btn-next`;
+  `select-card.mjs` finds the `login_select.php` form and reads `[name=id_pos]`.
+- **Live reading only, no artifact.** `login_select.php` has never been saved as HTML — only the
+  screenshot below. So the `mode=exec` half of its POST body, and `#btn-create` being the
+  passkey-creating button, rest on one reading each. A capture of `login_select.php` would settle
+  both, and opening it costs a card session unless the form is then submitted (see below).
+
 ## The session cookie
 
 - **`_token_v2`** is the one session cookie. `_ga` and the OneTrust cookies are not session state.
@@ -130,8 +143,8 @@ BnidSession (one Bandai Namco ID)  1 ────< many  Account (one card = one
 ```
 
 - A single Bandai Namco ID can link **up to 3 Taiko cards** (Bandai Namco's "family group"). The
-  card-select page states it itself — カードは最大3枚まで登録できます。 — which is where this comes
-  from; it is the site's claim, not a measurement.
+  card-select page states it itself — 「カードは最大３枚まで登録できます。」, full-width ３, legible in
+  the screenshot below — which is where this comes from; it is the site's claim, not a measurement.
 - The verified account had **1 card**: one nickname, one 12-digit taiko number, region **Hong Kong**
   (a country/region, not a Japanese prefecture — the JP server accepts overseas accounts).
 - So `session(BNID) : account(taiko_no)` is **one-to-many**. Switching the active account within the

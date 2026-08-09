@@ -1,19 +1,26 @@
 # To be verified
 
-Everything this knowledge base does **not** know yet, in one place. The rest of the wiki states only
-what was confirmed in a live logged-in session, against a committed fixture, by an executed request,
-or read out of the site's own JavaScript; anything short of that lives here instead of being
-asserted there.
+The open questions that block work or would change a decision, in one place. Each item says what is
+unknown, why it matters, and how to settle it. When you settle one, move the answer onto the page it
+belongs to and delete the entry.
 
-Each item says what is unknown, why it matters, and how to settle it. When you settle one, move the
-answer onto the page it belongs to and delete the entry.
+**What this page is not.** It used to open by claiming that everything the wiki does not know is
+here, and that the rest of the wiki states only what was confirmed. Neither is true. Several of the
+reading pages carry their own **Still open** lists — [score detail](Reading-Score-Detail),
+[score list](Reading-Score-List), [history](Reading-History) and
+[refreshing data](Refreshing-Data) — and most of what is on them is **not** mirrored here; other
+pages mark inferences inline instead. The fuller record of what a page does not know is that page.
+This one is the shortlist, and it is not complete. And the wiki has repeatedly asserted things it had not
+confirmed — [Home](Home) keeps the list of how that has gone wrong. Treat a claim with no stated
+footing as unverified, not as verified-and-unlabelled.
 
 ## Writing
 
-Seven endpoints have been executed and captured. 大好きな曲 was the last to be settled and has since
-been driven directly, both set and cleared, each read back and put back. Title parts, the four
+Seven **areas** have been executed and captured, across **eight distinct endpoints** — the table on
+[writing data](Writing-Data) is the count that is true. 大好きな曲 was the last to be settled and has
+since been driven directly, both set and cleared, each read back and put back. Title parts, the four
 friend endpoints and everything under competitions have not been run; their contracts come from the
-site's JavaScript. Four of the seven that *were* run needed something the form did not show — the
+site's JavaScript. Four of the seven areas that *were* run needed something the form did not show — the
 newest being 解除, which the page's own script made look like a one-step clear and which turned out
 to need the save as well. Treat an unexecuted endpoint's field list as a hypothesis, not a
 specification. The friend and competition ones stay unexecuted on purpose: they affect other people.
@@ -48,6 +55,14 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   [Competitions and challenges](Competitions-and-Challenges)
 - **`ajax/compe_create.php` fields** and the `status` values of `ajax/challenge_respond.php`.
   → [Competitions and challenges](Competitions-and-Challenges)
+- **The two writes that sit outside the ajax pattern entirely, and outside its endpoint count.**
+  `mypage_kisekae_favorite_save.php` is a **GET carrying wardrobe state** and has never been
+  fetched, so what it renders, whether the GET itself stores a preset, and how a stored set is
+  applied back are all unknown — settle it with one GET of the URL carrying the account's *current*
+  values, which changes nothing even if it does store. And the **profile comment's endpoint URL is
+  genuinely unknown**: the handler reads it off the form's own `action`, and no capture holds the
+  form — the page that would host it, `mypage_comment.php`, answers 指定されたページは存在しません.
+  Do not plan a fetch for the second; it has been tried. → [Writing data](Writing-Data)
 
 ## Reading
 
@@ -65,14 +80,33 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   panel moves when a single new crown is earned.
   → [Friends and players](Friends-and-Players), [Profile](Reading-Profile-and-MyDon)
 - **Whether `crown_button_gold_0` exists at all.** This page used to assert it beside `played_0`.
-  `played_0` is common; `gold_0` does not occur once in 11,564 charts across two accounts. Either a
-  gold crown always carries a rank, or neither player holds the state. A third account's lists
-  would settle it; so would any account that full-comboed a chart without reaching 良.
-  → [Reading: score list](Reading-Score-List)
+  `played_0` is real — 18 rows across the eight genre lists — while `gold_0` did not occur once in
+  the original sweep of 11,564 charts across two accounts. Note that only **6,368** of that sweep is
+  still on disk: six of the second account's genre pages were deleted for data minimisation, so the
+  larger number is a record of what was looked at, not something you can re-derive
+  ([score list](Reading-Score-List)). Either a gold crown always carries a rank, or neither player
+  holds the state. A third account's lists would settle it; so would any account that full-comboed a
+  chart without reaching 良. → [Reading: score list](Reading-Score-List)
+- **Whether the `_1` and `_9` rank suffixes exist on any crown at all.** The vocabulary accepts
+  ranks 2–8 because that is what the profile panel's `best_rank_score_*` divs run to, but the crown
+  filename allows any digit and neither `_1` nor `_9` has ever been served. Same corpus, same
+  caveat as above. → [Reading: score list](Reading-Score-List)
+- **`crown_large_0` and `crown_large_3` have never been served.** Only `_1` and `_2` appear in any
+  captured detail page; the other two are known from the icon files alone. This is not a curiosity:
+  [data model](Data-Model) rests the whole played-vs-never-played rule on `crown_large_0` plus a
+  non-zero `.stage_cnt`, so the rule stands on a marker no page has shown us. Capturing the detail
+  page of a played-but-uncleared chart settles `_0`; `_3` needs another player's donderful chart.
+  → [Reading: score detail](Reading-Score-Detail), [Data model](Data-Model)
 - **How far `history_recent_score.php` pages back.** Pages 1 and 2 were read and page 3 is linked;
   the end was not looked for. It matters because a sync that has been away can walk pages instead
   of falling back to eight genre lists, and the cost of that walk is unknown.
   → [Reading: history](Reading-History)
+- **Neither history feed's row order has been shown to be chronological**, and the two tabs do not
+  order the same way. Recency on `history_recent_score.php` is positional and nothing else — no
+  timestamp, no ordinal — so anything treating array order as a clock is trusting an unproven
+  ordering, the page-walking sync argument above included. Settle it with two captures of both tabs
+  taken back to back, with a known play in between.
+  → [Reading: history](Reading-History), [Data model](Data-Model)
 - **A named rank on a my-page label cannot be read yet.** Plates are fine at every rank — their
   templates were measured from unstamped plates, which are fetchable for any dan on any account —
   but the label's 96×40 rendering needs its own templates, and no account whose highest rank is
@@ -82,6 +116,7 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   then the reader refuses those labels rather than guessing, and the board still answers the
   question a plate at a time. → [Dan and rankings](Reading-Dan-and-Rankings)
 - **Why 玄人–達人 (16–19) have no `dan_detail.php` page** while the numbered dan do.
+  → [Dan and rankings](Reading-Dan-and-Rankings)
 - **What the dan board renders for an *earned* named rank.** On an account that has not earned
   them, panels 16–19 are static `dani_plate_16..19_no_640.png` (the `_no` art) rather than
   `imgsrc_dani` renders. Presumably the `_no` suffix drops or the panel switches to the endpoint
@@ -127,20 +162,23 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   `history_recent_score.php`, and every row ever captured has it off — the cell ships
   `blank_640.gif`. So "blank means off" is verified and "non-blank means on" is inference; the image
   itself, and what makes it light up, are unseen. It is **not** an unseen `status_10_` code — that
-  family has exactly 19 files and every one of them already means something
-  ([score detail](Reading-Score-Detail)) — so it comes from another image family. The reader treats
+  family was probed a0–a30 plus a35/a40/a45/a50 and answered with exactly 19 files, each of which
+  already means something ([score detail](Reading-Score-Detail)) — so it comes from another image
+  family. That probe is a network fact from the time and cannot be re-run from disk; what disk
+  holds is the 19 icons themselves. The reader treats
   any non-blank image as on and deliberately keeps that cell out of the `status_10_` decoder.
   → [Reading: history](Reading-History)
 - **Whether `crown_01` ever appears on a recent row.** The other three crown images were matched to
   states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
   chart was played, so it should read as played. Never observed.
   → [Reading: history](Reading-History)
-- **What a locked row looks like** in the song, tone and ura catalogues. Every row on all three is
-  owned on the verified account — 116, 9 and 11 of each — so nothing says what an unowned one
-  renders. The **costume and title** catalogues' locked shapes are both known now, and they do not
+- **What a locked row looks like** in the song, tone and ura catalogues, and in the title-parts tab.
+  Every row on all four is owned on the verified account — 116, 9 and 11 on the first three, 3 of 3
+  parts — so nothing says what an unowned one renders. The **costume and title** catalogues' locked
+  shapes are both known now, and they do not
   agree with each other: a locked costume row swaps in a silhouette image and drops the id, while a
   locked title row keeps the same generic icon as an owned one and is told apart only by the missing
-  badge. So neither is safe to generalise to the other three. Settle it with a second account, or
+  badge. So neither is safe to generalise to the rest. Settle it with a second account, or
   with these same pages after a new song, tone or ura chart ships.
   → [Rewards and unlocks](Reading-Rewards)
 
@@ -149,6 +187,13 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   [settings](Writing-Settings) — but the one executed settings write predates that change and carried
   the block's two fields. Today's page cannot produce them. One executed write from the current page
   settles whether their absence matters. → [Settings](Writing-Settings)
+- **What the settings endpoint does with a disagreeing hidden / `select_*` pair.** Four settings ship
+  twice — a hidden field holding the server's current value and a `select_*` holding the user's
+  choice — and every executed write so far sent them agreeing, so which one the server reads is
+  unknown. [Settings](Writing-Settings) calls this the interesting question on that page, and the
+  advice built on top of it ("set both") is a guess for three of the four pairs. Settle it with one
+  executed write that changes `select_default_difficulty_course` while leaving
+  `default_difficulty_course` at the server's value, then read back. → [Settings](Writing-Settings)
 
 ## Session and accounts
 

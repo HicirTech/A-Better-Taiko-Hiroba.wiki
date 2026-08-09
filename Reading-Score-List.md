@@ -7,8 +7,10 @@ private reference.
 **Model:** `Score` at list fidelity — see [Data model](Data-Model)
 
 One page per genre lists **every song in that genre**, played or not, with one icon per difficulty.
-There is **no pagination** — no `rel="next"`, no `#pager`, the whole genre is on one page. Eight
-pages are the whole catalogue.
+There is **no pagination** — no `rel="next"`, no `#pager`, the whole genre is on one page; grep
+finds neither marker on any of the ten captured genre pages. Eight pages are the whole catalogue as
+the site is shaped today — the page offers exactly eight tabs, and nothing says Namco cannot add a
+ninth.
 
 ## The eight genres
 
@@ -28,6 +30,15 @@ The names are the same ones used by the `songNameFont<name>` classes on every so
 | 6 | `namco` | ナムコオリジナル | 621 |
 | 7 | `variety` | バラエティ | 75 |
 | 8 | `classic` | クラシック | 43 |
+
+*Footing, column by column.* The **number ↔ name** pairing is read off the pages themselves: on
+`genre=N` exactly one tab is `_on`, and it is the name in the row — checked on all eight, and on
+the two `other-player/` pages, which are `kids_on` for genre 3 and `variety_on` for genre 7. The
+**Japanese** column is not. The tab images carry `alt=""`, and **none of the eight Japanese names
+occurs as a genre label anywhere in the 59 captured pages** — the only one that occurs at all is
+クラシック, and every occurrence is inside the song title クラシックメドレー. They are the names the
+game itself uses and no capture on disk confirms them; a parser needs the `<name>` suffix, not the
+Japanese, so nothing depends on it.
 
 The tabs are displayed in the order 1, 3, 2, 4, 5, 7, 8, 6 — screen order is not the numbering, so
 read the `genre` query parameter rather than the tab's position.
@@ -98,7 +109,7 @@ The per-level class is a **third genre signal** alongside the block class and th
 ### `_tckt`
 
 Every genre page carries `<input type="hidden" id="_tckt" name="_tckt" …>` inside `#content` — all
-eight, one occurrence each. Nothing on this page writes, so it is not needed here, but it is a
+ten on disk, both accounts, one occurrence each. Nothing on this page writes, so it is not needed here, but it is a
 token belonging to the session and must not leave the machine. See [fetch safety](Fetch-Safety).
 
 ## Fields to extract (per row)
@@ -130,9 +141,11 @@ The crown image on each row encodes the clear state, as
 | `crown_button_gold` | full combo (gold) |
 | `crown_button_donderfull` | all-perfect (donderful) — **two l's**, see below |
 
-**The top state is spelled `donderfull`.** `crown_button_donderful_8_640.png` is a 404 on the site;
-`crown_button_donderfull_8_640.png` is the real file, and it is on disk in the `other-player/`
-genre-7 capture. Nothing else on the site agrees with it — the detail page classes the same idea
+**The top state is spelled `donderfull`.** `crown_button_donderfull_8_640.png` is the real file, and
+it is on disk in the `other-player/` genre-7 capture — that much is re-checkable. That
+`crown_button_donderful_8_640.png` is a **404** is a network observation made at the time and not
+re-runnable from disk; the spelling stands on the served page either way. Nothing else on the site
+agrees with it — the detail page classes the same idea
 `dondaful_combo_cnt` and the profile `donderful_crown_count`, so every page gets its own spelling
 and a parser must translate rather than assume. This was found the hard way: the parser refused a
 real genre page for an account that owns donderful crowns, and one refused row failed the whole
@@ -165,7 +178,7 @@ nominal thirty-three combinations appear in them:
 | `none` | none at all (the image is `crown_button_none_640`) | both |
 | `played` | `0`, `2`, `3`, `4`, `5` | own account only |
 | `silver` | `2`, `3`, `4`, `5`, `6`, `7`, `8` | `8` only on the other account |
-| `gold` | `5`, `6`, `7`, `8` | both |
+| `gold` | `5`, `6`, `7`, `8` | both; `5` only on the own account |
 | `donderfull` | `7`, `8` | other account only |
 
 Two things this settles and one it does not:
@@ -233,17 +246,27 @@ The top of each genre page also links the three ranking tables for that genre
 
 What the page shows for a chart you have not played may depend on a display setting, but **not the
 one an earlier version of this page named**. ◆ベストスコア表示 and its `disp_level_self` radios are
-inside an HTML comment on the current settings page ([settings](Writing-Settings)), so no account
-can hold a differing value for it. The setting whose own help text covers per-song crown, score rank
-and best score is **`disp_achievement`**, with `disp_achievement_type` choosing the difficulty. Both
-are at their defaults on every capture, so what a different value does here is unobserved.
+inside an HTML comment on the current settings page ([settings](Writing-Settings)), so the control
+is not served and no account can *set* it from there today; whether a value stored before the block
+was commented out still means anything server-side is a different question, and unanswered.
+
+The setting whose own help text covers per-song crown, score rank and best score is
+**`disp_achievement`**, with `disp_achievement_type` choosing the difficulty. Read the help text
+closely, though: it ties that per-song trio to **choosing a song in the game**
+(`ゲーム中に曲をえらぶ時の曲ごとの王冠・スコアランク・ベストスコア`) and names the 総合成績パネル
+separately — it does not mention this page at all. So `disp_achievement` is the best candidate, not
+a demonstrated cause. On the one settings capture both sit at their defaults (`disp_achievement=1`,
+`disp_achievement_type=0`, each the option marked デフォルト), so what a different value does here
+is unobserved.
 
 ## Still open
 
 - Whether `crown_button_gold_0` is ever served.
 - Whether `_1` and `_9` rank suffixes exist at all, on any crown.
 - What the page looks like for an account whose `disp_achievement` / `disp_achievement_type` differ
-  from the captured one — every capture on disk was read at the defaults.
+  from the captured one — every capture on disk was read at the defaults. Also unsettled: whether
+  either setting reaches this page at all, since its help text names only in-game song select and
+  the 総合成績パネル.
 
 ## Screenshots
 

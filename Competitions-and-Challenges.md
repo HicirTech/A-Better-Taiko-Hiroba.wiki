@@ -10,11 +10,14 @@ Not under construction, and this is the best-evidenced claim on the page. All 52
 content pages carry the same footer, and every one of them carries both of these — the only pages
 that carry neither are the error pages, the logged-out page and the FAQ:
 
-- **大会挑戦状**, a real button in the フレンド menu, `<a href="compe_top.php">`. Following it returns
-  a working page.
-- **工事中**, a separate button in the その他 menu with **no `href` at all** — just
-  `<a onclick="javascript:alert('工事中だドン！')">`. It is its own menu item, next to
-  ご質問・お問い合わせ, and it has never had anything to do with 挑戦状.
+- a real button in the フレンド menu (`div#friendmenu`, headed `obi_friend_640.png`),
+  `<a href="compe_top.php">`, whose label
+  is `大会<br>挑戦状` — two lines, not one string. Grepping the captures for `大会挑戦状` finds
+  **nothing**; the `<br>` is between them. Following the link returns a working page.
+- **工事中**, a separate button in the その他 menu (`div#footerothermenu`) with **no `href` at
+  all** — just `<a onclick="javascript:alert('工事中だドン！')">`. It is its own menu item, sitting
+  next to the FAQ button (label `ご質問<br />お問い合わせ`, `href="other_faq.php"`), and it has never
+  had anything to do with 挑戦状.
 
 `compe_top.php` itself shows a live challenge budget — 「あと5件挑戦状を送れるドン！」, rendered in
 the captured page — a 挑戦状を送る button, a 大会を検索 button, and a 大会を作る button. An earlier
@@ -52,12 +55,21 @@ From the capture:
   `compe_form.php`. All three were empty in the capture.
 - Archive links: `compe_list.php?is_bng_compe=0&is_past=1` for your own past competitions and
   `?is_bng_compe=1&is_past=1` for past official ones; `challenge_history.php` for past challenges.
+- The 参加中の大会 and 開催中の公式大会 bands are **two separate `<div id="festivalList">` elements on
+  one page** — a duplicate id, so `#festivalList` matches only the first. Select both, or select by
+  position under their `obi_vs_01` / `obi_vs_02` headers.
 - It loads `battle.js` and binds `$( '.challengecansel' ).challengeCancel();` — the cancel action for
   a challenge you sent, which had no row to attach to. The misspelled class is the site's, not a typo
   here; match it exactly.
 - It also renders a ↻ (`a[id="BattleUpdate"]`, bound to `UpdateBattle`) and carries **no `_tckt`**,
   which is the same broken combination as `score_detail.php` — see
   [Refreshing data](Refreshing-Data).
+- **Its `.progressArea` script is not `challenge_history.php`'s.** Both pages inline a handler of the
+  same name, and they differ: this one thresholds at **> 55 / < 45**, sets every verdict string to
+  `''` (so it draws a bar and no word at all), and handles two negative values the history page has
+  none of — **`-1` 未承認 and `-2` 承認待ち**, drawn as a `.progressbar.festivalEmpty`. A parser must
+  read whichever script the page it is on actually ships, not carry one rule between them. Both
+  pages' rows were empty in the capture, so neither branch has been seen against real data.
 
 ### Competition search — `compe_list.php`
 
@@ -74,7 +86,11 @@ A GET form, `action="compe_list.php"`, with no `_tckt`. Every field below is in 
 | hidden | `mode` (`0` when opening the picker, set to `1` by the 検索 button), `from`, `list_type` |
 
 The capture is the empty form. **What a result row looks like has never been seen** — the search was
-not run.
+not run. Two things the empty page still tells you about the rows that would fill it: the page loads
+`battle.js` and binds `$( '#festivalList' ).find( '.buttonEntry' ).festivalEntryLabelClick();`, so a
+result row carries an entry button wired to `ajax/compe_entry.php`; and on this page `#festivalList`
+appears only inside that script, never as an element, so the container is rendered only when there
+are rows.
 
 ### Past challenges — `challenge_history.php`
 
@@ -123,24 +139,36 @@ says nothing about what the server answers, so treat every field list here as a 
 Four details worth carrying:
 
 - **`status` is 1 accept / 2 decline.** `compChallenger` reads it from the clicked element's
-  `jq_status` attribute and refuses anything else. On success it navigates to
+  `jq_status` attribute and refuses anything else. Its success handler navigates to
   `challenge_detail.php?challengeid=<id>` for an accept and back to `compe_top.php` for a decline —
-  which is the only place `challenge_detail.php` is named anywhere.
+  the only place `challenge_detail.php` is named anywhere. **But that is not where the browser ends
+  up.** The call is `async: false`, and the statement *after* the `$.ajax(…)` block is an
+  unconditional `location.href = 'challenge_detail.php?challengeid=' + challengeId;` — it runs
+  whatever the result was, accept or decline, success or 705. So the decline branch's
+  `compe_top.php` is overwritten immediately, and a failed respond still lands on the detail page.
+  Read this as the site's bug rather than as its contract, and do not infer from it that a decline
+  creates something at `challenge_detail.php`.
 - **A challenge carries play options** (`song_speed`, `doron_flg`, `abecobe_flg`, `song_random`) —
   the same option vocabulary as [score detail](Reading-Score-Detail) and the
   [default play options](Writing-Settings). A competition carries them **per song**, three songs
   deep.
 - **Entering an official competition has a client-side gate.** If the page ships an
-  `input[name="entry_check"]`, `battle.js` disables the entry button on load, clears the tick on
-  browser-back, and refuses the POST until 大会ルールに同意します is checked. There is also a
-  `no_reload` flag deciding whether the page reloads afterwards. None of that is a server rule as far
-  as anything here shows — it is what the client enforces.
-- **`challenge_respond` and `challenge_cancel` carry the most detailed result-code branching in the
-  saved scripts.** Respond branches on 0, 1 (expired), 3 (the game server call failed and will
-  retry), 4 (user not active), 5 (challenger withdrew), 8 (双打 display setting must be on), 705, 900
-  and 901. Cancel branches on 0, 1 (not yours), 2 (already accepted), 3 (already declined), 301, 705,
-  901. Every one of those is a string in the JavaScript; **no response from any of these endpoints
-  has ever been observed.**
+  `input[name="entry_check"]`, `battle.js` disables the entry button on load and clears the tick on
+  browser-back (`window.onpageshow`). The refusal itself is narrower than that: the POST is blocked
+  when `entry == official_compe` **and** the box is unticked, so the check keys on the row's own
+  `official_compe` hidden input, not merely on the checkbox existing. There is also a `no_reload`
+  flag deciding whether the page reloads afterwards. None of that is a server rule as far as anything
+  here shows — it is what the client enforces.
+- **`challenge_respond` and `challenge_cancel` branch on more result codes than anything else in
+  `battle.js`.** Respond branches on 0, 1 (expired), 3 (the game server call failed and will retry),
+  4 (user not active), 5 (challenger withdrew), 8 (双打 display setting must be on), 705, 900 and
+  901. Cancel branches on 0, 1 (not yours), 2 (already accepted), 3 (already declined), 301, 705,
+  901. That is not a record across the saved scripts, though: `setting.js` enumerates **22 non-zero
+  codes** for `ajax/mypage_other.php` ([settings](Writing-Settings)). Every one of these is a string in the
+  JavaScript; **no response from any of these endpoints has ever been observed.** The rest of
+  `battle.js` is looser — `compe_entry`, `compe_cancel`, `compe_cancel_create` and `challenge_send`
+  branch only on `0` versus a generic `1 ≤ result ≤ 999` arm that alerts whatever `errmsg` the server
+  sent, and `compe_create` adds only 101, 102 and 705 to that.
 
 The competition create form's own fields are known only through `festivalRegist` reading them, since
 `compe_form.php` was never opened — the form may well ship more than the plugin picks up, as several

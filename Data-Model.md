@@ -121,8 +121,11 @@ Consequences the model must carry:
   putting the rank in the record would make a knowable value unreachable.
 - Sync fills detail only where the incremental decision says the chart changed; recent plays are the
   cheapest full-fidelity delta, **and the delta is as deep as you are willing to page** — see below.
-  Recency there is positional — the rows carry no timestamp; the only dated feed Hiroba has is the
-  titles-obtained tab ([Reading: history](Reading-History)).
+  Recency there is positional — the rows carry no timestamp, and the row order has never been shown
+  to be chronological ([Reading: history](Reading-History) sets out why the two history feeds cannot
+  both be newest-first). **No score page carries a date.** Two pages elsewhere do: the
+  titles-obtained tab, to the day and hedged with 頃, and `dan_detail.php`, which stamps
+  `スコア更新日時` to the second ([dan and rankings](Reading-Dan-and-Rankings)).
 - The recent page is also the only source for the サポート譜面 option, so the model carries it as
   unknown (`null`) wherever the source page cannot see it.
 - A recent row is a full record **without a key**: the page carries no song number anywhere, so the
@@ -158,6 +161,21 @@ first. Anything that wants an ordered play history across pages needs a position
 yet have, and the position has to come from the request (which page, which row), because the page
 itself carries no timestamp and no number.
 
+Two things to add to that, both of which make the gap wider rather than narrower.
+
+**The model's own comment has not caught up.** `ScoreFidelity` in `packages/core/src/hiroba-models/score.ts`
+still glosses `recent` as "everything, for the last five plays". That is the reading this section
+retracted; the shape is unaffected — `Score` was never given a window — but a doc comment is where
+the next reader looks, and it currently says the thing that was wrong.
+
+**And the order itself is not proven.** This page treats positional recency as usable within one
+parse. [Reading: history](Reading-History) is more careful than that: the two history feeds do not
+order the same way, neither ordering has been demonstrated, and its instruction is not to use
+either feed's row order as a clock until two captures of both tabs, taken back to back with a known
+play in between, settle it. So "order of one array" is the most the model *can* carry, and it is
+not yet known to be the right order. Prefer it to nothing, do not build a timeline on it, and
+carry the question ([to be verified](To-Be-Verified)).
+
 One more source worth naming so it is not mistaken for a fourth viewport: `history_mynews.php` rows
 link `score_detail.php?song_no=S&level=L&…`, so that tab knows **which** charts changed, with a key,
 without the catalogue — but its score sits inside a Japanese sentence. Treat it as a change cursor,
@@ -169,8 +187,8 @@ One enum: `none · played · silver · gold · donderful`. Three pages encode it
 
 | Page | Markers | Note |
 |---|---|---|
-| List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared. The suffix is the score rank, except `0`, which means **no rank** and is common (#53) |
-| Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; `stageCnt > 0` is what tells them apart. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
+| List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared. The suffix is the score rank, except `0`, which means **no rank**: *captured*, `played_0` occurs **18 times** across the eight genre lists on disk. `none` carries no suffix at all |
+| Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; a non-zero play count is what tells them apart — `.stage_cnt` on the page, `stageCount` in the model. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
 | Recent | `crown_0<N>` with N = 1 none · **2 gold · 3 silver** · 4 donderful | its own numbering, the middle two swapped against the detail page |
 
 The asymmetries are facts about the pages, spelling included — the model keeps one vocabulary and
@@ -296,11 +314,13 @@ until a second value exists.
 ## Named but not shaped
 
 Rewards and unlocks, friends and other players, **rankings**, competitions and challenges, news and
-title history are mapped in their `Reading-*` pages but get no model until something consumes them.
-They exist here as names only, so that shaping them later is an addition, not a rework.
+title history, the settings surface, and **the login and card layer** are mapped in their own pages
+but get no model until something consumes them. They exist here as names only, so that shaping them
+later is an addition, not a rework.
 
-This list is meant to be the **complete inventory of what is deliberately deferred**, which is why
-three of those names are new here:
+This list is meant to be the **complete inventory of what is deliberately deferred**. It has failed
+that twice — rankings were missing, then the settings surface — and a third omission was found on
+the next pass, which is why four of those names are spelled out here:
 
 - **Rankings** were missing from this page entirely — not in the entity list and not in this
   inventory. `rank_list.php` and `rank_detail.php` are documented and captured now
@@ -315,13 +335,31 @@ three of those names are new here:
   ([rewards and unlocks](Reading-Rewards)) — and the costume catalogue is a **strict subset** of
   what the site's own picker offers, so it is the provenance record, not the allow-list.
 
-- **The settings surface.** `mypage_other_setting.php` is captured and holds 28 field names, and it
-  is the read side of the write [settings](Writing-Settings) calls the most useful on Hiroba —
+- **The settings surface.** `mypage_other_setting.php` is captured, and its form serialises **25
+  name/value pairs over 24 distinct names** — `default_tone_setting` appears twice
+  ([settings](Writing-Settings) counts them). (Two further names, `pull_chassis` and
+  `disp_level_self`, are on the page only inside an HTML comment, so today's page cannot produce
+  them; an earlier version of this bullet said 28 field names, which counted the commented block and
+  still did not add up.) It is the read side of the write [settings](Writing-Settings) calls the most useful on Hiroba —
   because it carries the defaults the arcade applies to your next play. No entity holds any of it,
   and the write rule requires reading the current values first, so a client has to carry them
   somewhere with no shape to put them in. Two of those fields, `open_status` and
   `disp_achievement`, also govern how much of *another* player's profile is readable, which is the
   subject of the section above. Deferring it is defensible; leaving it off this list was not.
+
+- **The login and card layer**, which is the omission this pass found. The entity tree above starts
+  at `Player`, keyed by taiko number, and `Player` holds **nothing but that number** — one field, no
+  file of its own. But [authentication and accounts](Authentication-and-Accounts) documents a layer
+  above it and says the schema follows it: one Bandai Namco ID linking up to three cards, a
+  card-select page that lists them, an access code per card, and a session cookie with its own
+  lifetime. **None of that is shaped**, in `hiroba-models` or anywhere else in `packages/` — there
+  is no session type, no card list, no `accessCode`, and the `SecureCredentials` that page describes
+  does not exist yet either. So the "one-to-many" relationship is drawn on one page and held nowhere.
+  It matters more than the other deferrals for two reasons: multi-card is the only place the model's
+  per-entity `taikoNo` earns its keep, and an access code is credential-grade — whatever eventually
+  holds one is a security decision, not a modelling one, and is better decided deliberately than
+  discovered. (The "up to three" is the site's own statement on the card-select page, not a
+  measurement; the verified account has one card.)
 
 
 Friends, competitions and challenges are deferred for a stronger reason than "nothing consumes them

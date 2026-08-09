@@ -57,11 +57,14 @@ condition that would suppress them can no longer be met. Keep sending them; they
 the server has accepted. But read the next paragraph before treating that as the contract.
 
 One consequence for the record: the executed write that established this contract ran on
-2026-07-25, when the ◆ベストスコア block was still rendered, so **its body carried `pull_chassis` and
-a `disp_level_self` value from the form**. Today's page cannot produce those two, and no write has
-been executed since the block was commented out. Whether the server still wants a `pull_chassis`
-key is therefore **unverified** — the appended `disp_level_self=0` covers one half of it, and
-nothing covers the other. One executed write from today's page settles it.
+2026-07-25, when the ◆ベストスコア block was still rendered, so **its body carried a `pull_chassis`
+key** that today's page cannot produce. It almost certainly did *not* carry a `disp_level_self` pair
+from the form: `serialize()` emits a radio group only when one is checked, and in the markup that
+survives — the commented-out block on today's capture — **none of the four radios carries `checked`**.
+If July's page was the same, `settingComp` appended `disp_level_self=0` then for the same reason it
+does now, and the July and today bodies differ by exactly one key, `pull_chassis`. That "if" is not
+settleable: the July markup is not on disk. Whether the server still wants a `pull_chassis` key is
+therefore **unverified**. One executed write from today's page settles it.
 
 ## What the page's inline script actually does
 
@@ -109,9 +112,21 @@ Until then, do not write these three at all from a client. Sending both members 
 safe, and for a field the user *is* changing it is — but the site never produces that shape, and if
 the server reads the hidden field as the previous value, agreeing means **overwriting a setting the
 user did not touch** with whatever the page happened to render. Three folder defaults are not worth
-that. Change the ones whose pairing is known (`double_song_disp`, which the page's own script keeps
-in step), leave these three exactly as the page served them, and settle the question with the
-experiment above before offering them in a UI.
+that. Change the one pair whose behaviour is known (`double_song_disp`), leave these three exactly as
+the page served them, and settle the question with the experiment above before offering them in a UI.
+
+For `double_song_disp`, a hand-built body must do what the script does: **set both members to the new
+value.** The hidden field is `<input type="hidden" id="double_song_hidden" name="double_song_disp">`
+— *its id and its name differ*, the same trap the title pages set — and the script copies
+`select_double_song_disp`'s value into it on every change. Set one and not the other and you send a
+disagreeing pair, which is the shape nobody knows the server's reading of.
+
+One more thing a hand-built body has to carry deliberately. The inline script re-enables
+`select_double_song_disp` at load, which implies the server sometimes ships it `disabled`, and a
+disabled control is omitted by `serialize()`. Today's capture has no `disabled` attribute anywhere,
+so this has never been seen — but a client that serialises the served markup without running the
+page's JavaScript would, in that state, silently drop the field. Build the pair explicitly rather
+than trusting a serializer.
 
 ## Profile fields
 
@@ -120,7 +135,7 @@ All values below are *captured* from `settings.html`.
 | Heading | Field | Values |
 |---|---|---|
 | ◆国・地域 | `country_code` | 20 options, ISO-3166-style alpha-3 with two exceptions — `NON` is the not-set sentinel, and `USA` is labelled 北米 (North America), broader than the code reads: `NON` 設定しない (default), `JPN` 日本, `TWN` 台湾, `KOR` 韓国, `MYS` マレーシア, `HKG` 香港, `MAC` マカオ, `SGP` シンガポール, `AUS` オーストラリア, `NZL` ニュージーランド, `VNM` ベトナム, `IND` インド, `IDN` インドネシア, `THA` タイ, `PHL` フィリピン, `KHM` カンボジア, `BRN` ブルネイ, `LKA` スリランカ, `MMR` ミャンマー, `USA` 北米 |
-| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code`. `0` on an account with no prefecture, e.g. an overseas one |
+| (with the above) | `area_id` | hidden; the **prefecture** id, the Japanese counterpart of `country_code`. `0` on an account with no prefecture, e.g. an overseas one. *Captured*: it has **no control and no script on this page**, so this form cannot change it — post it back exactly as served. Where a prefecture *is* set from, and whether `0` or `""` is the not-set value (the user-search filter uses an empty string for 指定なし, see [friends](Friends-and-Players)), is unsettled |
 | ◆プロフィール公開設定 | `open_status` | `0` 設定しない (default) / `1` 設定する |
 | ◆成績表示 | `disp_achievement` | `1` 表示する (default) / `0` 表示しない |
 | ◆成績表示のむずかしさ | `disp_achievement_type` | `0` 設定しない (default), `1` かんたん, `2` ふつう, `3` むずかしい, `4` おに, `5` **おに＋おに裏** |
@@ -263,11 +278,22 @@ than retrying.
   send to a default.
 - Send the two appended fields (`disp_level_self=0`, `disp_level_chassis=0`) and the five repeats, or
   expect `600`.
+- **Know that the body you can build today is not the body that was verified.** The one accepted
+  write carried `pull_chassis`; today's page has no such control, so a body built from today's form
+  is one key short of the only shape the server is known to have accepted. That is not a reason to
+  invent the key — inventing fields is how you get `600` — but it is a reason to treat the first
+  settings write from today's page as an experiment, with the full previous field set stored and a
+  read-back, rather than as a routine change.
 - Validate against the option values above before posting; the site accepts only these. Do not
   generate tone ids as a range.
 - Read back after the POST and compare, as [Writing data](Writing-Data) requires.
 - Store the previous values — this form is the easiest place to make a change the user did not
   intend, and the easiest to undo if you kept them.
+- The site's daily 定期メンテナンス is **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`).
+  その他設定・編集 is **not** among the operations the FAQ says are blocked then — unlike the rename,
+  the costume, the title and both favourite writes ([writing data](Writing-Data)). Whether this
+  endpoint really does keep working in the window is **unobserved**; nothing has been posted from
+  inside it.
 
 On the captured account this form held a `country_code` outside Japan, `area_id=0` (no prefecture) and
 `op1=20` — a default play speed of 2.0×, which is the same 2× the score pages report through

@@ -46,7 +46,7 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination | capture, all eight genres |
 | Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record | capture ×3 (played, not played, cross-check) |
 | Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** | capture (`rank=1`; the bare-parameter error too) |
-| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` | The actual table: position, name, score | capture ×3 |
+| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=0` and `&page=N` | The actual table: position, name, score. Inbound links (from `rank_list.php` and `score_detail.php`) carry `taiko_no`; the page's own tab and paging links carry `area=0` instead and drop `taiko_no` | capture ×3 |
 | Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
 | Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, 15; plus 16, 19 and bare as errors) |
 | History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
@@ -85,17 +85,31 @@ bodies do distinguish "bad request" from "nothing there".
 | `imgsrc_kisekae.php?cos=N&type=T` | **not the card** — a costume item and its slot. No taiko number appears in it, and `mypage_kisekae.php` and `reward_kisekae.php` reference the identical URLs | capture (referenced only) |
 | `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>` | the card | capture (referenced only) |
 
-Two things to keep straight.
+Four things to keep straight.
 
-**The My Don art is off-host.** Every capture that shows a My Don — my-page, `index.php`, the score
-detail pages, the friend lists, the ranking details, another player's profile — renders it as
-`<img class="customd_mydon" src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>">`,
-75 occurrences in all. There is **no `imgsrc_mydon.php` in any capture.** That name exists only in
-`js/corner/mydon.js`, where `attrMydonImageSrc` builds
-`imgsrc_mydon.php?face=&body=&limb=&cos1=…&cos5=` — a live *preview* while you are editing a costume,
-built from the form's current values rather than from a taiko number. So the two are different
-endpoints doing different jobs, and a client that wants a player's My Don wants the `img.taiko-p.jp`
-one. Read it off `img.customd_mydon` rather than composing it.
+**The My Don art is off-host.** Every capture that shows a My Don renders it as
+`src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>"` — 75 `<img>` tags across
+the corpus, and that one URL shape is the only one any of them uses.
+
+**The class on those 75 tags is not one class, and mostly there is none.** Counted:
+
+| `class` on the `<img>` | Count | Where |
+|---|---|---|
+| *no class attribute at all* | 56 | the friend and follower lists, the search results, the ranking details, the score detail pages |
+| `newsli icon` | 13 | `history_mynews.php` (10) and the `div#news` block on another player's profile (3) |
+| `customd_mydon` | 6 | my-page (×3 captures), `index.php`, `dan_top.php`, another player's profile |
+
+So `img.customd_mydon` finds the *portrait* — the one large render a profile-style page leads with —
+and finds nothing at all on the pages that carry 56 of the 75. Select by the surrounding
+block instead (`.friendMydonImgArea img` on a list row — see
+[Friends and players](Friends-and-Players)), or by `img[src*="kind=mydon"]`, and treat
+`customd_mydon` as one page's decoration rather than the marker.
+
+There is **no `imgsrc_mydon.php` in any capture.** That name exists only in `js/corner/mydon.js`,
+where `attrMydonImageSrc` builds `imgsrc_mydon.php?face=&body=&limb=&cos1=…&cos5=` — a live *preview*
+while you are editing a costume, built from the form's current values rather than from a taiko
+number. So the two are different endpoints doing different jobs, and a client that wants a player's
+My Don wants the `img.taiko-p.jp` one. Read the URL off the page rather than composing it.
 
 **Whether these need a session is untested.** Every image this project has ever fetched went through
 `tools/edge-capture/fetch-image.mjs`, which fetches from inside a logged-in page. Nothing on disk
@@ -108,13 +122,15 @@ and label say has to be read out of the pixels ([Dan and rankings](Reading-Dan-a
 
 ## Write edit pages and their ajax targets
 
-`_tckt` is **not a page-level property.** It is emitted once per action form, so a page's token count
-tracks how many things it offers to change, and a page with nothing to act on carries none — even
-when it has a ↻ button. Counted across the captures:
+`_tckt` is **not a page-level property.** It is emitted roughly once per thing the page lets you
+change, so a page's token count tracks how many actions it offers, and a page with nothing to act on
+usually carries none — even when it has a ↻ button. "Roughly", because not every token sits in a
+form: the first and last rows below are both tokens outside one. Counted across the captures
+(`input[name="_tckt"]`, all 59):
 
 | Page | `_tckt` inputs |
 |---|---|
-| `mypage_top.php` | 3 — one bare in `#content`, one in the 大好きな曲 form, one in the rename dialog |
+| `mypage_top.php` | 3, all the same value — one in `div.mypage_menu` (outside any form), one in the 大好きな曲 form, one in the rename dialog |
 | `score_list.php?genre=N`, `mypage_kisekae.php`, the two favourite editors, the two title editors, `mypage_other_setting.php` | 1 each |
 | `friend_list.php` (empty list) | **0** |
 | `friend_wait_list.php` (1 row) | 1 |
@@ -142,7 +158,7 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | Costume wardrobe (きせかえタンス) | `mypage_kisekae.php` | `mypage_kisekae_favorite_save.php?cos1=…&cos5=` — a plain GET navigation, not an ajax call | linked (the page itself was never opened) |
 | Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` | capture + executed |
 | 大好きな曲 | `portal_favorite_song_select.php` (+ `?song_del=1` to clear) → picker → back with `session_flg=1` | `ajax/mypage_song.php` | capture + executed |
-| お気に入り 30 | `favorite_song_select.php?init=1` to load current, then `?song_no_N=S&session_flg=1` per slot via `form_data.php` | `ajax/myfavorite_song.php` (only what was staged) | capture + executed |
+| お気に入り 30 | `favorite_song_select.php?init=1` to load current; **adding** a song is a POST to `form_data.php` with `list_type=song` and `favorite_param=song_no_N` (the slot rides in the body, not the query); **removing** one is a GET to `favorite_song_select.php?session_flg=1&song_no=S` | `ajax/myfavorite_song.php`, body `song_no_1…30` + `_tckt` (only what was staged) | capture + executed |
 | My comment | `mypage_comment.php` — **gone**, see below | the form's own action | JS |
 | Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` | capture + JS (never executed — they affect other people) |
 | Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` | JS (never executed) |
@@ -157,8 +173,13 @@ posts to it, but no page binds the plugin and the endpoint was reported to answe
 ## The site's own JavaScript
 
 Where the endpoints and their fields are declared. **Ten** files are saved under
-`reference/site-js/`; two more — `js/common.js` and `js/corner/other_faq.js` — are loaded by pages
-and have never been fetched.
+`reference/site-js/`, all of them `js/corner/*`. Two further site-written scripts are loaded by
+captured pages and have never been fetched: `js/common.js` (54 of the 59 captures — everything but
+the five error pages) and `js/corner/other_faq.js` (one page). The captures also load
+`js/jquery-3.6.3.min.js`, `js/jquery/jquery.cookie.js`, `js/jquery/jquery.autopager-1.0.0.min.js`,
+`js/jquery.touchSwipe.min.js` and the off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` —
+libraries and a footer widget, not places where a Hiroba endpoint is declared, which is why they are
+not kept.
 
 | File | Covers | On disk |
 |---|---|---|
@@ -175,9 +196,11 @@ and have never been fetched.
 | `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
 | `js/common.js` | Shared helpers, loaded by every content page | **no** |
 
-`logout.js` is loaded by nearly every content page but not by all of them: `index.php` inlines the
-identical confirm as an `onclick` instead, and the error pages, `campaign_top.php` and the
-logged-out page load no `js/corner/*` at all.
+`logout.js` is loaded by 51 of the 59 captures. The eight without it: `index.php`, which inlines the
+identical `confirm('ひろばを出ますか？')` as an `onclick` instead; `other_faq.php`, which loads
+`other_faq.js` and nothing else from `js/corner/`; and the five error pages plus the logged-out page,
+which load no `js/corner/*` at all. (`campaign_top.php` is one of those five — the only capture of it
+is its bare-parameter error.)
 
 ## Query parameters that matter
 
@@ -196,6 +219,14 @@ logged-out page load no `js/corner/*` at all.
 - `order_type` — the friend lists' sort.
 - `campaign_id` — required by `campaign_top.php`.
 - `session_flg=1` — marks a return from the song picker; it stages state rather than reading it.
+- `page` — 1-based pagination. Used by `history_recent_score.php`, `history_mynews.php`,
+  `rank_detail.php` and `user_search.php`, and by nothing else in the captures. `score_list.php` has
+  no pagination at all.
+- `area` — appears on `rank_detail.php` and `score_detail.php` links, always as `area=0` in every
+  capture. What another value does is unknown; it has never been requested.
+- `other=1` — appended by **another player's** profile to every link it makes outward
+  (`score_list.php`, `dan_top.php`, `score_detail.php`). Whether the server needs it is unknown; the
+  page always sends it. See [Friends and players](Friends-and-Players).
 
 ## Not covered here
 

@@ -14,9 +14,10 @@ Three facts, and that is the whole evidence base.
 - **The bookmarklet fetches faster than anything proposed here, with no spacing at all.**
   `hiroba-score-bookmarklet/hiroba_score_export.js` requests all **8 genre lists at once**
   (`GENRES.map(...)` into a single `Promise.all`), then runs the detail pages through a worker pool
-  of `DETAIL_CONCURRENCY = 5`. There is no sleep, no jitter and no budget anywhere in the file. It
-  queues one `score_detail.php` per oni/ura chart the list does not mark `crown_button_none`, so the
-  request count is however much the account has played — uncapped. It runs inside the page, so it
+  of `DETAIL_CONCURRENCY = 5`. **Nothing spaces the requests**: each worker takes the next queue item
+  the instant the previous one resolves, with no delay, no jitter and no cap on the run. It queues
+  one `score_detail.php` per oni/ura chart whose list row carries a `crown_button_*` image that is
+  not `crown_button_none`, so the request count is however much the account has played — uncapped. It runs inside the page, so it
   carries the browser's own User-Agent and cookie, and it is a shipped tool that people use.
 - **Nothing on disk records how that went.** No log, no refusal, no rate-limit response, no
   confirmation of a clean run. "It seems to work" is the strongest honest statement, and it is not

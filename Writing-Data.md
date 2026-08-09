@@ -38,17 +38,22 @@ its first step: the **rename has no edit page at all** (its form is a dialog ins
 caught the folder endpoint answering success to a write it discarded — but do not infer from it that
 the site requires a GET first.
 
-`_tckt` is present in every write form, usually as `#content #_tckt` or `#_tckt` (captured on
-`mypage_kisekae.php`, `mypage_title_edit.php`, `mypage_titleparts_edit_sp.php`,
+`_tckt` is present in **every write form this project has captured**, usually as `#content #_tckt` or
+`#_tckt` — `mypage_kisekae.php`, `mypage_title_edit.php`, `mypage_titleparts_edit_sp.php`,
 `mypage_other_setting.php`, `favorite_song_select.php`, `portal_favorite_song_select.php` and
-`mypage_top.php`). Do **not** blindly retry a POST — a duplicate submit can double-apply. Keep the
-rate conservative.
+`mypage_top.php`. That is seven pages, not the whole site; the friend and competition forms are read
+from JavaScript and are unexecuted. Do **not** blindly retry a POST — a duplicate submit can
+double-apply. Keep the rate conservative.
 
-**Send `X-Requested-With: XMLHttpRequest`.** It is not optional. Without it the ajax endpoints
-answer **HTTP 200 with an HTML error page** — `エラー / リクエストされたページは存在しません` —
-instead of JSON. A client that checks only the status code will read a success that never happened,
-and a JSON parser will throw on markup. Check the content type, not the status. *Executed*: the
-capture tool keeps a deliberate `no-xrw` mode for exactly this comparison.
+**Send `X-Requested-With: XMLHttpRequest`.** Without it the ajax endpoints answer **HTTP 200 with an
+HTML error page** — `エラー / リクエストされたページは存在しません` — instead of JSON. A client that
+checks only the status code will read a success that never happened, and a JSON parser will throw on
+markup. Check the content type, not the status. *Live-session, no artifact kept*: the comparison was
+made while logged in and nothing on disk records the response body, so **which** endpoints were tried
+that way, and whether every ajax endpoint behaves so, is not recoverable from the evidence. The
+project treats it as settled and every client here sends the header. `tools/edge-capture/poke-ajax.mjs`
+keeps a `no-xrw` flag for exactly this comparison — but it POSTs for real, so re-establishing this
+means picking an endpoint whose write you are willing to make, and keeping the response this time.
 
 ## Is the body the form?
 
@@ -103,8 +108,10 @@ button goes to `portal_favorite_song_select.php?song_del=1` (captured in `favori
 but my page's own 解除 button goes to **`mypage_top.php?song_del=1`** (captured in the my-page
 inline script). [Favourite songs](Writing-Favorite-Songs) records an earlier attempt at staging
 against `mypage_top.php` that did nothing — that note is about staging a *song*, and whether it also
-covers `song_del=1` was never separated out. Neither URL has been executed as a bare GET, and it does
-not matter for a client, which posts the empty body directly and needs neither.
+covers `song_del=1` was never separated out. Neither URL has been fetched as a bare GET by this
+project's tooling — what is on record is a **live-session** walk that pressed the 大好きな曲 editor's
+own 解除 button — and it does not matter for a client, which posts the empty body directly and needs
+neither.
 
 **The "required?" column is the whole point, and it cannot be read off the markup.** Both pages
 present the same choose-then-save shape and only one of them enforces it. Executed 2026-08-09: a
@@ -123,9 +130,11 @@ Two consequences, both learned by getting them wrong:
 - **A save without its staging can succeed and do nothing.** The folder answered
   `{"result":0,"errmsg":"更新しました。"}` to a POST whose slot was never staged. 大好きな曲, given
   the same treatment, wrote correctly — do not generalise either result to the other endpoint.
-- **Staging without its save does nothing, and looks convincing.** After `song_del=1` the edit page
-  shows 未設定 — but leave without pressing 設定 and the choice is dropped. The edit page's own
-  rendering is the staged state, not the saved one, so it cannot be used as a read-back.
+- **Staging without its save does nothing, and looks convincing.** After the 大好きな曲 editor's 解除
+  button (`song_del=1`) the edit page shows 未設定 — but leave without pressing 設定 and the choice is
+  dropped. The edit page's own rendering is the staged state, not the saved one, so it cannot be used
+  as a read-back. *Live-session, no artifact kept*; the same posture is what the folder's
+  `?init=1` finding rests on, which **is** captured.
 
 So the read-back rule has a sharper form here: **the page you staged on is never the page that tells
 you whether it saved.**
@@ -134,7 +143,7 @@ you whether it saved.**
 
 Seven **areas** have been executed and captured — the refresh, the favourite folder, the costume,
 the title, the settings, the rename, and 大好きな曲 — across **eight distinct endpoints** and
-**eleven recorded request/response pairs** over ten rows (the table further down lists them). The rest are read
+**eleven recorded request/response shapes** over ten rows (the table further down lists them). The rest are read
 from the site's own forms and JavaScript: endpoints and field names are certain, responses are only
 what the site's code branches on. See [To be verified](To-Be-Verified) for what that leaves open.
 
@@ -213,8 +222,13 @@ affected.
 In the **`name` attribute of the picker's anchors**, not in `src`: `<li><a name="21"><img
 src="…ajax-loader_640.gif" srctmp="imgsrc_kisekae.php?cos=21&type=2"></a></li>`. The `src` is a
 loading placeholder until the tab is opened; the id appears again in `srctmp`, alongside the slot as
-`type=`. The はずす button is a `<span class="remove">` with no `name`, which the handler turns into
-`0`. *Captured + site JS.*
+`type=`. The はずす button is `<span class="button purple remove">はずす</span>` — the class attribute
+is a **list**, so match `span.remove`, not `class="remove"` — with no `name`, which the handler turns
+into `0`. *Captured + site JS.*
+
+The same `cos=` id can appear under more than one `type=`: the captured page has
+`cos=21&type=2`, `cos=21&type=3` and `cos=21&type=4`. Costume ids are therefore only meaningful
+alongside their slot; do not treat one as a site-wide key. *Captured.*
 
 ### The pre-check
 
@@ -259,7 +273,9 @@ The slots map to the page's tabs one to one:
 
 **`checkCostumes` runs at *pick* time, not at submit time.** It is called from exactly one place —
 inside `changeCostume`'s click handler, right after the clicked anchor's id is written into the slot
-— and from nowhere in the submit handler. *Site JS: the function is defined once and called once.*
+— and from nowhere in the submit handler. *Site JS: the function is defined once and called once in
+`mydon.js`; captured: the costume page's inline script does not call it either, and `resetMydon`
+restores the `def_*` values without it.*
 That matters more than it sounds: it means the rule is a **client-side courtesy applied while you
 browse**, and a POST driven directly can carry any combination it likes straight to the server.
 
@@ -305,8 +321,13 @@ mypage_kisekae_favorite_save.php?cos1=<costume_1>&cos2=…&cos3=…&cos4=…&cos
 `def_*` ones, and note the `_save` in its name: a GET that carries state and is called "save" should
 be treated as a possible **write** until proven otherwise. The page itself has never been fetched,
 so what it renders, whether it stores a preset on that GET, and how a stored set is applied back are
-all unknown. Settle it with one GET of the URL with the account's *current* values (which cannot
-change anything), captured and read.
+all unknown.
+
+Settling it needs a deliberate, consented request, and **it is not a free one.** Passing the
+account's *current* values cannot change what the Don is wearing — nothing here touches
+`ajax/change_mydon.php` — but if the URL does what its name says, it will still add a wardrobe entry,
+and this project has no way to read the wardrobe back or delete from it. So: treat it as a write,
+ask first, and expect to leave a preset behind.
 
 ## Profile comment — undocumented, endpoint unknown
 
@@ -340,9 +361,11 @@ Result codes, from `mycommentComp` (*site JS*, none observed):
 
 ## What a captured write actually looks like
 
-Eleven request/response pairs across eight endpoints were executed against a real account and
-recorded, over ten rows below — `ajax/mypage_other.php` has two, a `result: 0` with the appended
-fields and a `600` without them.
+**Eleven distinct request/response shapes** across eight endpoints have been executed against a real
+account and recorded — the ten rows below, plus a second shape at `ajax/mypage_other.php` (a
+`result: 0` with the appended fields and a `600` without them). That is a count of *distinct shapes*,
+not of requests: `ajax/mypage_song.php` was sent three times and `ajax/check_ip_kisekae.php` twice,
+each time with the same shape, so more requests were made than there are rows.
 Request bodies are `application/x-www-form-urlencoded`; every response came back
 `application/json`. Tokens and names are redacted here; field names are not.
 
@@ -426,9 +449,10 @@ today's site this table is the rename's:
 
 **Title parts — `titlepartsComp` in `title_parts.js`**, which is the file that page actually loads and
 which has been on disk since 2026-08-09. The same eight codes as the title write:
-`0`, `3`, `1` 称号パーツが選択されていません, `5` 選択した称号パーツは獲得していません, `6`, `705`,
-`900`/`901`. This was the weakest claim on the page until that file was read; it is now among the
-better-evidenced ones.
+`0`, `3`, `1` 称号**が**選択されていません — the same wording as the title endpoint, *not*
+称号パーツが…, which an earlier version of this page had — `5` 選択した称号パーツは獲得していません,
+`6`, `705`, `900`/`901`. Only `5` is worded for parts. This was the weakest claim on the page until
+that file was read; it is now among the better-evidenced ones.
 
 **Settings — `settingComp` in `setting.js`.** The handler branches on **twenty-two** codes —
 `1`–`14`, `24`, `25`, `26`, `600`, `705`, `900`, `901`, `999` — and **treats every one of them
@@ -477,6 +501,13 @@ disagrees. Surface it to the user as a partial success.
 - Store the previous value — the whole field set, where the form posts all of it — so every write is
   undoable.
 - No blind retry. One POST per intended change.
+- **Expect a daily window in which most of these are refused.** *Captured*, `other-faq.html`:
+  定期メンテナンス runs **AM 5:00–AM 7:00 JST every day**, and the FAQ names what cannot be done then
+  — 対戦申し込みの承諾, フレンド設定, マイどんの ドンだーネーム設定 / カラー編集 / きせかえ / 称号編集,
+  お気に入り曲の設定, 大会を作る, 大会に参加する. That covers the rename, the costume, the title and
+  both favourite writes. その他設定・編集 is **not** on the list; whether `ajax/mypage_other.php`
+  answers normally in the window is unobserved. No response from inside the window has ever been
+  seen, so what the endpoints actually return then (`900` / `901` are the JS's guesses) is unknown.
 - Do each first-time write only with the user's explicit consent.
 - Writes that touch other players (follow, block, challenge) happen only on a direct user action,
   never as part of a sync.

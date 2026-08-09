@@ -94,18 +94,21 @@ the 大好きな曲 form, and in the rename form — with the same value in all 
 `#_tckt` is only well-defined by luck of document order (which is what the page's own rename script
 relies on). Read the token from the form you are about to use, not from the page.
 
-### What the score panel counts — おに + 裏おに
+### What the score panel counts — おに ＋ おに裏
 
-**Settled 2026-08-09, and it was previously stated wrongly here.** An older version of this page
-said the panel's scope "depends on the ベストスコア表示 setting", and [To be
+**Settled 2026-08-09 on one account, and it was previously stated wrongly here.** An older version
+of this page said the panel's scope "depends on the ベストスコア表示 setting", and [To be
 verified](To-Be-Verified) carried it as an open question claiming no level slice reconciled the
-numbers. Both were wrong. The panel counts **levels 4 and 5 together** — おに plus 裏おに.
+numbers. Both were wrong. The panel counts **levels 4 and 5 together** — おに plus おに裏 (the
+site's own spelling, from the settings option quoted below).
 
 The earlier failure to reconcile came from summing the eight genre pages **without
 de-duplicating**: 195 songs appear in more than one genre ([score list](Reading-Score-List)), so a
 naive sum double-counts their charts. Summing raw across all eight pages and all levels gives
-silver 630 / gold 424 — which is exactly the "lists 630 / 422" figure the old open question was
-built on.
+silver 630 / **gold 424** — the silver figure the old open question quoted exactly, its gold figure
+("630 / 422") within two. Only 630 / 424 re-derives from the captures now on disk; the older pair
+was computed on a capture set that is no longer here, so the two-chart gap cannot be settled either
+way and nothing should be built on it.
 
 De-duplicating by `(song_no, level)` across all eight genre captures of the verified account
 (4,902 distinct charts out of 5,782 icons) and comparing against the same day's
@@ -125,8 +128,14 @@ De-duplicating by `(song_no, level)` across all eight genre captures of the veri
 | lists, level 4+5 | 23 | 44 | 169 | 268 | 233 | 144 | 5 |
 | panel | 23 | 44 | **167** | **267** | 233 | 144 | 5 |
 
-Five of the seven buckets match exactly. Level-4-only and all-levels are off by hundreds, so the
-**scope is not in doubt**.
+Five of the seven buckets match exactly. The rival scopes are nowhere near: level-4-only misses the
+panel's Σ ranks by 173 and all-levels overshoots it by 101, against 3 for level 4 + 5. **The scope
+is not in doubt on this account** — and this account, on this day, is the whole sample. The other
+captured player's panel cannot test it: only 2 of their 8 genre pages exist.
+
+Every figure in the two tables above re-derives from the eight genre captures and
+`profile-2026-08-09.html`; re-computing them is a few lines of script, and reading them off the page
+is how the old wrong number survived.
 
 A second reading agrees. The settings page offers ◆成績表示のむずかしさ = `disp_achievement_type`,
 whose options are `0` 設定しない（デフォルト）, `1` かんたん, `2` ふつう, `3` むずかしい, `4` おに,
@@ -135,7 +144,8 @@ panel image is `total_score_image_5.png` — the number that means おに＋お�
 the counts reconcile to. **This correspondence is inference, not verification**: no capture exists
 of an account with a non-default `disp_achievement_type`, so nothing rules out `N` being fixed art.
 `disp_level_self`, which an older note tied to the panel, cannot be the source: it only takes
-`1`–`4`, and on the current settings capture the whole ◆ベストスコア表示 block containing it is
+`1`–`4`, and on the current settings capture the whole block containing it — headed
+`◆ベストスコア表示を設定`, with a `pull_chassis` select and the four `disp_level_self` radios — is
 **commented out of the HTML**.
 
 **The residual 3 is unexplained.** Do not round it away. Its shape is precise: the excess is

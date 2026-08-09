@@ -2,15 +2,21 @@
 
 自分の履歴 — what recently happened on this card. Three tabs, three separate pages, all read-only
 and all sharing one layout. This is the closest thing Hiroba has to an activity feed, and the
-titles tab is the only place on the site that carries **when** something happened.
+titles tab is the only one of the three that carries **when** something happened.
+
+An earlier version of this page called it the only dated thing on the whole site. It is not:
+`dan_detail.php` carries `p.head_update_day` — `スコア更新日時：<YYYY/MM/DD hh:mm:ss>`, to the
+second, for the best attempt on that dan, and `----/--/-- --:--:--` where there is none (see
+[dan and rankings](Reading-Dan-and-Rankings)). What is still true is narrower and is what matters
+here: **no score page carries a date**, so for scores the row order of these feeds is all there is.
 
 ## The three pages
 
 | Tab | URL | Captured as | What it lists |
 |---|---|---|---|
 | ニュース | `history_mynews.php` | `history-mynews.html` | Ten events — eight best-score updates and two titles obtained in the capture. Ordering: see the note at the foot of this page |
-| 称号 | `history_gettitle.php` | `history-gettitle.html` | Every title obtained, newest date first, each approximate |
-| あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Five recently played charts, each with its full count block |
+| 称号 | `history_gettitle.php` | `history-gettitle.html` | Titles obtained, newest date first, each date approximate. Not quite every title owned — see below |
+| あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Recently played charts, five to a page, each with its full count block |
 
 **None of them carries `_tckt`** — verified by grep on all five captures; nothing here is writable.
 All three share the same `#tabMenu` with the other two tabs as links, so the tab you are on is the
@@ -69,11 +75,20 @@ two divs:
 The `頃` ("around") is Hiroba's own hedge: the date is approximate. Every one of the dates in the
 capture carries it — there is no un-hedged variant to handle. The format is `YYYY/MM/DD頃`.
 
-**Not truncated, and not paginated.** Unlike the other two tabs the page has **no `#pager` and no
-`rel="next"`**, and the capture runs from `2022/01/14頃` to `2026/08/04頃` — the whole life of the
-card. The captured account shows **229 rows**. An earlier version of this page said 223; that was a
-different read at a different time, and the number is per account and grows, so treat it as a
+**Not paginated.** Unlike the other two tabs the page has **no `#pager` and no `rel="next"`**, and
+the capture runs from `2022/01/14頃` to `2026/08/04頃`, newest first, in strictly non-increasing
+date order. The captured account shows **229 rows**. An earlier version of this page said 223; that
+was a different read at a different time, and the number is per account and grows, so treat it as a
 magnitude rather than a constant.
+
+**But it is not every title the account owns, and an earlier version of this page said it was.**
+Matched name for name against the same account's `reward_title.php` capture, which marks **233**
+titles owned: every name in the log is an owned title, the 13 names the log repeats are repeated
+exactly as often on the reward page, and **four owned titles have no row here at all** —
+ドンだーデビュー！ (the starter title), 歌姫, ねぎ好き and みつあみ好き, the last two tied to the
+初音ミク and IA きぐるみ. So the log runs back to 2022/01/14 and no further, and whether those four
+predate it or are simply granted without a log entry is not settled by anything on disk. A second
+account with a shorter history would separate the two.
 
 **A title name is not a key, and neither is name + date.** The 229 rows carry only **210 distinct
 names**, and **11 rows duplicate another row's name *and* date exactly** — ダジャレdeオシャレ
@@ -83,27 +98,30 @@ once is not known — the row carries nothing else to tell them apart. So this i
 *events*, not a set of owned titles, and de-duplicating by name silently discards rows. If you want
 the set of titles owned, read the [title catalogue](Reading-Rewards); use this page for dates.
 
-Its real value is that it is the only record of *when* a title was earned, and a cross-check that a
-title is owned before you try to [set it](Writing-Titles-and-Name).
+Its real value is that it is the only record of *when* a title was earned. It is a **one-way**
+cross-check before you [set a title](Writing-Titles-and-Name): a row here means the title is owned,
+but the four unlogged titles above mean the reverse does not follow — no row is not "not owned".
+For that direction read the [title catalogue](Reading-Rewards) or the edit page's own
+`<select id="newTitle">`.
 
 ## あそんだ曲 — `history_recent_score.php`
 
 **Model:** `RecentPlay` → `Score` at recent fidelity — see [Data model](Data-Model)
 
-The richest of the three, and the most useful page on the whole site for this project: **five** rows,
-one per recently played chart. A row carries every field of the **record** that chart's
-`score_detail.php` carries — verified by reading song 1370 level 4 on both pages, where crown, rank,
-high score and all nine counts agreed field for field — **plus** the サポート譜面 slot no other page
-has. It does not carry the detail page's other blocks: no 区間毎詳細成績 sections, no `div.ranking`,
-and no song number.
+The richest of the three, and the most useful page on the whole site for this project: **five** rows
+to a page, one per recently played chart, and it pages back — see below. A row carries every field
+of the **record** that chart's `score_detail.php` carries — verified by reading song 1370 level 4 on
+both pages, where crown, rank, high score and all nine counts agreed field for field — **plus** the
+サポート譜面 slot no other page has. It does not carry the detail page's other blocks: no
+区間毎詳細成績 sections, no `div.ranking`, and no song number.
 
 Per row (`div.scoreUser`):
 
 | What | Marker |
 |---|---|
 | Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
-| Genre | *also* the row wrapper `div.contentBox.songLisrArea<genre>` — see below |
-| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the captures; 1–3 is the range the icon family covers, not something this page has shown |
+| Genre | *also* `div.contentBox.songLisrArea<genre>`, the div that wraps the title block inside the row — see below |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the fifteen rows here. The family reaches lower: `icon_course02_1_640` is served on `rank_detail.php` for a level-1 chart (`rank-detail-1515-lvl1-japan.html`). `_2` and `_3` are unobserved anywhere |
 | Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
 | Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`. Every one of the 15 captured rows carries it; whether it is absent on a played-but-unranked chart is **unobserved here**, the same gap [score detail](Reading-Score-Detail) records |
 | High score | `div.scoreScore` — `950180点`, no thousands separator |
@@ -151,8 +169,8 @@ enough that a chart is unlikely to have changed between the two reads:
 | song 405, level 5 | `crown_02` + `best_score_rank_7` | `crown_button_gold_7` |
 | song 938, level 5 | `crown_03` + `best_score_rank_6` | `crown_button_silver_6` |
 
-There is a sixth, better one, because it spans **three** viewports on one chart inside a quarter of
-an hour — **song 1370 (Extreme End), level 4**:
+There is a sixth, better one, because it spans **three** viewports on one chart inside about a
+quarter of an hour — **song 1370 (Extreme End), level 4**:
 
 | Where | What it shows |
 |---|---|
@@ -211,7 +229,7 @@ nothing on disk can.
 
   **And the title is not a key.** A full read of all eight genres found **10 titles carried by more
   than one song number** — エンジェル ドリーム is 153, 433 *and* 1265; ファミレスウォーズ is 137 and
-  1259; likewise Fly away, ボクハシンセ, Phoenix, 濃紅 and others. Re-measured on the 2026-08-09
+  1259; likewise Fly away, ボクハシンセ, Phoenix, 濃紅 and others. Re-measured on the 2026-08-08/09
   genre pages: still exactly 10, 1149 distinct titles across 1160 songs. Level does not separate
   them either, since a re-release usually carries the same difficulties. So resolving a recent row
   by title alone is ambiguous for those songs, and a resolver must either narrow by another signal
@@ -221,9 +239,10 @@ nothing on disk can.
   **The genre signal is that other signal, and it rescues one title in ten.** Only エンジェル
   ドリーム separates: 153 is in both アニメ and ゲームミュージック while 433 and 1265 are both
   ナムコオリジナル, so a genre of `anime` or `game` resolves it and `namco` still does not. The
-  other nine collisions are namco against namco. The reason is visible in the numbers — every
-  second entry sits in 1257–1266, one batch of re-releases landing in the original's own genre, so
-  the genre has nothing to divide. Narrowing must not manufacture certainty either: a hint that
+  other nine collisions are namco against namco. The reason is visible in the numbers — the ten
+  later song numbers are **exactly 1257–1266**, one to each collision, a single batch of
+  re-releases landing in the original's own genre, so the genre has nothing to divide.
+  (エンジェル ドリーム is the one with three numbers; 153 and 433 both predate that batch.) Narrowing must not manufacture certainty either: a hint that
   leaves no candidate means the hint was wrong, so the title stays ambiguous with its full list
   rather than resolving to whatever is left.
 - **No timestamp.** Recency is the row order and nothing more — and even the *direction* is less
@@ -231,8 +250,10 @@ nothing on disk can.
 - **No genre number, but two class names carry the genre.** Both are the row's own markup and both
   were checked on all three captures:
   - `h2.songNameFont<genre>` on the title, and
-  - `div.contentBox.songLisrArea<genre>` — the **row wrapper**, the same misspelled `songLisrArea`
-    class the [score list](Reading-Score-List) uses on its song blocks.
+  - `div.contentBox.songLisrArea<genre>` — the div that **wraps the title block**, the same
+    misspelled `songLisrArea` class the [score list](Reading-Score-List) uses on its song blocks.
+    It is not the row: the row is `div.scoreUser`, and the `songLisrArea` div sits inside it and
+    holds only the title `<ul>`. Scope a row on `.scoreUser` and reach into this one for the genre.
 
   They agree on every captured row (`jpop`/`anime`/`namco` across the three pages), so either works
   and the pair is a free consistency check. Those are the same eight names the score list's tabs
@@ -292,6 +313,9 @@ window; it is not one.
 - How deep `history_recent_score.php` and `history_mynews.php` page, and whether either ever emits
   `rel="prev"`.
 - Why `history_gettitle.php` logs the same title, on the same date, more than once.
+- Whether the four owned-but-unlogged titles simply predate the log's 2022/01/14 start, or whether
+  some routes to a title never write a row. A second account, or any account whose oldest row is
+  younger than its oldest title, would separate them.
 - What difficulty words `history_mynews.php` uses for levels 1–3.
 
 Further open questions about these pages are collected in [To be verified](To-Be-Verified).

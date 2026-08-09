@@ -35,12 +35,17 @@ trailing `点` or `回`.
 
 ```
 score_detail.php
-├─ crown_large_<N>_640            → crownStatus   (0 none / 1 silver / 2 gold / 3 donderful)
-├─ best_score_rank_<N>_640        → bestScoreRank
-├─ status_10_<code>_640  (×many)  → optionFlg     (decoded below)
-└─ class + <span>number  blocks   → highScore, goodCnt, okCnt, ngCnt, poundCnt, comboCnt
-                                     stageCnt, clearCnt, fullComboCnt, dondafulComboCnt
+├─ crown_large_<N>_640            → crown      (0 none / 1 silver / 2 gold / 3 donderful)
+├─ best_score_rank_<N>_640        → scoreRank
+├─ status_10_<code>_640  (×many)  → options    (decoded below)
+└─ class + <span>number  blocks   → record.{ highScore, good, ok, bad, drumroll, maxCombo,
+                                             stageCount, clearCount, fullComboCount,
+                                             donderfulComboCount }
 ```
+
+Right-hand names are the model's ([data model](Data-Model)), not the page's. An earlier version of
+this map wrote `crownStatus`, `optionFlg`, `goodCnt`, `dondafulComboCnt` and the rest — those are
+the **old bookmarklet's** payload keys, and nothing in the repo has carried them for some time.
 
 ## Fields
 
@@ -64,7 +69,10 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 | donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful** |
 
 The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_640` images inside
-`.optionImage`, padded with `blank_640.gif` in the unused slots — four slots, always four images.
+`.optionImage`, padded with `blank_640.gif` in the unused slots — four slots, four images, on each
+of the three captures (one option and three blanks on the two played charts, four blanks on the
+not-played one). Three pages is the whole sample, so read the slots you are given rather than
+requiring four.
 
 ### How much of each vocabulary has actually been seen here
 
@@ -92,9 +100,13 @@ The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_6
 - **The section blocks below repeat the main record's classes and image family** — see below.
 - **`status_10_` is not exclusively a play-option prefix.** `status_10_b0`…`b4` are *difficulty*
   icons used on `rank_list.php` and in [settings](Writing-Settings): `b0` ura, `b1` oni, `b2` 松,
-  `b3` 竹, `b4` 梅. `b1`–`b4` are verified on both `rank_list.php` and the settings page (inside its
-  commented-out ◆ベストスコア表示 block); **`b0` is verified on `rank_list.php` alone**. They never
-  appear on this page, but a decoder keyed on the bare `status_10_` prefix would mis-fire elsewhere.
+  `b3` 竹, `b4` 梅. `b1`–`b4` name themselves: the settings page's commented-out ◆ベストスコア表示
+  block labels them `alt="oni"`, `"matsu"`, `"take"`, `"ume"`, and all four also appear on
+  `rank_list.php`. **`b0` appears on `rank_list.php` alone and carries no `alt`** — reading it as
+  ura is an inference from company, not a label: the genre-1 ranking page serves it 31 times
+  against 181 of each of `b1`–`b4`, which is the shape of a genre where only some songs have an ura
+  chart. None of the five appears on this page, but a decoder keyed on the bare `status_10_` prefix
+  would mis-fire elsewhere.
 
 ### The page self-identifies its chart
 
@@ -115,10 +127,16 @@ contract the decoder implements.
 
 | Option | Codes | Result |
 |---|---|---|
-| Speed | `a10`=1, `a11`=1.1 … `a19`=1.9, `a3`=2, `a25`=2.5, `a4`=3, `a35`=3.5, `a5`=4 | `speed` multiplier |
-| Doron (hidden) | `a1` present | `doron` 0/1 |
-| Abekobe (inverted) | `a2` present | `abekobe` 0/1 |
-| Random | `a6` → `"10"` (kimagure), `a7` → `"01"` (detarame), else `"00"` | `random` |
+| Speed | `a10`=1, `a11`=1.1 … `a19`=1.9, `a3`=2, `a25`=2.5, `a4`=3, `a35`=3.5, `a5`=4 | `speed`, a number |
+| Doron (hidden) | `a1` present | `doron`, a boolean |
+| Abekobe (inverted) | `a2` present | `abekobe`, a boolean |
+| Random | `a6` → `"kimagure"`, `a7` → `"detarame"`, else `"none"` | `random` |
+
+An earlier version of this table gave the random column as `"10"` / `"01"` / `"00"` and the two
+flags as 0/1, and called that the decoder's contract. It was **the old bookmarklet's** encoding —
+its `extractOptionFlg` returned `[speed, doron, abekobe, random]` with exactly those strings. The
+decoder in the repo returns `RandomMode = "none" | "kimagure" | "detarame"` and plain booleans;
+a parser written to the old row produces a value the model will not take.
 
 **The table is read off the icons themselves, not inherited from the bookmarklet.** Each speed icon
 literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a5` shows 4.0, `a25`
@@ -141,8 +159,7 @@ that cell when the option is on comes from elsewhere. What it shows has never be
 
 Decoded into `PlayOptions { speed, doron, abekobe, random, supportChart }` — `supportChart` is
 null here, because this page never shows サポート譜面; only the
-[recent-plays page](Reading-History) exposes it. (The old bookmarklet's raw array order was
-`[speed, doron, abekobe, random]`.)
+[recent-plays page](Reading-History) exposes it.
 
 ## Not played, logged out, and bad parameters
 
@@ -235,8 +252,12 @@ block, never globally.
 
 The parser reads crown, rank, high score, all counts and the play options. Deliberately left for
 when something needs them: the per-section results above, `div.ranking`, and **when the score was
-set** — the page has no visible datetime on a played chart. The only dated feed on the site is the
-titles-obtained tab (see [Reading: history](Reading-History)).
+set** — the page has no visible datetime on a played chart, and neither does any other score page:
+strip the tags from the two played captures and no date or clock time survives. Dates do exist
+elsewhere on the site — the titles-obtained tab has approximate day-level dates
+([history](Reading-History)) and `dan_detail.php` has a real `スコア更新日時` to the second
+([dan and rankings](Reading-Dan-and-Rankings)) — but neither of them is about a chart's score. An
+earlier version of this page called the titles tab the site's *only* dated feed; that was wrong.
 
 Dan is no longer a gap: it is read structurally from the [dan board](Reading-Dan-and-Rankings), not
 from this page. An earlier note listed the drum tone (音色) as an unparsed field of this page —

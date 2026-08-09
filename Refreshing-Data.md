@@ -96,11 +96,13 @@ this endpoint or any other. Across every executed write on this wiki the only no
 seen are `600` from `ajax/mypage_other.php` and `1` from a rejected rename
 ([Writing data](Writing-Data)).
 
-`705` is also not specific to refreshing. `friend.js` uses the identical string for
-`ajax/follow_off.php`, and `battle.js` uses it for `ajax/challenge_respond.php` — **eight of the ten**
-saved site scripts handle a `705`; only `score.js` and `logout.js` do not. So read it as the site's
-general "your page is stale, re-GET it" code rather than as anything the refresh endpoint says about
-itself.
+`705` is also not specific to refreshing. **Eight of the ten** saved site scripts handle a `705`;
+only `score.js` and `logout.js` do not. `battle.js` gives `ajax/challenge_respond.php` the
+byte-identical string (`更新に失敗しました。\n再度画面の読み込みを行ってください。`); `friend.js` gives
+`ajax/friend_block_off.php` the same wording **without the newline**, and gives the two follow
+endpoints no `705` branch at all — they fall into a generic `1 ≤ result ≤ 999` arm that just alerts
+`data.errmsg`. So read `705` as the site's general "your page is stale, re-GET it" code rather than
+as anything the refresh endpoint says about itself — and do not expect every endpoint to name it.
 
 ## Why this matters here
 

@@ -15,9 +15,9 @@ KUROTO  MEIJIN  CHOJIN  TATSUJIN
 
 Only the first **15** panels link anywhere: `dan_detail.php?dan=1…15`, in board order — `1` = 五級
 through `15` = 十段, so the kyu ranks take 1–5 and the dan ranks start at `6` = 初段 (`dan=9` is
-四段, FOURTH DAN). 玄人 / 名人 / 超人 / 達人 have no detail page; `dan=19` returns
-`指定されたページは存在しません。` `dan_detail.php` **without** `dan` returns
-`パラメータが不正です。`
+四段, FOURTH DAN). 玄人 / 名人 / 超人 / 達人 have no detail page: both `dan=16` and `dan=19` were
+fetched and both return `指定されたページは存在しません。` (17 and 18 were not tried).
+`dan_detail.php` **without** `dan` returns `パラメータが不正です。`
 
 ### Which dans you have passed is not in the HTML
 
@@ -40,39 +40,82 @@ place a clear state appears as **text** is somebody else's row in the
 read the numbers.
 
 A passed dan's plate carries a 合格 stamp. That is pixels, not markup — but the pixels turned out
-to be far more cooperative than feared. Verified 2026-07-26 by fetching and comparing the images
-themselves, across six accounts:
+to be far more cooperative than feared. First verified 2026-07-26 by fetching and comparing the
+images themselves across six accounts; the corpus kept as private reference has since grown to
+**75 plates from 28 accounts and 44 labels from 44 accounts**, and everything below re-derives from
+it by running the repo's own `readDanPlate` over the files (see `reference/dan-images/README.md`
+for the ground-truth table):
 
 - **A plate is a pure function of `(dan, state)`.** The same plate fetched twice is byte-identical,
   and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
   too**. `taiko_no` only selects which state to render; the bytes are shared by everyone.
-- Plates are **640×198 PNG**, ~16–24 KB unstamped; the 合格 stamp adds roughly 29–31 KB.
+- Plates are **640×198 PNG**, every one of the 75. Unstamped they run 16.1–17.8 KB for the fifteen
+  numbered ranks and 21.6–24.8 KB for the four named-rank plates; a stamp adds **27.9–38.6 KB**
+  (stamped files 44.5–55.8 KB). The upper end is not noise — a rainbow swirl compresses worst, and
+  the single largest delta is a 赤ドンダフル plate. An older figure here said "roughly 29–31 KB";
+  it was measured on a smaller corpus and does not hold.
 - **The stamp encodes two dimensions**, exactly as the list rows print the tier as two words
   (`十段(金フルコン)`): the **合格 glyph colour is the 赤/金 tier**, and the **swirl is the
-  achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. All six passing
-  states are confirmed by row text; a dan-less account's row prints `段位なし`.
+  achievement** — white for クリア, gold for フルコン, rainbow for ドンダフル. A dan-less account's
+  row prints `段位なし`.
 
-  This matches the game's own model, documented publicly on the
+  **The six passing states do not rest on equal evidence, and this page used to claim they did.**
+  Read by `readDanPlate`, the 75 plates split:
+
+  | state | plates on disk | row texts in the sweep |
+  |---|---|---|
+  | none (unstamped) | 20 | `段位なし` — none in the sweep, which filters by dan |
+  | 赤クリア | 15 | 381 |
+  | 金クリア | 15 | 131 |
+  | 金ドンダフル | 7 | 39 |
+  | 金フルコン | 14 | 37 |
+  | 赤フルコン | **2** | 8 |
+  | **赤ドンダフル** | **2** | **4** |
+
+  All six appear as row text, but **not in the captured pages** — the counts above come from the
+  600-row player sweep kept at `reference/dan-images/sweep-players.json`. That file is the evidence
+  for the tier vocabulary; the `harvest-log.json` beside it and all 59 captured pages contain none
+  of these strings, so checking only those gives the wrong answer and did once.
+
+  **What is thin is the pixel side, not the text side.** 赤フルコン and 赤ドンダフル rest on **two
+  plate images each**, and both 赤ドンダフル plates are at low ranks (五級, 四級) — so the
+  classifier's thresholds are far better evidenced for the other four states than for these two.
+  Note also that a row text names only that account's **highest** dan, so it cross-checks one plate
+  per account and never the lower ones.
+
+  The two-axis model matches the game's own, documented publicly on the
   [譜面 wiki](https://wikiwiki.jp/taiko-fumen/%E6%AE%B5%E4%BD%8D%E9%81%93%E5%A0%B4): 赤合格 or
   金合格 for the pass, and 銀枠 / 金枠 / 虹枠 for the frame — our "white / gold / rainbow swirl"
-  is that frame. Two consequences worth carrying into code:
+  is that frame. That is an outside source, not a capture. Two consequences worth carrying into
+  code, both taken from it:
 
   - **The tier outranks the frame:** `銀枠赤 < 金枠赤 < 虹枠赤 < 銀枠金 < 金枠金 < 虹枠金`, so a
     rainbow red pass is *worse* than a plain gold pass, and a better result overwrites a worse one.
-  - **玄人 / 名人 / 超人 / 達人 grade on the same two axes** as the numbered dan, so their plates
-    carry the same six stamps.
+    Nothing on Hiroba states this ordering; it is the 譜面 wiki's, and `DAN_CLEAR_STATE_ORDER`
+    encodes it.
+  - **玄人 / 名人 / 超人 / 達人 are said to grade on the same two axes** as the numbered dan, from
+    which it would follow that their plates carry the same six stamps. **This is inference, not
+    observation.** All four named-rank plates on disk (`dan=16..19`) are unstamped, no account
+    holding a named rank has ever been reachable, and a stamped named-rank plate has never been
+    seen. One such plate would settle it. → [To be verified](To-Be-Verified)
 - The **background colour belongs to the dan tier, not the state**: kyu plates are gold-yellow,
   low dan teal, high dan red, the named ranks silver. A red *background* with no stamp is a normal
   unpassed high-dan plate — a reader must find the stamp's structure, never "red pixels".
 - The small `imgsrc_danlabel.php` on my-page is a 96×40 PNG, byte-stable, and shows **the highest
   passed dan in the styling of its clear tier**: plain black text for 赤クリア, gold text for
-  金クリア, rainbow bubble text for 金ドンダフル (all observed).
+  金クリア, rainbow bubble text for 金ドンダフル. Those three are the only stylings that have been
+  separated confidently. Cross-referencing the 44 labels on disk against the harvest log's row
+  texts, five of the six tiers have at least one label — 赤ドンダフル has none — but 金クリア,
+  金フルコン and 赤フルコン have exactly one each, and the last two sit close to bands already
+  taken. Do not read the tier off a label; see point 4 below.
 - **Neither image endpoint needs a session.** A plain HTTPS request with a browser User-Agent and
   no cookie returns byte-identical plates — `taiko_no` selects whose state to render, and the
   bytes are public. Sampling many accounts costs nothing but politeness.
-- **The "no data" answer is a 43-byte 1×1 GIF**, served for an account with no dan *and* for a
-  taiko number that does not exist. It cannot distinguish the two, so it must never be read as
-  proof that an account exists.
+- **The "no data" answer is a 43-byte 1×1 GIF** — a real one is on disk, `GIF89a` 1×1, for an
+  account whose search row reads `段位なし`. The same 43 bytes were seen for a taiko number that
+  does not exist; that half is a 2026-07-26 live-session note with nothing on disk behind it. Either
+  way the response cannot distinguish the two, so it must never be read as proof that an account
+  exists.
 - **`img=` is not a state selector.** `img=1` is a different asset entirely (the current 課題
   banner, 436×100); `img=2/3/4/9` all fall back to the default plate. There is no way to ask for
   a state an account has not earned — every plate has to come from an account that holds it.
@@ -90,6 +133,12 @@ fixed names in a fixed font, which makes shape matching exact:
    portion, where no background can reach, the three axes separate cleanly — cool hues 0.065 vs
    ≤ 0.013 pick out the rainbow swirl, inner whiteness ≥ 0.130 vs ≤ 0.081 splits the white swirl
    from the gold one, and red glyph counts of 4855+ vs ≤ 146 name the tier.
+
+   Every number in these two steps was re-measured over all 75 plates on disk on 2026-08-09 and
+   still holds: max true glyph distance 0.294 against a nearest-wrong 3.947, blackFrac
+   0.2655–0.2711 stamped against a flat 0.0205 unstamped, cool 0.0651–0.0786 against ≤ 0.0134,
+   white ≥ 0.1301 against ≤ 0.0812, red 4855–5001 against ≤ 146. The thresholds in
+   `stamp-classifier.ts` sit inside every one of those gaps.
 3. **The label reads the same way**, against its own template set, because the 96×40 rendering is
    different enough that plate templates cannot read it and vice versa. Its opaque silhouette is
    identical whichever colour the text is drawn in, so one template per rank replaces one per
@@ -113,8 +162,8 @@ fixed names in a fixed font, which makes shape matching exact:
 |---|---|
 | The plate | `img.dani_plate` → `imgsrc_dani.php?taiko_no=<T>&dan=<N>&img=0` — the **only** place the detail page names the taiko number or the dan |
 | Best attempt total | `.total_score_area` → `.total_score_score` (e.g. `2691580`) |
-| Its count block | **six** `td.total_status` cells in a 3×2 table, each labelled by an `img.dan_txt` named `txt_score_001..006` |
-| Pass conditions vs achieved | `.odai_total_song_wrap` → `.odai_total_song` → `.odai_total_song_border` (two spans: name, threshold) and `.odai_total_song_result > span` (achieved) |
+| Its count block | **six** `td.total_status` cells in a 3×2 table, each labelled by an `img.dan_txt` named `txt_score_001..006` — the table is filled column-first, so document order is `001, 005, 002, 004, 003, 006`; read the label image, never the position |
+| Pass conditions vs achieved | `.odai_total_song_wrap` → `.odai_total_song` → `.odai_total_song_border` (**three** spans: name, a whitespace spacer, threshold) and `.odai_total_song_result > span` (achieved) |
 | Per-song conditions | a **second shape**, `.odai_song_wrap` → `.odai_song` → `.odai_song_border_name` + three `.odai_song_border_border` — see below |
 | The three 課題曲 | `#songList` → `.dan_score_head` (`1曲目`…) + `.board.contentBox.songLisrArea<genre>`, title in `.songName` |
 | Per-song counts | `.good_cnt`, `.pound_cnt`, `.ok_cnt`, `.combo_cnt`, `.ng_cnt`, `.hit_cnt` — in that DOM order, each value inside a span with a `回` suffix |
@@ -136,8 +185,24 @@ the old five-item list. Each was confirmed by summing the three songs' own count
 
 ### Conditions come in two shapes, and one dan can use both
 
-The ordinary shape is one threshold for the whole course. The second shape gives **one threshold per
-song**, three to a condition, each with its own achieved value:
+The ordinary shape is one threshold for the whole course, and it has a trap in it — the name and the
+threshold are **not** adjacent spans:
+
+```html
+<div class="odai_total_song_border">
+  <span>連打数</span>
+  <span>  </span>          <!-- a spacer, and it is span 2 -->
+  <span>90打以上</span>
+</div>
+<div class="odai_total_song_result"><span>146回</span></div>
+```
+
+Three spans, on all three captures and every condition in them. A reader that takes
+`span:nth-of-type(2)` as the threshold gets two spaces; take the first and the last, or filter
+empties.
+
+The second shape gives **one threshold per song**, three to a condition, each with its own achieved
+value — and here the pair *is* adjacent:
 
 ```html
 <div class="odai_song_wrap">
@@ -171,8 +236,8 @@ placeholders. It is not an error and must not be read as one:
 | `p.head_error` | empty | `スコアが登録されてないドン！` |
 | `.total_score_score` | the score | `0` |
 | six `.total_status` | numbers | `-` |
-| count table class | `.scoreDetailTable` | `.scoreDetailTableNoClear` |
-| per-song counts | `1710回` | `-回` |
+| per-song count table class (three per page, one a song) | `.scoreDetailTable` | `.scoreDetailTableNoClear` |
+| per-song counts | `681回` | `-回` |
 | `p.head_update_day` | a real timestamp | `スコア更新日時：----/--/-- --:--:--` |
 | song titles | real | song 1 real; songs 2–3 `？？？`, genre class `noclear`, **level icon element absent entirely** |
 
@@ -180,13 +245,26 @@ placeholders. It is not an error and must not be read as one:
 be an absence must map it deliberately, and `head_error` is the honest signal to map from. Why song 1
 shows while 2–3 hide is unknown from one page.
 
+One selector trap in that table: `scoreDetailTableNoClear` **contains** `scoreDetailTable` as a
+substring, so `[class*="scoreDetailTable"]` — or any prefix match — hits the unpassed page too.
+Match the class token exactly.
+
 ### The songs
 
-`songLisrArea<genre>` carries a genre **name**, and it varies song by song within one page
-(`anime`, `jpop`, `namco`, `classicoff`), with `noclear` standing in where there is no genre. The
-level is `level_icon_<n>` — **any level, not just おに**: 五級's three songs are all `level_icon_2`.
-An ura chart shows `level_icon_5` *and* an inline `icon_ura_640.png` placed before `.songName`, so
-there are two independent signals.
+`songLisrArea<genre>` carries a genre **name**, and it varies song by song within one page: `anime`
+and `jpop` on 五級, `namco` on 四段. Do **not** treat the suffix as one of the score list's eight
+genre slugs. Two of the three captures emit something outside that set — `noclear` where there is
+no genre (the hidden 2曲目/3曲目 of an unpassed dan), and, once, `classicoff` for 十段's first song,
+a クラシック title. `classicoff` occurs exactly once in all 59 captured pages, on `songLisrArea`
+*and* on `songNameFont`, and it is not a value any `score_list.php` ever emits; the score list's
+classic suffix is plain `classic`, and `_off` is the suffix on that genre's *unselected tab image*.
+It looks like a template accident, but that is a guess. **Match the prefix and keep the rest as an
+opaque string** — do not parse the genre out of it, and do not assume the eight known slugs are all
+you will see. → [To be verified](To-Be-Verified)
+
+The level is `level_icon_<n>` — **any level, not just おに**: 五級's three songs are all
+`level_icon_2`. An ura chart shows `level_icon_5` *and* an inline `icon_ura_640.png` placed before
+`.songName`, so there are two independent signals.
 
 **A dan song carries no `song_no`.** No link, no id, no data attribute — only the title. Joining a
 課題曲 back to the catalogue therefore runs into the ambiguous-title problem
@@ -200,8 +278,10 @@ three captures. Only `dan_top.php` has it, with `imgsrc_danlabel.php?taiko_no=<T
 The markup has a stray quote: `<img style="width:290px" " src="…best_score_plate_640.png" />`.
 Lenient parsers recover; a strict one will not.
 
-The entrance is easy to miss: `dan_top.php` is reachable from the top page's menu (段位道場) and by
-URL, but it is not on the my-page button grid where the other features sit.
+The entrance is easy to miss: on `index.php` it is a **banner image**, not a labelled menu button —
+`<a href="dan_top.php"><img src="image/sp/640/banner_dani_640.png"></a>`, with the words 段位道場
+existing only inside the art. `mypage_top.php` does not link `dan_top.php` at all, so the feature is
+absent from the button grid where the others sit.
 
 **Dan is optional.** Plenty of players never take a dan exam, so an account can legitimately have no
 dan at all. Treat dan as absent-by-default in the model rather than as a field that should always
@@ -269,23 +349,27 @@ this page — with the difficulty from `icon_course02_<level>_640.png` and ura f
 
 **Which table you are holding is stated in the page:** `<input type="hidden" id="rank" value=N>`,
 `1` Japan / `3` world (`2`, the prefecture, has not been captured). Read it rather than remembering
-the request URL. The banner image is a poor second signal — Japan's is `rank_title_all_640.png`.
+the request URL. The banner image is a poor second signal — Japan's is `rank_title_all_640.png`, the
+world's `rank_title_world_640.png`, and the prefecture's is unknown.
 
 **Ties do not share a position.** Two rows at 1015060点 read `2位` and `3位`. Position is a row
 index, not a competition rank: expect no gaps and do not de-duplicate on it.
 
-**`.rankingDetailMore`'s anchor is conditional and the rule is unknown.** On one Japan page rows 1,
-5, 6 and 9 lack it; on the world page all ten have it. Not "friends only" and not "self only" — most
-likely the other player's 公開設定, unproven. The `div` is always emitted, so its emptiness carries
-no meaning either; treat the link as optional and never use it to find row boundaries.
+**`.rankingDetailMore`'s anchor is conditional and the rule is unknown.** Across the three captures:
+one Japan page has 6 of 10 (rows 1, 5, 6 and 9 lack it), the other Japan page has 8 of 10 (rows 3
+and 9 lack it), and the world page has all ten. Not "friends only" and not "self only" — this
+account's own row, 8955th on the world page, has one. Most likely the other player's 公開設定,
+unproven. The `div` is always emitted, so its emptiness carries no meaning either; treat the link as
+optional and never use it to find row boundaries.
 
 ### It does not open on page 1
 
 **`rank_detail.php` with no `page` does not reliably open on page 1.** Fetched for a chart where this
 account sits at 8955th in the world table, it answered rows **8951–8960**, with `←page=895` /
-`→page=897` arrows and a separate 「ベスト10」 button back to `page=1`. So the default landing is at
-least sometimes your own placement, and a caller that fetches the URL `rank_list.php` prints and
-assumes it has the top ten will be wrong.
+`→page=897` arrows. So the default landing is at least sometimes your own placement, and a caller
+that fetches the URL `rank_list.php` prints and assumes it has the top ten will be wrong. (The
+「ベスト10」 button back to `page=1` is on all three captures, page 1 included — it is standard
+furniture, not a sign that you have landed deep in the table.)
 
 The two **Japan** captures behave the other way: both open on `1位`–`10位`, with an empty
 `li.arrow.left` and only a `page=2` right arrow. Three captures, two behaviours. The obvious

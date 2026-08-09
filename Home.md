@@ -16,18 +16,25 @@ site's own HTML or posted to its own ajax endpoints.
 
 ## How to trust this page
 
-Every claim on these pages says what it rests on, in one of four classes, strongest first:
+A claim on these pages is *meant* to say what it rests on, in one of four classes, strongest first:
 
 1. **Executed** — a request this project sent, with its body and its response recorded.
-2. **Captured** — read off a page saved under `reference/hiroba-pages/` (**59** HTML captures) or a
-   script under `reference/site-js/` (**10** files). Re-checkable offline.
+2. **Captured** — read off something saved under `reference/`: **59** HTML pages in
+   `hiroba-pages/` (three of them another player's), **10** scripts in `site-js/`, **12** crown
+   icons, **19** `status_10_` option icons, **119** dan plate and label images, and a nine-file dump
+   of the song catalogue. Re-checkable offline.
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`. **Authoritative for endpoints, field names and result
    codes, but it says what the site *sends*, not what the server *answers*.**
 
+Where a claim carries no class, that is a defect rather than a fifth class — read it as unverified
+and go and check it.
+
 Where a page relies on the JavaScript rather than an observed call, it says so. Where something is
-unverified, the page marks it rather than dropping it, and
-**[To be verified](To-Be-Verified) collects the open questions with what would settle each.**
+unverified, the page marks it rather than dropping it. **[To be verified](To-Be-Verified) is the
+shortlist of open questions that block work, with what would settle each — it is a shortlist and
+says so; several reading pages carry their own longer "Still open" list, and a page is the fuller
+record of what it does not know.**
 
 **What this page will not promise.** An earlier version said *nothing uncertain is asserted here as
 fact*. That was too strong, and it was false at the time — the data-model page stated the profile
@@ -40,10 +47,18 @@ page 1" on the recent feed, which is false against one of the two page-1 capture
 count that did not add up. Every one of those has been corrected, which is the point: they were
 found by someone re-deriving the numbers, not by the page asserting harder.
 
-So what this page promises is only this: **every claim says what it rests on, and you can go and
-check.** Not that every claim is right. The wiki has been wrong repeatedly and in one direction —
-a claim true of the pages someone had, asserted as true of the site — and the corrections have all
-come from going back to the evidence, never from re-reading the prose.
+**A third attempt promised that every claim says what it rests on. That is weaker than the first two
+and still not true.** A second verification pass, run over the corrected pages, found four more on
+the two most-read pages here: a marker count with nothing behind it, a field count that disagreed
+with the page that owns the field, a class name (`stageCnt`) that appears nowhere on Hiroba and
+nowhere in the model, and a browser-behaviour claim that the capture toolkit's own README had
+already recorded an experiment refuting. Each of those had survived a rewrite *and* a verification
+pass. Each was found by someone re-deriving a number, not by anyone re-reading the prose.
+
+So what this page promises is only this: **the evidence is on disk, and it is enough to check any
+claim here against.** Not that every claim is right, and not that every claim admits what it rests
+on. The wiki has been wrong repeatedly and in one direction — a claim true of the pages someone had,
+asserted as true of the site — and every correction has come from going back to the evidence.
 
 Two habits follow, and they are the useful part:
 
@@ -78,8 +93,9 @@ Nineteen pages besides this one.
 **Getting in and getting around**
 
 - **[Authentication and accounts](Authentication-and-Accounts)** — the login flow, the session
-  cookie, card select, the browser User-Agent the site insists on, and the fact that one login can
-  hold up to three cards.
+  cookie, card select, the browser User-Agent the site insists on (measured: what it rejects is a
+  UA that is not a complete browser string, and *not* headless), and the site's own statement that
+  one login can hold up to three cards.
 - **[Page map](Page-Map)** — every URL we know, read and write, with query parameters and an
   a marker on each row saying how well it is known — captured, seen live, merely linked, or named
   only in the site's JavaScript.
@@ -127,7 +143,8 @@ Nineteen pages besides this one.
 
 **Operating**
 
-- **[To be verified](To-Be-Verified)** — every open question, what it blocks, and how to settle it.
+- **[To be verified](To-Be-Verified)** — the open questions that block work, what each blocks, and
+  how to settle it. A shortlist, not an index of everything unknown.
 - **[Fetch safety](Fetch-Safety)** — how to fetch without getting the account banned, and which of
   its numbers are measured (almost none).
 - **[Capturing screenshots](Capturing-Screenshots)** — the convention for the annotated images on
@@ -141,7 +158,11 @@ Nineteen pages besides this one.
   "recommended browsers" shell with no data and no login form
   ([authentication](Authentication-and-Accounts)). Native/CLI are not bound by same-origin; a Web
   build is, which is why Web can only ever inject into a Hiroba page.
-- **Almost every write is `GET the edit page for `_tckt` → POST the full field set to `ajax/*.php`.**
+- **Almost every write goes `GET the edit page for `_tckt` → POST the full field set to
+  `ajax/*.php`.** Read that as **this project's rule, not a description of the site**: two executed
+  writes break its first step — one has no edit page at all, one was a bare POST with no preceding
+  GET — and both wrote correctly, so nothing here says Hiroba *requires* a GET first
+  ([writing data](Writing-Data) makes the distinction).
   **Nineteen** live `ajax/*.php` write endpoints are named across this wiki — title / title parts /
   name (one endpoint, three `mode`s) and its pre-check, My Don and its pre-check, settings, the two
   favourites, follow and unfollow, block and unblock, three challenge endpoints, four competition

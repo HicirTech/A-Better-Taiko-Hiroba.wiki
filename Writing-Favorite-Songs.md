@@ -14,6 +14,13 @@ thing.
 
 Both follow the [write pattern](Writing-Data), and both were read from `js/corner/mydon.js`.
 
+One trap before anything else: **the two editors' forms have the same `name`.** *Captured* — both
+`portal_favorite_song_select.php` and `favorite_song_select.php` ship
+`<form name="favorite_song" method="GET" action="mypage_top.php">`, and both handlers find their
+fields with `$(this).parents('form[name="favorite_song"]')`. So the form name tells you nothing about
+which feature you are on, and neither does the form's `action`, which on both pages is the picker's
+navigation rather than the save. Tell them apart by URL, or by whether `#bsf` is present.
+
 ## 大好きな曲 — `ajax/mypage_song.php`
 
 **Edit page: `portal_favorite_song_select.php`** — 「大好きな曲」の設定. Not `mypage_top.php`; the
@@ -31,7 +38,7 @@ Three controls, all bound in the page's inline script:
 | Control | Class | What it does |
 |---|---|---|
 | 曲を選びなおすドン！ | `.songSelectButton` | retargets the form at `form_data.php` with `list_type=song` → `select_song.php` |
-| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself. My page's own 解除 button uses a second host, `mypage_top.php?song_del=1`; neither has been executed as a bare GET, and a client needs neither |
+| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself. My page's own 解除 button uses a second host, `mypage_top.php?song_del=1` (*captured* in each page's inline script). Neither URL has been fetched as a bare GET by this project's tooling; a client needs neither |
 | 設定 | `.songChangeButton` | `favoriteSongComp()` → POST `ajax/mypage_song.php` with the three fields above |
 
 **This one is a single step, unlike the folder.** The page's own controls walk you through
@@ -57,13 +64,19 @@ GET  mypage_top.php                        → where the handler sends you on su
 
 `bsf` travels unchanged from the form through the picker link into the body; nothing computes it.
 
+*Site JS, `favoriteSongComp` in `mydon.js`* — these are the branches the site's own handler takes.
+**Only `0` has ever been seen come back** (three times); the other four are branch labels, not
+observed responses.
+
 | `result` | Meaning |
 |---|---|
-| `0` | 設定を更新しました |
+| `0` | 設定を更新しました (**observed**) |
 | `1` | この曲はまだ開放されていないため、設定できません — the song is not unlocked |
 | `2` | 楽曲が公開されていません — the song is not published |
 | `705` | Stale page |
 | `901` | Maintenance |
+
+Anything else falls through to 更新に失敗しました。
 
 A successful save answers `{"result":0}` and nothing else — no `errmsg`, unlike the folder's
 `{"result":0,"errmsg":"更新しました。"}`. Two endpoints, two response shapes; do not write one
@@ -83,7 +96,9 @@ The response is the usual `{"result":0}`, and my page then renders 未設定, wi
 `song_del=1` is the button's route to the same place: the GET **stages** an empty selection and
 re-renders the edit page showing 未設定 without saving anything. Leave without pressing 設定 and the
 staging is dropped. It is the picker's way of emptying the form; a client that posts the empty body
-directly does not need it.
+directly does not need it. *Live-session, no artifact kept* — the walk pressed the page's own 解除
+button; the URL itself has never been fetched bare, and the two things the observation rests on
+(that the re-render shows 未設定, and that navigating away discards it) have no capture behind them.
 
 Executed 2026-07-27 and again 2026-08-09: the favourite was set to another song, cleared, and set
 back to song 1383, reading my page back after each step and ending byte-identical to the snapshot.
@@ -121,10 +136,33 @@ as:
 favorite_song_select.php?song_no_<slot>=<song id>&session_flg=1
 ```
 
+*Live-session for that URL shape*: `select_song.php` occurs in no capture, so the link is recorded
+from a walk, not from a saved page. The staging itself is *executed* — it is what the successful
+folder save was preceded by.
+
+The capture does show a **second shape**, on the same page, that the wiki did not have until now.
+Each slot's per-slot 解除 button navigates to:
+
+```
+favorite_song_select.php?session_flg=1&song_no=<the id currently in that slot>
+```
+
+Note the bare **`song_no`**, with no slot index. `favorite-folder-edit.html` carries 30 of these, one
+per `.songDeleteButton<N>` handler, 18 holding an id and 12 empty. Whether the server honours it as a
+removal, and whether a bare `song_no` clears *every* slot holding that song, is **unexecuted** — do
+not use it. Settle it by staging one removal on a folder where the same song sits in two slots,
+saving, and reading back with `?init=1`.
+
 **`session_flg=1` is the staging.** That GET tells the server "slot N holds this song" and re-renders
 the page with the slot filled. Staging accumulates: nine such GETs leave all nine slots showing.
-A client can drive this directly — it is an ordinary GET — but it must do it once per slot before
-saving.
+A client can drive this directly — it is an ordinary GET.
+
+**Stage every slot you intend to keep, not only the ones you are changing.** The staged set starts
+empty, not from the saved folder — which is why the bare page opens empty and `?init=1` exists — and
+the one save that was executed with a single slot staged came back `{"result":0,"errmsg":"更新しました。"}`
+and left the folder holding that one song. Whether the other 29 were dropped because they were
+unstaged or because of what the body carried was never separated out, and nobody should find out the
+hard way twice: read the current 30 with `?init=1`, stage all 30 of the values you want, then save.
 
 ### Step 2 — save
 
@@ -133,7 +171,8 @@ saving.
 | `song_no_1` … `song_no_30` | one song id per slot; empty means the slot is unused |
 | `_tckt` | CSRF token |
 
-Response: `{"result":0,"errmsg":"更新しました。"}`.
+Response: `{"result":0,"errmsg":"更新しました。"}` — which is also, word for word, the response to a
+save that wrote nothing. See below.
 
 **All 30 slots are posted every time, and the save replaces the whole folder.** A save carrying one
 song leaves the folder holding exactly that one song; the rest are gone. Read the current folder,
@@ -146,8 +185,10 @@ exact field set the page's own handler builds, with the page's own `_tckt` — a
 `{"result":0,"errmsg":"更新しました。"}` and changed nothing, because no `session_flg=1` GET had
 staged that slot. `result: 0` means "request accepted", not "your value was written".
 
-**`favorite_song_select.php` without `init=1` never shows the saved folder** — see step 0. Read it
-back there and a successful save looks identical to a failed one.
+**`favorite_song_select.php` without `init=1` does not show the saved folder** — see step 0. Read it
+back there and a successful save looks identical to a failed one. *Executed, on one account, on the
+occasions below*; the capture on disk is the `?init=1` version, so "never" is the working assumption
+rather than a range that has been tested.
 
 Both of these were learned the hard way: the first (unstaged) save looked like a failure, the second
 (staged) one looked like a failure too, and had in fact replaced a nine-song folder with one song.
@@ -169,6 +210,9 @@ The edit page also carries a `favorite_param` input beside each slot and a GET f
   drag-to-order and a saved preset is a real improvement over the original — one of the clearest
   cases where this project's premise pays off.
 - Store the previous 30 before writing, so an undo restores the whole folder.
+- Both of these are on the site's own list of things blocked during the daily 定期メンテナンス,
+  **AM 5:00 – AM 7:00 JST** (*captured*, `other-faq.html`, as お気に入り曲の設定). What the endpoints
+  answer inside that window has not been seen; do not schedule a sync into it.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).
 
