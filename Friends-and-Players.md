@@ -250,8 +250,9 @@ sends it. **Do not read it as "this is someone else's data"** — your own `hist
 the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
 
 There is also an undocumented **`div#news` block**: **up to** three rows — *recounted 2026-08-09*,
-three on three of the four open profiles and **one** on `user-profile-REDACTED-more.html`, so
-three is the maximum rather than the shape, and a reader must not index into it. Each row links
+three on three of the four open profiles and **one** on the fourth (the `other-player/` filenames
+carry real taiko numbers, so they are not quoted here), so three is the maximum rather than the
+shape, and a reader must not index into it. Each row links
 `score_detail.php?song_no=N&level=L&taiko_no=<T>&other=1&mode=0` with the song title, difficulty and
 score in the sentence. That is structured, parseable score data about another player sitting on
 their profile — worth knowing both as a source and as something to be careful with.
