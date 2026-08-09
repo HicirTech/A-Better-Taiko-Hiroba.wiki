@@ -46,12 +46,14 @@ images themselves across six accounts; the corpus kept as private reference has 
 **44 label files from 44 accounts** — 43 real 96×40 labels and one 43-byte placeholder, see below.
 Everything numeric below was re-derived on 2026-08-09 by re-implementing `readDanPlate`'s own
 measurements over all 75 files; the state counts, the byte bands and every threshold gap reproduced
-exactly (see `reference/dan-images/README.md` for the ground-truth table, and note that its own
-prose predates the sweep and still says 赤ドンダフル has no row text):
+exactly (see `reference/dan-images/README.md` for the ground-truth table; its prose predated the
+sweep and wrongly said 赤ドンダフル has no row text, corrected 2026-08-09):
 
 - **A plate is a pure function of `(dan, state)`.** The same plate fetched twice is byte-identical,
   and — decisive — an unstamped 十段 plate fetched for two different accounts is **byte-identical
-  too**. `taiko_no` only selects which state to render; the bytes are shared by everyone.
+  too**. `taiko_no` only selects which state to render; the bytes are shared by everyone — *tested on
+  one dan across two accounts*, which is what makes the caching safe to rely on for 十段 and a
+  well-supported expectation, not a measurement, for the other eighteen.
 - Plates are **640×198 PNG**, every one of the 75. Unstamped they run 16.1–17.8 KB for the fifteen
   numbered ranks and 21.6–24.8 KB for the four named-rank plates; a stamp adds **27.9–38.6 KB**
   (stamped files 44.5–55.8 KB). The upper end is not noise — a rainbow swirl compresses worst, and
@@ -84,13 +86,13 @@ prose predates the sweep and still says 赤ドンダフル has no row text):
   |---|---|---|
   | `sweep-players.json` | 600 | all six |
   | `harvest-log.json` | 33 | five — no 赤ドンダフル |
-  | the 59 captured pages | — | three — 赤クリア and 金クリア and 金フルコン on `user-search-dan15.html`, 赤クリア again on `friend-wait-list.html`, 金クリア on `friend-request-list.html`; never 赤フルコン, 金ドンダフル or 赤ドンダフル |
+  | the 99 captured pages | — | three — 赤クリア and 金クリア and 金フルコン on `user-search-dan15.html`, 赤クリア again on `friend-wait-list.html`, 金クリア on `friend-request-list.html`; never 赤フルコン, 金ドンダフル or 赤ドンダフル |
 
   So 赤ドンダフル is the one tier whose row text exists nowhere but the sweep. Check the sweep;
-  checking either of the others gives a wrong answer, and has — the `reference/dan-images/README.md`
-  beside these files still records 赤ドンダフル as having no row text at all, which is the
-  harvest-log answer; and this page had made the same mistake again two bullets down, over the
-  labels, where it is now corrected.
+  checking either of the others gives a wrong answer, and has — twice. The
+  `reference/dan-images/README.md` beside these files recorded 赤ドンダフル as having no row text
+  at all, which is the harvest-log answer (corrected 2026-08-09); and this page had made the same
+  mistake again two bullets down, over the labels, where it is now corrected.
 
   **What is thin is the pixel side, not the text side.** 赤フルコン and 赤ドンダフル rest on **two
   plate images each**, and both 赤ドンダフル plates are at low ranks (五級, 四級) — so the
@@ -152,8 +154,9 @@ prose predates the sweep and still says 赤ドンダフル has no row text):
   way the response cannot distinguish the two, so it must never be read as proof that an account
   exists.
 - **`img=` is not a state selector.** `img=1` is a different asset entirely (the current 課題
-  banner, 436×100); `img=2/3/4/9` all fall back to the default plate. There is no way to ask for
-  a state an account has not earned — every plate has to come from an account that holds it.
+  banner, 436×100); `img=2/3/4/9` all fall back to the default plate. **Of the five values tried, none asks for a
+  state an account has not earned** — so every plate has to come from an account that holds it. That
+  is five probes, not a proof that no such parameter exists.
 
 So reading the board needs no OCR, and no table of known images either — the site draws nineteen
 fixed names in a fixed font, which makes shape matching exact:
@@ -235,7 +238,8 @@ threshold are **not** adjacent spans:
 <div class="odai_total_song_result"><span>146回</span></div>
 ```
 
-Three spans, on all three captures and every condition in them. A reader that takes
+Three spans, on all four dan captures and every condition in them (*recounted 2026-08-09*, `dan=14`
+included). A reader that takes
 `span:nth-of-type(2)` as the threshold gets two spaces; take the first and the last, or filter
 empties.
 
@@ -253,9 +257,14 @@ value — and here the pair *is* adjacent:
 </div>
 ```
 
-十段 uses both at once: 魂ゲージ and 不可 whole-course, 可 and 連打数 per song. So a condition is not
-reliably one (threshold, achieved) pair, and a model that assumes it is cannot hold this page. The
-HTML comment `<!-- 3曲通じての場合-->` is emitted before **both** shapes and is not a discriminator.
+**Two of the four captured dan use both shapes at once, and it is not only 十段.** 十段 mixes
+魂ゲージ and 不可 whole-course with 可 and 連打数 per song — and *captured 2026-08-09*, **九段
+(`dan=14`) does the same**: six `.odai_total_song_wrap` beside two `.odai_song_wrap`. 五級 and 四段
+carry the whole-course shape only (four and eight wraps, zero per-song). An earlier version of this
+page, and of [the data model](Data-Model), presented the mixed layout as 十段's peculiarity; it is
+not. So a condition is not reliably one (threshold, achieved) pair, and a model that assumes it is
+cannot hold either page. The HTML comment `<!-- 3曲通じての場合-->` is emitted before **both** shapes
+and is not a discriminator.
 
 ### The two condition blocks are class-identical
 
@@ -306,17 +315,32 @@ Match the class token exactly.
 
 `songLisrArea<genre>` carries a genre **name**, and it varies song by song within one page: `anime`
 and `jpop` on 五級, `namco` on 四段. Do **not** treat the suffix as one of the score list's eight
-genre slugs. **One** of the three captures emits something outside that set, and it emits two such
-values at once: `dan-detail-15.html`, the unpassed 十段, whose 1曲目 is `classicoff` (a クラシック
-title) and whose hidden 2曲目/3曲目 are `noclear`. The two passed captures are clean — `anime`,
-`jpop`, `namco`, all in the set — so a parser tested only on those would never meet either value.
-(An earlier version of this page said two of the three captures were affected; only one is.)
-`classicoff` names exactly one song in all 59 captured pages, carrying it on `songLisrArea`
-*and* on `songNameFont`, and it is not a value any `score_list.php` ever emits; the score list's
-classic suffix is plain `classic`, and `_off` is the suffix on that genre's *unselected tab image*.
-It looks like a template accident, but that is a guess. **Match the prefix and keep the rest as an
-opaque string** — do not parse the genre out of it, and do not assume the eight known slugs are all
-you will see. → [To be verified](To-Be-Verified)
+genre slugs.
+
+**Rewritten 2026-08-09 against the fourth dan capture, and it turns a guess into a rule.** This page
+used to say that *one* of three captures emitted an off-set value and that it "looks like a template
+accident, but that is a guess". With `dan-detail-14.html` on disk the four captures line up exactly
+on whether the dan was **earned**:
+
+| capture | earned? | `songLisrArea` suffixes |
+|---|---|---|
+| `dan-detail-1.html` (五級) | yes | `anime`, `jpop` |
+| `dan-detail-9.html` (四段) | yes | `namco` |
+| `dan-detail-14.html` (九段) | **no** | `namcooff` — all three songs |
+| `dan-detail-15.html` (十段) | **no** | `classicoff`, then `noclear` on the two masked songs |
+
+So **an unearned dan suffixes the genre slug with `off`**, on the song row and on `songNameFont`
+alike, and 十段's masked 2曲目/3曲目 take `noclear` instead of a genre at all. That is not an
+accident: `_off` is the same "inactive" suffix the score list puts on an *unselected genre tab
+image*, and the site is rendering the row greyed. Two earned captures are clean and two unearned ones
+are suffixed — 4/4, which is a small sample but no longer a shrug.
+
+`classicoff` still names exactly one song in all 99 captured pages, and neither it nor `namcooff` is
+a value any `score_list.php` ever emits — the score list's classic suffix is plain `classic`.
+
+**Match the prefix and keep the rest as an opaque string** — do not parse the genre out of it, and do
+not assume the eight known slugs are all you will see. A parser tested only on earned dan would meet
+none of these. → [To be verified](To-Be-Verified)
 
 The level is `level_icon_<n>` — **any level, not just おに**: 五級's three songs are all
 `level_icon_2`. An ura chart shows `level_icon_5` *and* an inline `icon_ura_640.png` placed before
@@ -329,7 +353,7 @@ The level is `level_icon_<n>` — **any level, not just おに**: 五級's three
 ### Two smaller corrections
 
 The detail page does **not** carry my page's profile block — `mydon_area` appears zero times on all
-three captures. Only `dan_top.php` has it, with `imgsrc_danlabel.php?taiko_no=<T>`.
+four dan captures. Only `dan_top.php` has it, with `imgsrc_danlabel.php?taiko_no=<T>`.
 
 The markup has a stray quote: `<img style="width:290px" " src="…best_score_plate_640.png" />`.
 Lenient parsers recover; a strict one will not.
@@ -427,7 +451,8 @@ text claimed. `rank_list.php` carries a different, site-wide banner about the 10
 
 ```
 ul.rankingDetailArea                    exactly one; its absence is the missing marker
-└── li.rankingDetailChild               exactly ten
+└── li.rankingDetailChild               ten on a full page — but **not a constant**:
+                                        short tables run 2, 3, 4 and 8 rows (below). Count them.
     ├── .rankingDetailRank > span       "8955位"
     ├── .rankingDetailMydon > a[href]   ./user_profile.php?taiko_no=<T>   ← the only id
     ├── .rankingDetailScore
@@ -449,8 +474,10 @@ prefecture's is **`rank_title_pref_<area>_640.png` — one image per prefecture*
 name drawn into the art (登録県別ランキング（<name>）). A matcher keyed on a fixed filename finds
 nothing at `rank=2`.
 
-**Ties do not share a position.** Two rows at 1015060点 read `2位` and `3位`. Position is a row
-index, not a competition rank: expect no gaps and do not de-duplicate on it.
+**Ties do not share a position** — *on the one tie anyone has seen*: two rows at 1015060点 read
+`2位` and `3位`. Position looks like a row index rather than a competition rank, so expect no gaps
+and do not de-duplicate on it. One tie pair on one table is thin evidence for a site-wide rule, but
+the advice it leads to (read each row's own 位, never infer it) is right either way.
 
 ### `.rankingDetailMore`'s anchor tracks the other player's `open_status`
 
@@ -480,8 +507,9 @@ a separate switch that changes what the profile shows without touching the link.
 intermediate setting (friends-only, say) has never been observed — this account follows none of the
 sampled players, so what a *friend* of a closed player sees is untested.
 
-The `div.rankingDetailMore` itself is **always** emitted, empty when there is no anchor, so its
-presence still carries no meaning: treat the link as optional and never use the div to find row
+The `div.rankingDetailMore` itself is emitted on **every one of the 111 rows across the sixteen real
+`rank_detail.php` captures** (*recounted 2026-08-09*), empty when there is no anchor, so its presence
+carries no meaning: treat the link as optional and never use the div to find row
 boundaries.
 
 ### It does not open on page 1
@@ -490,7 +518,8 @@ boundaries.
 account sits at 8955th in the world table, it answered rows **8951–8960**, with `←page=895` /
 `→page=897` arrows. So the default landing is at least sometimes your own placement, and a caller
 that fetches the URL `rank_list.php` prints and assumes it has the top ten will be wrong. (The
-「ベスト10」 button back to `page=1` is on all three captures, page 1 included — it is standard
+「ベスト10」 button back to `page=1` is on all **sixteen** real `rank_detail.php` captures, page 1
+included (the two remaining `rank-detail-*` files are error shells) — it is standard
 furniture, not a sign that you have landed deep in the table.)
 
 The two **Japan** captures behave the other way: both open on `1位`–`10位`, with an empty

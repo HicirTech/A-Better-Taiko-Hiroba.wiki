@@ -18,7 +18,8 @@ here: **no score page carries a date**, so for scores the row order of these fee
 | 称号 | `history_gettitle.php` | `history-gettitle.html` | Titles obtained, newest date first, each date approximate. Not quite every title owned — see below |
 | あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Recently played charts, five to a page, each with its full count block |
 
-**None of them carries `_tckt`** — verified by grep on all five captures; nothing here is writable.
+**None of them carries `_tckt`** — verified by grep on all **fourteen** captures of these three tabs
+(*recounted 2026-08-09*; it was five before the recent feed was walked); nothing here is writable.
 All three share the same `#tabMenu` with the other two tabs as links, so the tab you are on is the
 `<li class="tab trio">` that holds text rather than an `<a>`.
 

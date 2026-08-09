@@ -37,7 +37,7 @@ The names are the same ones used by the `songNameFont<name>` classes on every so
 `genre=N` exactly one tab is `_on`, and it is the name in the row — checked on all eight, and on
 the two `other-player/` pages, which are `kids_on` for genre 3 and `variety_on` for genre 7. The
 **Japanese** column is not. The tab images carry `alt=""`, and **none of the eight Japanese names
-occurs as a genre label anywhere in the 59 captured pages** — the only one that occurs at all is
+occurs as a genre label anywhere in the 99 captured pages** — the only one that occurs at all is
 クラシック, and every occurrence is inside the song title クラシックメドレー. They are the names the
 game itself uses and no capture on disk confirms them; a parser needs the `<name>` suffix, not the
 Japanese, so nothing depends on it.
@@ -269,6 +269,10 @@ Two things this settles and one it does not:
   | `gold` | **5**: 34 · **6**: 152 · **7**: 138 · **8**: 8 — nothing below 5 |
   | `silver` | 2: 4 · 3: 20 · 4: 169 · 5: 261 · 6: 89 · 7: 9 |
   | `played` | **0**: 16 · 2: 24 · 3: 45 · 4: 30 · 5: 1 |
+
+  (These are **de-duplicated** counts, which is why `played_0` reads 16 here and **18** above and on
+  [the data model](Data-Model): 18 is the raw row count over the eight pages, 16 the distinct
+  `(song_no, level)` charts behind it. Both are right; 195 songs sit in more than one genre.)
 
   So `_0` co-occurs **only** with `played`, and a gold crown on this account never scores below
   金雅. That makes the missing state specific rather than mysterious: `gold_0` would be a **full combo

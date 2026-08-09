@@ -53,11 +53,35 @@ How much of that survives offline, so the next reader knows what to trust:
   toolkit — `tools/edge-capture/login.mjs` sets `#mail` and `#pass`, ticks `#retention-c`, clicks
   `#btn-idpw-login`, and handles `account.bandainamcoid.com/passkeyInfo.html` by clicking `#btn-next`;
   `select-card.mjs` finds the `login_select.php` form and reads `[name=id_pos]`.
-- **Live reading only, no artifact.** `login_select.php` has never been saved as HTML — only the
-  screenshot below. So the `mode=exec` half of its POST body, and `#btn-create` being the
-  passkey-creating button, rest on one reading each. A capture of `login_select.php` would settle
-  both, and opening it costs a card session unless the form is then submitted (see below). Carried
-  as an open item on [to be verified](To-Be-Verified).
+- **Now captured, and it closes half of what used to be open here.** *Captured 2026-08-09* as
+  `login-select.html` (this section previously said the page had never been saved as HTML — it has).
+  The page carries **two** forms and nothing else that posts:
+
+  ```html
+  <form name="card_add" id="card_add" method="post" action="card_add.php" onSubmit="return check()">
+    <input type="text" id="accessCode" name="accessCode" maxlength="20" …>
+    <input type="hidden" id="_tckt" name="_tckt" value="…" />
+  </form>
+
+  <form name="selectUser" id="form_user1" method="post" action="login_select.php">
+    <input type="hidden" name="id_pos" value="1">
+    <input type="hidden" name="mode" value="exec">
+  </form>
+  ```
+
+  So the card-select POST body is exactly **`id_pos` + `mode=exec`** — confirmed against markup
+  rather than one live reading — and, worth noting because it cuts against this wiki's own pattern,
+  **the card-select form carries no `_tckt`**. The only `_tckt` on the page belongs to the
+  *card_add* form beside it. One card row is rendered per card (`li.contentBox.cardSelect`), and the
+  submit is an `<a onClick=…submit()>`, not a `<button>`.
+
+- **`#btn-create` is not on this page, and this section used to imply a capture of it would settle
+  that.** It cannot: `#btn-create` and `#btn-next` are on `account.bandainamcoid.com/passkeyInfo.html`,
+  the Bandai Namco ID interstitial two hops earlier — the string does not occur in
+  `login-select.html` at all. Nothing on disk backs `#btn-create`, `#btn-next`, `#mail`, `#pass` or
+  `#retention-c`; all five are live readings of pages on a **different host** that this project has
+  never captured, and only a capture of `passkeyInfo.html` and the ID login page would settle them.
+  Carried on [to be verified](To-Be-Verified) in that narrower form.
 
 ## The session cookie
 
@@ -100,7 +124,9 @@ layer as deferred). Read it as the rule the first implementation has to satisfy.
 
 ### The site sniffs the User-Agent
 
-Verified 2026-07-26 with session-less fetches. **Nothing is public**: with a normal browser
+Verified 2026-07-26 with session-less fetches. **No HTML page is public** — *this is about pages;
+the site's images are a different answer, and a later measurement found a whole class of them public
+and byte-identical without a cookie* ([page map](Page-Map#generated-images)). With a normal browser
 User-Agent and no cookie, `user_profile.php` and `user_search.php` both redirect to `login.php` —
 the whole site sits behind the session, and the login form makes the logged-out answer detectable.
 
@@ -163,10 +189,18 @@ prefecture.
 
 ## Add a card
 
-`card_add.php` — fields `accessCode` + `_tckt`. Adds another card under the current BNID. *Live
-reading, no capture*: the page was opened once, and opened directly it lands on
-`card_complete.php?result=10001`. It is the one write target in this wiki that is not an `ajax/*.php`
-endpoint — it posts to itself — and it is **out of scope** for this project
+`card_add.php` — fields `accessCode` + `_tckt`. Adds another card under the current BNID. **The form
+is *captured*** (2026-08-09, in `login-select.html`, which hosts it): those two fields and no others,
+`maxlength="20"` on the access code with an inline `check()` that refuses anything but exactly 20
+characters, and the site's own example `01234567890123456789` — so the input wants **20 characters
+with no separators**, while the card row above it *displays* the code in five hyphenated groups
+(`dddd-dddd-dddd-dddd-dddd`). A client must not feed the displayed form back in.
+
+What is still *live reading, no capture* is the **flow**: the page was opened once, and opened
+directly it lands on `card_complete.php?result=10001` — `card_complete.php` occurs in no capture and
+in no site script, so that half has nothing on disk behind it. It is the one write target in this
+wiki that is not an `ajax/*.php` endpoint — it posts to itself — and it is **out of scope** for this
+project
 ([to be verified](To-Be-Verified)); users add cards on Hiroba itself.
 
 ## Screenshots

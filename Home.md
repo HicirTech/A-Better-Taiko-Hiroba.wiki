@@ -26,10 +26,13 @@ A claim on these pages is *meant* to say what it rests on, in one of four classe
    icons, **19** `status_10_` option icons, **7** score-rank icons, **119** dan plate and label
    images, and a nine-file dump of the song catalogue. Re-checkable offline.
 
-   *The page count grew from 59 to 99 on 2026-08-09.* Several pages here say things like "across the
-   59 captured pages" — those are **measurements taken over the corpus as it stood at the time**, and
-   they are still true of what they counted. Re-running one over the larger corpus is welcome; taking
-   "59" as the current size is not.
+   *The page count grew from 59 to 99 on 2026-08-09, and every claim that had been phrased "across
+   the 59 captured pages" has since been re-run over all 99* — a note saying "those were measured
+   over a smaller corpus" was the first answer and it was not good enough, because two of them were
+   not stale *counts* but stale **exception lists**: `logout.js`'s absentees went from eight to
+   twelve (`login_select.php` joined them) and the error-shell captures from five to eight. Both are
+   now restated. If you find another sentence that still says 59, treat it as unrevised rather than
+   as a measurement over today's corpus.
 3. **Live-session** — seen while logged in, with no artifact kept.
 4. **Site JS** — read out of `js/corner/*.js`. **Authoritative for endpoints, field names and result
    codes, but it says what the site *sends*, not what the server *answers*.**
@@ -85,8 +88,11 @@ only rung 3. Some claims on rungs 1 and 2 rest on evidence that was **on** disk 
 or that was never a file at all: six of the second account's genre pages were deleted for data
 minimisation, so the 11,564-chart sweep behind the crown-suffix findings cannot be re-run (6,368 of
 it survives); the `status_10_` probe that established there are exactly 19 option icons was a
-network fact of the moment, and what disk holds is the 19 icons; `login_select.php` has never been
-saved as HTML. Each of those says so where it is claimed — which is the system working — but "any
+network fact of the moment, and what disk holds is the 19 icons; and the Bandai Namco ID pages the
+login flow passes through (`login.html`, `passkeyInfo.html`) have never been captured, so every
+selector this wiki gives for them — `#mail`, `#pass`, `#btn-next`, `#btn-create` — rests on one
+walked login. (`login_select.php` used to sit in this list; it was captured on 2026-08-09.) Each of
+those says so where it is claimed — which is the system working — but "any
 claim" was still the wrong word.
 
 **The two newest errors are not broken promises but broken claims, and they are the same family as

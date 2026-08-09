@@ -329,9 +329,12 @@ alongside their slot; do not treat one as a site-wide key. *Captured.*
   anything not newly chosen will be taken off.
 
 Run the same pre-check rather than skipping to the save, and treat `true` as "this write will drop
-other slots". *Site JS for the branch. `false` is executed: the tool sends the pre-check ahead of
-every save, and the record of 2026-08-09 notes **two** `{"result":false}` answers. `true` has never
-been seen.*
+other slots". *Site JS for the branch. `false` is executed: the record of 2026-08-09 notes **four**
+`{"result":false}` answers — two in the first batch of costume writes and one each paired with the
+two writes of the third. `true` has never been seen.* Note that the log's six saves carry only four
+recorded pre-checks; the two without one are both **restores**, so "the tool sends the pre-check
+ahead of every save" is what the tool is written to do and not something the record shows for every
+row.
 
 ### The set rule, and when it is applied
 

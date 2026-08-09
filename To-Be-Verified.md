@@ -231,12 +231,17 @@ affect other people.
   possibly not knowable from outside. The answer this project needs is not the mechanism but the
   posture: assume it dies, keep re-login cheap.
   → [Authentication and accounts](Authentication-and-Accounts)
-- **`login_select.php` has never been saved as HTML.** Only a screenshot exists, so two things the
-  login flow depends on rest on one live reading each: the `mode=exec` half of its POST body, and
-  `#btn-create` being the passkey-creating button rather than a card action. This blocks the WebView
-  login more directly than anything else on this page, because card select is a mandatory hop and
-  leaving it without submitting drops the session. Settle it with one `save-page.mjs` of the page
-  **followed by submitting the card form** — the capture is free, the leaving is not.
+- **The Bandai Namco ID pages in the login flow have never been captured.** *Halved 2026-08-09.*
+  `login_select.php` **is** now on disk, and it settles the card-select half outright: the POST body
+  is `id_pos` + `mode=exec`, read off the form rather than off one live reading, and the form carries
+  **no `_tckt`**. What is left is a different host. `#mail`, `#pass`, `#retention-c`,
+  `#btn-idpw-login`, `#btn-next` and `#btn-create` all live on `account.bandainamcoid.com` —
+  `login.html` and `passkeyInfo.html` — and **none of the six occurs anywhere on disk**; they are the
+  capture toolkit's selectors and one walked login. `#btn-create` in particular was carried here as
+  something a `login_select.php` capture would settle; it is not on that page and never could have
+  been. This still blocks a WebView login, because passkeyInfo is a mandatory interstitial and a
+  build that does not dismiss it hangs there looking like a crash. Settle it by saving those two
+  pages during a login — but they are a third party's, so redact before anything is kept.
   → [Authentication and accounts](Authentication-and-Accounts)
 - **Card add flow.** `card_add.php` opened directly lands on `card_complete.php?result=10001`; the
   real entry path and its tokens have not been walked. **Out of scope** — registering a card is not

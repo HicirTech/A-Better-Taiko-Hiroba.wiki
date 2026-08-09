@@ -32,8 +32,8 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Page | URL | Returns | Evidence |
 |---|---|---|---|
 | Login | `login.php` | Where a page bounces when the session is gone — *observed* on `mypage_top.php` (captured), and on `user_profile.php` and `user_search.php` ([authentication](Authentication-and-Accounts)). Assumed site-wide; three pages is what was measured. The logged-out body carries a GET form to `login_process.php` | capture (as the body `mypage_top.php` returns logged out) |
-| Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one | live (screenshot only — see [Authentication](Authentication-and-Accounts)) |
-| Add a card | `card_add.php` | Only reachable from the card-select flow — opened directly it lands on `card_complete.php?result=10001` (registration failed) | live |
+| Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one — body is `id_pos` + `mode=exec`, and that form carries **no `_tckt`** | **captured** 2026-08-09 |
+| Add a card | `card_add.php` | Its **form is captured** — it is hosted on `login_select.php`: `accessCode` (exactly 20 chars, no separators) + `_tckt`. That it is only reachable from the card-select flow, and that opened directly it lands on `card_complete.php?result=10001`, is still **live only** — `card_complete.php` is in no capture | form captured, flow live |
 | Logged-in home | `index.php` | Announcements, the profile block, the menus | capture (08-09) |
 | Logout | `logout.php` | Ends the session. `js/corner/logout.js` confirms it: a `confirm('ひろばを出ますか？')` then `location.href='./logout.php'` | linked + JS |
 
@@ -73,7 +73,7 @@ no `#login_form` — with **four** known bodies:
 |---|---|---|---|
 | `パラメータが不正です。` | a missing or invalid parameter | `rank_list.php` without `taiko_no`, `dan_detail.php` bare, `campaign_top.php` bare | capture ×3 |
 | `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `?dan=19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×5 + live |
-| `リクエストされたページは存在しません。` | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
+| `リクエストされたページは存在しません` (no trailing `。`) | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
 | `※プロフィール非公開のため閲覧できません` | that player has their profile closed | `score_detail.php?taiko_no=<a player whose `open_status` is closed>` | capture, 2026-08-09 |
 
 The third was new on two counts when it arrived, and both still matter for where a client expects
@@ -92,7 +92,10 @@ Recognise the shape rather than treating it as "page removed". The bodies do dis
 four is the ceiling, so key a detector on the **shell**, and read the message only to explain what
 happened.
 
-> **Match on the message, never on the size and never on the status.** All four are HTTP **200**.
+> **Match on the shell, never on the size and never on the status** — then read the message to say
+> *which* mistake it was. (This line used to open "match on the message", which contradicted the
+> paragraph directly above it and is the half a client must not build its detector on.)
+> All four are HTTP **200**.
 > The 指定されたページ shell is ~2.2 KB and the プロフィール非公開 one ~2.3 KB — close enough that a
 > length test is a coin flip — and every one of them carries a per-response Google Tag Manager
 > `nonce`, so two fetches of the *same* shell need not be the same length either. Byte-identity does
@@ -190,7 +193,7 @@ and label say has to be read out of the pixels ([Dan and rankings](Reading-Dan-a
 change, so a page's token count tracks how many actions it offers, and a page with nothing to act on
 usually carries none — even when it has a ↻ button. "Roughly", because not every token sits in a
 form: the first and last rows below are both tokens outside one. Counted across the captures
-(`input[name="_tckt"]`, all 59):
+(`input[name="_tckt"]`, all 99 — **31 of them carry one**, and the table below is by page type):
 
 | Page | `_tckt` inputs |
 |---|---|
@@ -228,7 +231,7 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` | JS (never executed) |
 | Competitions | `compe_form.php` to create, `compe_list.php` and `compe_top.php` to enter | `ajax/compe_create.php`, `compe_entry.php`, `compe_cancel.php`, `compe_cancel_create.php` | JS (never executed) |
 | Refresh from the arcade | any page with the ↻ icon | `ajax/update_score.php` — and **only** that one | capture + executed |
-| Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) | live |
+| Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) | **captured** — the form is on `login_select.php` |
 
 `ajax/update_player.php` is deliberately absent from that table. `update.js` ships a plugin that
 posts to it, but no page binds the plugin, and an **executed** POST (2026-08-09) answers a plain
@@ -239,14 +242,16 @@ Apache 404 — the response is on record now, not a live-session recollection. S
 
 Where the endpoints and their fields are declared. **Ten** files are saved under
 `reference/site-js/`, all of them `js/corner/*`. Two further site-written scripts are loaded by
-captured pages and have never been fetched: `js/common.js` (54 of the 59 captures — everything but
-the five error pages) and `js/corner/other_faq.js` (one page). Everything else the captures load is a
+captured pages and have never been fetched: `js/common.js` (**91 of the 99** captures — everything but
+the eight error-shell pages) and `js/corner/other_faq.js` (one page). Everything else the captures load is a
 library or a widget rather than a place where a Hiroba endpoint is declared, which is why none of it
-is kept. That is the whole remainder, counted over all 59: `js/jquery-3.6.3.min.js` (59), the
-off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` (59), the off-host and
-conditionally-loaded `ie7-js …/IE9.js` (59), `js/jquery/jquery.cookie.js` (11),
-`js/jquery/jquery.autopager-1.0.0.min.js` (11), `js/jquery/jquery-ui.min.js` (10),
-`js/jquery.touchSwipe.min.js` (1) and `film_roll_0.1.16/jquery.film_roll.min.js` (1).
+is kept. That is the whole remainder, **re-counted over all 99 on 2026-08-09**:
+`js/jquery-3.6.3.min.js` (99), the off-host `bandainamco-am.co.jp/assets/js/bnamFooter_pd_w.js` (99),
+the off-host and conditionally-loaded `ie7-js …/IE9.js` (99) — those three are on *every* capture,
+error shells included — then `js/jquery/jquery.autopager-1.0.0.min.js` (20),
+`js/jquery/jquery-ui.min.js` (19), `js/jquery/jquery.cookie.js` (13, and only ever on
+`score_list.php` and `rank_list.php`), `js/jquery.touchSwipe.min.js` (1) and
+`film_roll_0.1.16/jquery.film_roll.min.js` (1) — the last two only on `index.php`.
 
 | File | Covers | On disk |
 |---|---|---|
@@ -263,11 +268,14 @@ conditionally-loaded `ie7-js …/IE9.js` (59), `js/jquery/jquery.cookie.js` (11)
 | `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
 | `js/common.js` | Shared helpers, loaded by every content page | **no** |
 
-`logout.js` is loaded by 51 of the 59 captures. The eight without it: `index.php`, which inlines the
-identical `confirm('ひろばを出ますか？')` as an `onclick` instead; `other_faq.php`, which loads
-`other_faq.js` and nothing else from `js/corner/`; and the five error pages plus the logged-out page,
-which load no `js/corner/*` at all. (`campaign_top.php` is one of those five — the only capture of it
-is its bare-parameter error.)
+`logout.js` is loaded by **87 of the 99** captures. The **twelve** without it: `index.php`, which
+inlines the identical `confirm('ひろばを出ますか？')` as an `onclick` instead; `other_faq.php`, which
+loads `other_faq.js` and nothing else from `js/corner/`; `login_select.php`, captured 2026-08-09,
+which loads no `js/corner/*` because you are not inside the card session yet; and the **eight**
+error-shell captures plus the logged-out page, which load no `js/corner/*` at all.
+(`campaign_top.php` is one of the eight — the only capture of it is its bare-parameter error.)
+*Re-derived over the 99-page corpus on 2026-08-09; the previous figures were 51 of 59 and a
+list of eight, taken before the corpus grew.*
 
 ## Query parameters that matter
 

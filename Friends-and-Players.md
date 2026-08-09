@@ -158,7 +158,8 @@ An **open** profile shows almost the same markers the own my-page uses — **alm
 exception costs a parser the whole page. (The markers below were read from one captured other-player
 profile; `reference/hiroba-pages/other-player/` now holds **seven**, six of them added 2026-08-09.
 None of the seven players is followed by this account — the pages render a `friendFollowOn` form
-labelled フォローする — and three of them are open anyway, which is the point: the search finds
+labelled フォローする — and **four** of them are open anyway (recounted 2026-08-09: three of the six
+sampled off the ranking table, plus the earlier `p308` capture), which is the point: the search finds
 strangers, and an open profile is readable without any relationship. What a *followed* player's
 profile adds, if anything, is still unobserved.)
 

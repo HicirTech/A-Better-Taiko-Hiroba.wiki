@@ -35,7 +35,7 @@ deliberate user action, and it blocks the page while it runs.
 So `UpdatePlayer` is dead code that ships but has nothing behind it. This used to rest on a single
 live-session observation with no response body kept; that hedge is gone — the request was made and
 the response recorded. The supporting half was always solid: `UpdatePlayer(` does not occur in any of
-the 59 captured pages. Every ↻ on the site posts `update_score.php`: my-page's anchor is *named*
+the 99 captured pages. Every ↻ on the site posts `update_score.php`: my-page's anchor is *named*
 `UserUpdate` but is bound to `UpdateScore`, and the competition corner's `UpdateBattle` posts the
 same endpoint with a shorter timeout. Do not build a "refresh profile" action on the dead one.
 
@@ -117,7 +117,9 @@ column is our reading of it, which is not the site's words:
 
 Both `705` and `901` are **JS-only**: no server response carrying either has ever been captured, from
 this endpoint or any other. Across every executed write on this wiki the only non-zero results ever
-seen are **three numbers, at two endpoints, in four incidents**
+seen are **four numbers, at three endpoints, in five incidents** — `600` and `25` at the settings
+endpoint, `1` at the title and rename endpoints, and `5` at `mode=titleparts`, the last added
+2026-08-09 and missing from an earlier version of this tally
 ([Writing data](Writing-Data#result-codes-are-per-endpoint)):
 
 | `result` | Endpoint | What produced it |

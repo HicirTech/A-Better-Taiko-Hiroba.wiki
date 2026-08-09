@@ -6,11 +6,15 @@ marked as out of scope for now.
 
 ## This corner is live
 
-Not under construction, and this is the best-evidenced claim on the page. All 52 captured logged-in
-content pages carry the same footer, and every one of them carries both of these. The count
-re-derives: 59 captures, minus **five** error captures (`campaign-top`, `dan-detail-16`,
-`dan-detail-19-nonexistent`, `dan-detail-noparam`, `rank-list-noparam`), minus the logged-out capture,
-minus the FAQ, leaves 52 — and those seven are exactly the pages carrying neither button.
+Not under construction, and this is the best-evidenced claim on the page. All **88** captured
+logged-in content pages carry the same footer, and every one of them carries both of these. The count
+re-derives over the 99-page corpus (*recounted 2026-08-09*): 99 captures, minus the **eight** error
+captures (`campaign-top`, `dan-detail-16`, `dan-detail-19-nonexistent`, `dan-detail-noparam`,
+`rank-list-noparam`, `rank-detail-1521-lvl1-pref48`, `rank-detail-1521-lvl5-nochart` and the
+private-profile refusal under `other-player/`), minus the logged-out capture, minus the FAQ, minus
+`login_select.php` — which is before the card session and has no footer — leaves 88, and those
+eleven are exactly the pages carrying neither button. (The earlier figures, 52 of 59 minus five error
+captures, were taken before the corpus grew.)
 
 - a real button in the フレンド menu (`div#friendmenu`, headed `obi_friend_640.png`),
   `<a href="compe_top.php">`, whose label
@@ -185,7 +189,7 @@ Six details worth carrying:
   holding it has three), `#cannnotAcceptFlg` (accept one). `#existValidCompeCancel` gates the cancel
   application. Match them exactly, the way [`challengecansel`](#the-hub--compe_topphp) has to be
   matched. **Not one of the six occurs in any capture**, because the pages that host them are not on
-  disk: of `battle.js`'s nine plugins, the 59 captures bind exactly **two** —
+  disk: of `battle.js`'s nine plugins, the 99 captures bind exactly **two** —
   `festivalEntryLabelClick` on `compe_list.php` and `challengeCancel` on `compe_top.php`. What the
   gate flags carry, and when the server sets them, is unknown. *Site JS.*
 

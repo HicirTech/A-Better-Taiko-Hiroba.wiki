@@ -105,7 +105,7 @@ three 2026-08-09 captures were not recounted for this.
   `<span>`. A generic "div containing an img and a span" scan picks it up as if it were a count
   block. Read counts by their class, never by shape.
 
-  **It has now been seen populated.** *Captured 2026-08-09*: on all **four** of the capture account's
+  **It has now been seen populated.** *Captured 2026-08-09*: on all **five** of the capture account's
   detail pages it reads `---位`, played or not, cleared or not — and on another player's page it
   reads **`16位`**, beside their 1014560点 and `crown_large_3`. So the span is a ranking position, and
   `---位` is its empty form rather than a fixed string. The backing image is
@@ -136,10 +136,13 @@ rank_detail.php?rank=3&song_no=<S>&level=<L>&taiko_no=<T>&area=0&genre=<G>
 
 on **every** capture, including the not-played one. So a detail page read without knowing what was
 requested still says which chart it is, and a response can be checked against the request. Verified
-on all three captures.
+on all five of the capture account's captures.
 
 The difficulty is stated a second time, inside `.scoreDetailStatus`: `img.level` →
-`level_icon_<L>_640.png`, again on all three captures. All three are level 4, so on this page the
+`level_icon_<L>_640.png`, again on every capture. **Levels 3, 4 and 5 are all represented** on the
+capture account's five detail pages (`1209` at level 3, `1370`/`1178`/`1515` at level 4, `1465` at
+level 5) — an earlier version of this line said "all three are level 4", which was true of the three
+captures that existed before 2026-08-09 and is not true now. So on this page the
 icon number has only ever been seen agreeing with `level=4`; that the number *is* the level comes
 from the same family on the [dan board](Reading-Dan-and-Rankings), where 五級's charts are
 `level_icon_2` and an ura chart is `level_icon_5`. Useful as a cross-check on the `#menu` link,
@@ -234,13 +237,13 @@ captures cannot separate that from "sections need a clear".
 ### Logged out
 
 A logged-out request returns the login page. The reliable marker is **`form#login_form`** — the form
-that submits to `login_process.php`. Of the 59 captured pages on disk, exactly one — the logged-out
+that submits to `login_process.php`. Of the 99 captured pages on disk, exactly one — the logged-out
 one — carries it, and that is what `parsePage` in `hiroba-dom-parser/parser.ts` tests.
 
 An earlier version of this page described a `looksLikeLoginPage` helper comparing content markers
 `songNameTitleScore` / `mydon_area` / `total_score` against `login.php` / バンダイナムコID /
 パスワード. **None of that is real.** No such helper exists in the repo; `mydon_area` and
-`total_score` occur zero times on all three detail captures; パスワード occurs zero times in
+`total_score` occur zero times on all five of the capture account's detail captures; パスワード occurs zero times in
 `logged-out.html`. Do not write a detector to that shape.
 
 One caveat, and it is honest rather than alarming: `logged-out.html` is what **`mypage_top.php`**
@@ -262,7 +265,8 @@ that is not shaped like anything else. The shape — re-confirmed 2026-08-09:
 **Detect on the shell, never on the message.** Those three bullets are the detector:
 `<h1>エラー</h1>` + the bare table + no `#login_form`. The message inside is for the *explanation*,
 not the test. **Four** bodies are known — `パラメータが不正です。`,
-`指定されたページは存在しません。`, `リクエストされたページは存在しません。` (which the site returns
+`指定されたページは存在しません。`, `リクエストされたページは存在しません` (**no trailing `。` on this one** — the site's
+other two messages carry one and this one does not) (which the site returns
 when it refuses a request outright, not when a page is missing) and, since 2026-08-09,
 `※プロフィール非公開のため閲覧できません`, which is what
 `score_detail.php?taiko_no=<a player with a closed profile>` answers
@@ -272,7 +276,7 @@ fifth one the site adds and report a missing marker instead of an error page.
 
 **And do not tell them apart by size or by status.** All of them are HTTP **200**, and the two
 2.2–2.3 KB shells differ by a couple of dozen bytes — close enough that a length test would be a coin
-flip, and the per-response GTM `nonce` moves the length anyway. Match on the message.
+flip, and the per-response GTM `nonce` moves the length anyway. Read the message *after* the shell has identified it — see above; the shell is the test.
 
 The consequence of missing it: every parser downstream then reports a **missing marker** for
 whatever it asked for, which is true but useless — the real cause is the request, not the markup.

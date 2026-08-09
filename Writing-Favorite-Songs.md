@@ -22,7 +22,7 @@ nothing about which feature you are on, and neither does the form's `action`, wh
 the picker's navigation rather than the save.
 
 Tell them apart by URL. `#bsf` is a secondary tell but not a sufficient one: *captured*, `id="bsf"`
-occurs in exactly one page of the 59, `portal_favorite_song_select.php`, so its **presence** does
+occurs in exactly one page of the 99, `portal_favorite_song_select.php`, so its **presence** does
 identify the 大好きな曲 editor — but its **absence** does not distinguish the folder editor from my
 page, since neither has it.
 

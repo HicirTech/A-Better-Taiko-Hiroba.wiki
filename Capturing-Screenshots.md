@@ -60,6 +60,16 @@ do not assume the substitution counter caught it.
 Titles, dan, song names, scores and counts are left as they are — they are play data, and the
 pictures are about showing what the fields look like.
 
+**This applies to the screenshots and *not* to the saved pages, which is a gap worth knowing about.**
+*Found 2026-08-09.* `save-page.mjs`, which writes the HTML captures under
+`reference/hiroba-pages/`, substitutes the **taiko number** and **`_tckt`** (the files carry
+`SELF_TAIKO_NO_REDACTED` and `TCKT_REDACTED` placeholders where those were) — but it does **not**
+apply the other two rules above. `login-select.html` therefore holds a real **card access code** and
+a real **nickname** in plain text. Those captures never go to GitHub, so nothing has leaked; the
+point is that "the toolkit redacts three fields" is true of `redaction.mjs` in the shoot path and
+**not** of the save path, and the field the two paths disagree about is the credential-grade one.
+Do not treat a saved page as redacted. The capture README carries the same warning beside the file.
+
 ## Redoing one
 
 The images come from a toolkit that drives a **separate, logged-in browser over the DevTools

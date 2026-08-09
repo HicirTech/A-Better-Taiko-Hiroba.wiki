@@ -70,8 +70,10 @@ Two details in that snippet are easy to get wrong:
 
 1. **The `rewardgeticon` badge** (`icon_clear_640.png`). Present on every owned row of every
    catalogue that has rows — `reward_top.php` is a menu and has none — and absent from every locked
-   row. **This is the only discriminator that works
-   everywhere.**
+   row. **It is the only discriminator that works on every catalogue where a locked row has ever been
+   seen — which is two of the five.** On song, tone and ura every row on this account is owned, so
+   there the badge has only ever been seen *present*, and "absent ⇒ locked" is untested rather than
+   verified. Same for the title-parts tab (3/3 owned).
 2. **The `rewardicon` src carrying `cos=<id>`** — costumes only, and only when owned. A locked
    costume's icon is the generic `cos_icon_non_640.png` silhouette, so a locked costume can be
    listed by name but not by id.
@@ -85,7 +87,7 @@ Two details in that snippet are easy to get wrong:
 
 | Catalogue | Rows | Owned | Locked | Row `<li>` | Icon class | Item id in the markup |
 |---|---|---|---|---|---|---|
-| `reward_kisekae.php?type=1` | 45 | 35 | 10 | `li.clearfix` | `rewardicon` | `cos=<id>` when owned |
+| `reward_kisekae.php` **bare** (= the きぐるみ tab; `?type=1` was never requested) | 45 | 35 | 10 | `li.clearfix` | `rewardicon` | `cos=<id>` when owned |
 | `reward_title.php` | **987** | **233** | **754** | `li.clearfix` | `rewardtitleicon` | none |
 | `reward_title.php?type=1` | 3 | 3 | 0 | `li.clearfix` | `rewardtitleicon` | none |
 | `reward_song.php` | 116 | 116 | 0 | bare `li` | `rewardicon` | none |
@@ -104,7 +106,7 @@ tab. A parser that selects `.rewardicon` across all six catalogues silently retu
 titles and parts.
 
 **It is not the largest page on disk.** `reward_title.php` is 404,440 bytes captured;
-`score-list-genre6.html` is 594,517 ([score list](Reading-Score-List)), the largest of the 59
+`score-list-genre6.html` is 594,498 ([score list](Reading-Score-List)), the largest of the 99
 captures. It is still the largest of the reward pages by a wide margin — the next is
 `reward_song.php` at 49,971 — so the caching advice below stands.
 
@@ -178,7 +180,7 @@ attribute — and the `src` is the same constant on every row of the page. So:
 **This changes what "validate against the reward page" means, and it is verified on the captures.**
 For slot 1:
 
-- `reward_kisekae.php?type=1` shows **35** owned ids.
+- `reward_kisekae.php` **bare** — the きぐるみ tab, slot 1 — shows **35** owned ids.
 - The My Don picker's slot-1 grid (`mypage_kisekae.php`, `<a name="<id>">` +
   `srctmp="…cos=<id>&type=1"`) offers **38**.
 - The reward page's 35 are a **strict subset**. The three extra — ids `4`, `14`, `7` — are the

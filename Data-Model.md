@@ -322,17 +322,23 @@ achieved value — and this page used to describe the dan record in those terms.
 do not fit that shape**, and no nullable field rescues it.
 
 `dan_detail.php` serves conditions in **two** shapes. The ordinary one is a single threshold for the
-whole course (`.odai_total_song_wrap` → `.odai_total_song_border`, two spans, plus
-`.odai_total_song_result`). The second gives **one threshold per song, three to a condition, each
+whole course (`.odai_total_song_wrap` → `.odai_total_song_border`, **three** spans — name, a
+whitespace spacer, threshold — plus `.odai_total_song_result`). *Corrected 2026-08-09: this said
+"two spans", which is the trap [dan and rankings](Reading-Dan-and-Rankings) warns about — a reader
+taking `span:nth-of-type(2)` for the threshold gets two space characters. Recounted on all four dan
+captures.* The second gives **one threshold per song, three to a condition, each
 with its own achieved value**: `.odai_song_wrap` → `.odai_song_border_name` and **three**
 `.odai_song_border_border`, each holding a threshold span and an achieved span.
 [Dan and rankings](Reading-Dan-and-Rankings) has the markup.
 
-*Captured*, counted on the three dan detail pages on disk: `dan=1` and `dan=9` carry the whole-course
+*Captured*, counted on the **four** dan detail pages on disk: `dan=1` and `dan=9` carry the whole-course
 shape only (four and eight `.odai_total_song_wrap`, zero `.odai_song_wrap`). **`dan=15` — 十段 —
 carries both at once**: four `.odai_total_song_wrap` *and* four `.odai_song_wrap` with twelve
 `.odai_song_border_border` cells between them. 魂ゲージ and 不可 are whole-course there; 可 and 連打数
-are per song. The HTML comment `<!-- 3曲通じての場合-->` precedes **both** shapes and does not
+are per song. **And it is not only 十段** — *recounted 2026-08-09 against the fourth capture*,
+`dan=14` (九段) mixes them too: six `.odai_total_song_wrap` beside two `.odai_song_wrap`. So the
+mixed layout is not one dan's peculiarity, which is what this paragraph implied when only three
+captures existed; two of the four have it. The HTML comment `<!-- 3曲通じての場合-->` precedes **both** shapes and does not
 discriminate.
 
 So a dan condition is **not reliably one (threshold, achieved) pair**, and one page can hold both

@@ -84,7 +84,9 @@ and the difference matters when you build a body by hand.
 2. **It enables `select_double_song_disp`** with `prop('disabled', false)` on load. The site's own
    help text says the 双打 setting cannot be changed while you are in a 大会 or 挑戦状 containing
    双打 songs, so the server presumably ships the control disabled in that state — *inferred, not
-   observed*; the captured page carries no `disabled` attribute anywhere.
+   observed*; the captured page carries no `disabled` **attribute** in its markup. (Grepping the file
+   for the word finds 16 hits; every one is a `prop('disabled', …)` call inside the inline script,
+   not an attribute on an element. Check the markup, not the byte count.)
 3. **It syncs `#double_song_hidden`** — and only that one. On every change of
    `select_double_song_disp` it copies the value into the hidden `double_song_disp`. That single
    assignment turns out to be load-bearing: `double_song_disp` is the one pair of the four whose

@@ -87,7 +87,7 @@ someone else's `user_profile.php`.
 An earlier version said `#renameForm` / `#renameFormArea` were on those two edit pages as well.
 The *strings* are — twice each, inside the inline script that wires the dialog up
 (`$( '#dialog' ).find( '#renameFormArea > form' )`, `$( '#renameForm' ).submit()`). The
-**elements** are not: across all 59 captures only the three `mypage_top.php` pages carry a tag with
+**elements** are not: across all 99 captures only the three `mypage_top.php` pages carry a tag with
 either id. So a DOM query for `#renameForm` really does single out my page today, while a text grep
 for it does not — which is exactly the kind of difference that makes a marker look reliable in one
 tool and useless in another. Do not lean on it: it is one page's dialog markup, not a documented
@@ -229,9 +229,14 @@ a single `played` row. That second account's evidence is partial (2 of 8 genres 
 
 So the rank buckets count charts that are **ranked**, the crown counts count charts that are
 **crowned**, and a chart can be the first without being the second. Rank 0 and rank 1 never appear
-on the panel — there is no `best_rank_score_0` or `_1` element.
+on the panel — there is no `best_rank_score_0` or `_1` element. *Recounted 2026-08-09 over every
+panel on disk*: all **six** panel-bearing captures — this account's three and three other players' —
+emit exactly `best_rank_score_2` … `_8`, seven buckets, never a `_0` or `_1`. Four accounts is the
+sample, not a guarantee.
 
-One caution when reading another player: on the single captured `user_profile.php` the silver
+One caution when reading another player: on **all three** captured `user_profile.php` pages that
+carry a panel (seven are on disk; *recounted 2026-08-09*, this used to say "the single captured"
+one) the silver
 element's class is `silver_crown_coun`, truncated, while `gold_crown_count` and
 `donderful_crown_count` are spelled in full. My-page captures spell all three in full. Other
 players are covered on [friends and players](Friends-and-Players); the point here is that the
