@@ -20,7 +20,7 @@ deliberate user action, and it blocks the page while it runs.
 
 | Plugin | POSTs | Body | Timeout | Bound where |
 |---|---|---|---|---|
-| `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, the costume page, the two favourite editors and every reward catalogue; `a[id="ScoreUpdate"]` on the score list and score detail pages — 23 bindings across the captures of this account |
+| `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, the costume page, the two favourite editors and every reward catalogue; `a[id="ScoreUpdate"]` on the score list and score detail pages — **27** bindings across the captures of this account (13 `UserUpdate` + 14 `ScoreUpdate`, one per page over 27 pages; *recounted 2026-08-09*, it said 23 before the corpus grew) |
 | `UpdatePlayer` | `ajax/update_player.php` — **does not exist** (executed: Apache 404) | `_tckt` | 3 s | nowhere — no capture calls it |
 | `UpdateBattle` | `ajax/update_score.php` — the same endpoint | `_tckt` | 3 s | `a[id="BattleUpdate"]` on `compe_top.php` — **confirmed in the capture**, which both renders the anchor and binds `$( '#renew' ).find( 'a[id="BattleUpdate"]' ).UpdateBattle();` |
 

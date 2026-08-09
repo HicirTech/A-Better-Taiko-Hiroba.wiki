@@ -143,7 +143,9 @@ The difficulty is stated a second time, inside `.scoreDetailStatus`: `img.level`
 capture account's five detail pages (`1209` at level 3, `1370`/`1178`/`1515` at level 4, `1465` at
 level 5) — an earlier version of this line said "all three are level 4", which was true of the three
 captures that existed before 2026-08-09 and is not true now. So on this page the
-icon number has only ever been seen agreeing with `level=4`; that the number *is* the level comes
+icon number has been seen agreeing with `level=3`, `4` **and** `5` (*recounted 2026-08-09*; this
+sentence used to say "only ever ... `level=4`", three lines after the table that disproves it), so it
+tracks the requested level. That the number *is* the level also comes
 from the same family on the [dan board](Reading-Dan-and-Rankings), where 五級's charts are
 `level_icon_2` and an ura chart is `level_icon_5`. Useful as a cross-check on the `#menu` link,
 not as an independent source.
@@ -170,8 +172,10 @@ a parser written to the old row produces a value the model will not take.
 literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a5` shows 4.0, `a25`
 shows 2.5, `a35` shows 3.5, `a10` shows 1.0, and `a11`–`a19` show 1.1–1.9. `a1` is a shuriken
 (ドロン), `a2` a left-right double arrow (あべこべ), `a6` **one** question mark (きまぐれ) and `a7`
-**two** (でたらめ). Only four of the nineteen have ever been seen in a captured page: `a3`, `a12`,
-`a18`, `a19`. The rest on the icon art alone.
+**two** (でたらめ). *Recounted over all 99 captures on 2026-08-09*, **nine** of the nineteen have been
+seen in a captured page — `a3` (39) · `a18` (11) · `a12` (3) · `a16` (3) · `a25` (3) · `a19` (2) ·
+`a14` (1) · `a15` (1) · `a17` (1) — where this line used to name four. The other ten rest on the icon
+art alone.
 
 `ai-context/reference/option-icons/` holds exactly **19** `status_10_a*` files, which is the whole
 `a` family as far as anyone has looked. The claim that the family is *exhausted* comes from a probe

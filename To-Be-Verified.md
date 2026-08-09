@@ -210,10 +210,14 @@ affect other people.
   holds is the 19 icons themselves. The reader treats
   any non-blank image as on and deliberately keeps that cell out of the `status_10_` decoder.
   → [Reading: history](Reading-History)
-- **Whether `crown_01` ever appears on a recent row.** The other three crown images were matched to
-  states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
-  chart was played, so it should read as played. Never observed.
-  → [Reading: history](Reading-History)
+- **Whether `crown_04` ever appears on a recent row.** It is the donderful art, matched to
+  `crown_large_3` by pixel fill rather than by a served row; the capture account owns no donderful
+  crowns, so a donderful player's recent-plays page is what would settle it.
+  (**`crown_01` was settled 2026-08-09** and has left this list: two rows serve it — RAGING FIRE at
+  ura and Player's High at おに — both with 演奏回数 non-zero and `クリア 0回`, which makes
+  played-but-not-cleared a measurement rather than the elimination argument this entry used to rest
+  on. It was found by recounting the crowns over the pages the page-30 walk had added, not by anyone
+  re-reading the claim.) → [Reading: history](Reading-History)
 - **What a locked row looks like** in the song, tone and ura catalogues, and in the title-parts tab.
   Every row on all four is owned on the verified account — 116, 9 and 11 on the first three, 3 of 3
   parts — so nothing says what an unowned one renders. The **costume and title** catalogues' locked

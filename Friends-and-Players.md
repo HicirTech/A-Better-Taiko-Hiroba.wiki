@@ -249,7 +249,9 @@ score-detail links in the news block. Whether the server requires it is unknown;
 sends it. **Do not read it as "this is someone else's data"** — your own `history_mynews.php` emits
 the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
 
-There is also an undocumented **`div#news` block**: three rows, each linking
+There is also an undocumented **`div#news` block**: **up to** three rows — *recounted 2026-08-09*,
+three on three of the four open profiles and **one** on `user-profile-REDACTED-more.html`, so
+three is the maximum rather than the shape, and a reader must not index into it. Each row links
 `score_detail.php?song_no=N&level=L&taiko_no=<T>&other=1&mode=0` with the song title, difficulty and
 score in the sentence. That is structured, parseable score data about another player sitting on
 their profile — worth knowing both as a source and as something to be careful with.
@@ -258,8 +260,8 @@ their profile — worth knowing both as a source and as something to be careful 
 `li.newslist.clearfix` rows, each with `img.newsli.icon` (the My Don) and `span.newsli.text` (the
 sentence, wrapping the link) — the same class structure `history_mynews.php` uses for its ten rows.
 Only the inline `style` attributes differ, and inline styles are not selectors. So one reader serves
-both, and the thirteen `newsli icon` My Don images in the whole corpus are exactly these two blocks'
-rows (10 + 3). What differs is whose card the `taiko_no` names — which is why `other=1` cannot be
+both, and the **twenty** `newsli icon` My Don images (*recounted 2026-08-09*: ten on `history_mynews.php` and ten across the four open other-player profiles — it said thirteen when only one such profile was on disk) in the whole corpus are exactly these two blocks'
+rows (10 on my news feed, plus 3 + 3 + 3 + 1 across the four open profiles). What differs is whose card the `taiko_no` names — which is why `other=1` cannot be
 read as an ownership flag.
 
 Two bits of malformed markup here, absent from my page: a doubled quote in the 段位道場 link

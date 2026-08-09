@@ -122,7 +122,7 @@ Per row (`div.scoreUser`):
 |---|---|
 | Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
 | Genre | *also* `div.contentBox.songLisrArea<genre>`, the div that wraps the title block inside the row — see below |
-| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the fifteen rows here. The family reaches lower: `icon_course02_1_640` is served on `rank_detail.php` for a level-1 chart (`rank-detail-1515-lvl1-japan.html`). `_2` and `_3` are unobserved anywhere |
+| Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png` — only `4` and `5` occur in the fifteen rows here. The family reaches lower: *recounted 2026-08-09*, **the whole 1–5 family is now on disk**, all of the lower three on `rank_detail.php`: `_1` on five captures, `_2` on four (e.g. `rank-detail-1519-lvl2-pref47.html`), `_3` on one (`rank-detail-1521-lvl3-pref47.html`). This line used to say `_2` and `_3` were unobserved anywhere |
 | Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
 | Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`. Every one of the 15 captured rows carries it; whether it is absent on a played-but-unranked chart is **unobserved here**, the same gap [score detail](Reading-Score-Detail) records |
 | High score | `div.scoreScore` — `950180点`, no thousands separator |
@@ -153,7 +153,7 @@ middle**:
 
 | Image | This page | Compare `crown_large_<N>` | Footing |
 |---|---|---|---|
-| `crown_01_640.png` | no crown | `crown_large_0` — no crown | **never observed** — inferred by elimination |
+| `crown_01_640.png` | no crown — **played, not cleared** | `crown_large_0` — no crown | **observed 2026-08-09**, twice, both with `クリア 0回` |
 | `crown_02_640.png` | **gold** | `crown_large_1` — silver | verified against captured pages |
 | `crown_03_640.png` | **silver** | `crown_large_2` — gold | verified against captured pages |
 | `crown_04_640.png` | donderful | `crown_large_3` — donderful | **never observed** — icon art only |
@@ -184,16 +184,29 @@ of *this* page taken weeks apart: song 1061 level 5 reads `crown_03` at `929400�
 `crown_02` at `950180点` in August — the same chart upgrading silver → gold, in the direction the
 table says.
 
-**`crown_01` and `crown_04` have never appeared in captured markup.** `crown_04` rests on icon art:
+**`crown_01` is now served; `crown_04` still is not.** *Found 2026-08-09 by re-deriving over the
+widened corpus* — the recent feed was walked to page 30 that day and nobody recounted the crowns
+afterwards. Two of the 60 captured rows carry `crown_01_640.png`, both at position 1 of their page:
+
+| Page | Song | Level | Rank | Score | 演奏回数 | クリア |
+|---|---|---|---|---|---|---|
+| `history-recent-page6.html` | RAGING FIRE | 5 (ura) | `best_score_rank_3` | 695310点 | 5回 | **0回** |
+| `history-recent-page30.html` | Player's High | 4 | `best_score_rank_4` | 705840点 | 1回 | **0回** |
+
+Both were played and neither was cleared, so **`crown_01` = played-but-not-cleared is measured, not
+inferred by elimination** — and the row still carries a `best_score_rank`, which matches the score
+list's `crown_button_played_<2..5>`. The distribution over all 60 rows is `crown_03` 40, `crown_02`
+18, `crown_01` 2, `crown_04` 0.
+
+`crown_04` rests on icon art:
 the fill of `crown_04` matches `crown_large_3` — which is itself now **served**, on another player's
 donderful chart ([score detail](Reading-Score-Detail)), so the thing it is being matched *against* is
 no longer an icon file either. That firms one end of the comparison and leaves the other where it
 was: no recent-plays row has ever carried `crown_04`. Average non-black/non-white RGB was compared
 pixel-wise for the middle pair (`crown_02` (218,190,58) against `crown_large_2` (227,198,58);
 `crown_03` (164,196,196) against `crown_large_1` (171,205,205)) — see
-`ai-context/reference/crown-icons/`. `crown_01` rests on nothing but elimination: it is the only
-number left, and the icon is the empty crown. Capturing a row for a played-but-uncleared chart would
-settle `crown_01`, and a donderful player's recent-plays page would settle `crown_04`.
+`ai-context/reference/crown-icons/`. `crown_01` no longer rests on elimination — see the two rows above. A donderful player's
+recent-plays page would settle `crown_04`, which is now the only unobserved one of the four.
 
 A parser that reuses the detail numbering here reports every clear as a full combo and back,
 silently, which is why this is worth six cross-checks.
@@ -218,8 +231,10 @@ and keep it out of the `status_10_` decoder.
 **What the サポート譜面 cell holds when the option is *on* has never been seen.** In all fifteen
 captured rows it is `blank_640.gif`, and ランダム / あべこべ / ドロン are `&nbsp;` in every one of
 them — so the "image when on" half of the rule above is untested for those three too, and rests on
-the cells' own HTML comments. Only 速度 has ever been populated here, with `a3`, `a12`, `a18` and
-`a19`. Playing one chart with support on and capturing the row would settle the support cell;
+the cells' own HTML comments. Only 速度 has ever been populated here. *Recounted over all 99 captures
+on 2026-08-09*, **nine** distinct speed codes are served, not the four this line used to name:
+`a3` (39) · `a18` (11) · `a12` (3) · `a16` (3) · `a25` (3) · `a19` (2) · `a14` (1) · `a15` (1) ·
+`a17` (1). Playing one chart with support on and capturing the row would settle the support cell;
 nothing on disk can.
 
 ### What the page does not carry
@@ -298,7 +313,10 @@ gap, on top of the two already on disk.
 - **Every page fetched — 1, 2, 3…10, and 30 — returned exactly five rows** and a live
   `<a href="history_recent_score.php?page=N+1" rel="next">もっと見る</a>`.
 - Page 30's five rows are ordinary played charts and its pager links `page=31`.
-- Pages run **26.8–27.5 KB** each, so a walk costs roughly **27 KB and one request per five charts**.
+- Pages run **28,159–28,519 bytes** each — 27.5–27.9 KiB, or 28.2–28.5 KB — so a walk costs roughly
+  **28 KB and one request per five charts**. (*Recomputed 2026-08-09*: this said "26.8–27.5 KB",
+  which no capture matches under either convention; `reference/exploration-2026-08-09-batchA.md`
+  carries the same wrong figure.)
 
 So the feed reaches **at least 150 charts** and does not end at 30. **It was not shown to end
 anywhere** — the walk was stopped at page 30 by a hard cap set before it started, not because
@@ -330,7 +348,8 @@ genre sweep, and one that has missed five is enormously cheaper.
 
 ## Still open
 
-- What `crown_01` and `crown_04` look like in a served row.
+- What `crown_04` looks like in a served row. (`crown_01` was **settled 2026-08-09** — two rows,
+  both played with `クリア 0回`; see above.)
 - What the サポート譜面 cell holds when the option is on.
 - Where `history_recent_score.php` ends. It was walked to page 30 — 150 charts, still five rows and
   still a live `rel="next"` — and stopped there deliberately. What the last page looks like, and

@@ -216,8 +216,8 @@ The asymmetries are facts about the pages, spelling included — the model keeps
 every parser translates its page's names. A merge that ignores `played` silently loses exactly the
 state a "what have I touched but not cleared" view needs.
 
-**Two of those thirteen mappings have never appeared in served markup** — down from four on
-2026-08-09 — and the model should not be read as certain where the evidence is not.
+**One of those thirteen mappings has never appeared in served markup** — down from four, then two,
+over 2026-08-09 — and the model should not be read as certain where the evidence is not.
 
 Captured, and cross-checked on six charts across pages — including one chart read at all three
 fidelities inside a quarter of an hour: `crown_02` = gold and `crown_03` = silver on the recent page,
@@ -236,9 +236,10 @@ and `crown_large_1` = silver and `crown_large_2` = gold on the detail page.
 
 Still never served, in any capture:
 
-- `crown_01` and `crown_04` on the recent page — `crown_04` rests on icon art matching
-  `crown_large_3` (which is at least now a served image rather than only an icon file), `crown_01` on
-  elimination alone ([Reading: history](Reading-History) shows the working).
+- `crown_04` on the recent page — it rests on icon art matching `crown_large_3` (which is at least
+  now a served image rather than only an icon file). **`crown_01` came off this list on 2026-08-09**:
+  two recent-play rows serve it, both with `クリア 0回`, so played-but-not-cleared is measured
+  ([Reading: history](Reading-History) shows the working).
 
 The vocabulary accepts both; nothing has confirmed them.
 

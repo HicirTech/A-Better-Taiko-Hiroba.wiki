@@ -332,7 +332,7 @@ what this page used to claim:
 | Control | Options |
 |---|---|
 | `<select name="kana">` | 50: `0` よみがな選択, `1`–`46` あ…ん, `97` 英語, `98` 数字, `99` 記号 |
-| `<select name="exhibitors">` | 19: `0` ジャンル選択, `1` 段位道場, `2` アイドルマスターコラボ, `3` 太鼓の達人Ｖバージョンコラボ (no space in the markup), `4` 東方Projectコラボ, then the 称号パーツガシャ sets and `15` その他 — the ids are **not in menu order** (`…10, 16, 17, 18, 11, 12, 13, 14, 15`) |
+| `<select name="exhibitors">` | 19: `0` ジャンル選択, `1` 段位道場, `2` アイドルマスターコラボ, `3` 太鼓の達人 Ｖバージョンコラボ (**with** a space before the Ｖ — *re-read off `title-parts-edit.html` 2026-08-09*; this used to say "no space in the markup", which is the opposite of what the option contains), `4` 東方Projectコラボ, then the 称号パーツガシャ sets and `15` その他 — the ids are **not in menu order** (`…10, 16, 17, 18, 11, 12, 13, 14, 15`) |
 
 Three tabs switch between them: `li[href="#part_all"]` 全て表示, `li[href="#part_kana"]`
 よみがな検索, `li[href="#part_exhibitors"]` ジャンル検索.

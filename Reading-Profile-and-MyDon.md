@@ -75,10 +75,14 @@ Two things to correct against the older notes:
 
 **Verified across the captures.** The block is byte-identical — same markup, same numbers — on
 `profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html` and `index.html`: the same
-3,033 characters in all four, and byte-identical by checksum. `other-player/user-profile-p308.html` carries the block too, with that
-player's numbers. So a "am I on my page?" check written as *`#mydon_area` exists*, or as *the
-nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_top.php` and
-someone else's `user_profile.php`.
+3,033 characters in all four, and byte-identical by checksum. All **seven** `other-player/`
+profiles carry the block too, with that player's numbers — **and so does `login-select.html`**, the
+card-select page captured 2026-08-09, whose card row wraps the taiko number and nickname in the same
+id. **Thirteen of the 99 captures carry `#mydon_area`** (*recounted 2026-08-09*; this section named
+four plus one). So a "am I on my page?" check written as *`#mydon_area` exists*, or as *the
+nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_top.php`,
+`login_select.php` and someone else's `user_profile.php` — and the card-select page is the worst of
+those to accept, because it is the one page where you are **not yet in a card session at all**.
 
 `div.favoriteSong` alone does not identify it either: `favorite-song-edit.html` and
 `favorite-folder-edit.html` each carry one.
