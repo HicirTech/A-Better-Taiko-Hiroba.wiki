@@ -163,7 +163,7 @@ Where the endpoints and their fields are declared. Nine files are saved under
 | `js/corner/battle.js` | Challenges and competitions — nine plugins, seven endpoints | yes |
 | `js/corner/score.js` | Score-page interactions | yes |
 | `js/corner/logout.js` | The ひろばを出る confirm | yes |
-| `js/corner/title_parts.js` | The title-parts composer. Loaded by `mypage_titleparts_edit_sp.php` | **no** |
+| `js/corner/title_parts.js` | The title-parts composer. Loaded by `mypage_titleparts_edit_sp.php` | yes |
 | `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
 | `js/common.js` | Shared helpers, loaded by every content page | **no** |
 

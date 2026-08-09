@@ -166,12 +166,19 @@ same markers the own my-page uses — **almost**, and the exception costs a pars
 A rank count of `0` is ordinary: the sampled player's `best_rank_score_2`, `_3` and `_4` all read
 `0` while `_7` and `_8` were in the hundreds.
 
-**The panel's crown counts do not equal the crown images on that player's score lists**, and the
-relationship is not known. The sampled player's panel says 67 / 910 / 303 (silver / gold /
-donderful) while their eight genre pages carry 80 / 1068 / 369; on the verified account the panel
-says 468 / 320 / 0 against 630 / 422 / 0. Slicing by level (おに only, おに+裏, excluding 裏) does not
-reconcile either pair. Until that is settled, treat the panel as its own figure rather than a total
-you can recompute. → [To be verified](To-Be-Verified)
+**The panel counts おに and 裏おに only** — levels 4 and 5 together, not the whole account. An earlier
+version of this paragraph said no level slice reconciled the numbers; that was wrong, and the reason
+is worth knowing: the comparison had been made by summing the eight genre pages, which double-counts
+the 195 songs that sit in more than one genre. De-duplicated by chart, the scope is not in doubt.
+The measurement, and the small residual that survives it, are on
+[profile and My Don](Reading-Profile-and-MyDon).
+
+The sampled player's panel says 67 / 910 / 303 (silver / gold / donderful) against 80 / 1068 / 369
+across all their levels — and their rank buckets sum to 1280, exactly equal to their crown total,
+because they have no played-but-uncleared charts at those levels. That equality is the panel's
+structure showing through: rank buckets count charts that carry a rank, crowns count charts that
+carry a crown, and the difference between the two is the charts played but not cleared that still
+earned one.
 - The My Don render, and their 大好きな曲 — **in different markup from my page's**, see below.
 - **No medal block** (`.token_name` is absent) — the seasonal medal is not exposed.
 - **No お気に入りの曲 folder at all** — the feature is not on this page.

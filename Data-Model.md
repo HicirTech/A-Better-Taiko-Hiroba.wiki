@@ -9,6 +9,20 @@ themselves.** Several pages fill the same entity at different fidelity, and one 
 several entities. Cutting the model per page would store the same score three ways and then need
 glue to reconcile them.
 
+**This page describes the model; it is not the model.** The shapes live in
+`packages/core/src/hiroba-models/`, and the parsers in `packages/core/src/hiroba-dom-parser/` were
+built from this page. So where the two disagree the disagreement is worth naming rather than
+smoothing over, and this page says which side is which — what the model holds today, and what the
+captured pages actually serve.
+
+## How to read a claim here
+
+Same ladder as [writing data](Writing-Data#how-to-read-a-claim-on-this-page), strongest first:
+**executed** request > **captured** page under `reference/hiroba-pages/` > **live-session** note >
+**site JS**. Site JS says what the site would *send*, never what the server *answers*. A claim about
+what the model holds is checkable a fifth way — by reading the source file named beside it — and
+that is a fact about our code, not about Hiroba.
+
 ## The entities
 
 ```
@@ -22,9 +36,10 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
 └─ Chart  (key: song_no × level, level 1–5)           ura is level 5 and shares the song's song_no
 ```
 
-- **Player** is keyed by taiko number. One Bandai Namco session can hold up to three players
-  ([Authentication and accounts](Authentication-and-Accounts)); everything below hangs off one
-  player and stays browsable offline.
+- **Player** is keyed by taiko number. One Bandai Namco session can hold several players
+  ([Authentication and accounts](Authentication-and-Accounts)). Every entity above carries its own
+  `taikoNo` rather than hanging off an implicit current player — see
+  [one player, and the others](#one-player-and-the-others) for what that does and does not buy.
 - **Profile** carries the player's two favourites as well, since my page is where both are displayed
   ([favourite songs](Writing-Favorite-Songs)). They are shaped differently because the page gives
   different things: `favoriteSong` is the one 大好きな曲 and is **nullable** — unset is an ordinary
@@ -45,8 +60,46 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
   ([Reading: dan and rankings](Reading-Dan-and-Rankings)). Its clear state — `none` plus the six
   combinations of 赤/金 tier × クリア/フルコン/ドンダフル achievement — comes from the **plate
   image**, not from HTML: the dan is read by matching the name's glyphs against measured
-  templates, the state from the stamp's structure. The current dan is derived as the highest
-  stamped plate and cross-checked against the my-page label.
+  templates, the state from the stamp's structure. What the record itself can hold is where the
+  model and the pages come apart — see [dan conditions](#where-the-model-breaks-dan-conditions).
+
+**Not on that tree, and it is not an oversight to leave unmarked: what the account *owns*.** The
+five reward catalogues are captured now and are the site's statement of what a write is allowed to
+set — owned titles, unlocked costumes, tones, hidden songs and hidden ura charts
+([rewards and unlocks](Reading-Rewards)). No entity above has anywhere to put it. That is a real
+cost rather than a tidy deferral, because [writing data](Writing-Data) requires that a title is
+owned and a costume unlocked **before** any POST, and the model cannot hold the answer to either
+question. See [named but not shaped](#named-but-not-shaped).
+
+## One player, and the others
+
+The old wording here was *everything below hangs off one player*. The evidence tree has since grown
+another player: `other-player/user-profile-p308.html` and two of that account's genre score lists.
+So the question is now worth answering rather than assumed away.
+
+**Structurally the model is already multi-player.** `Profile`, `Score`, `Costume` and `DanRecord`
+each carry a `taikoNo` field, so a second player's rows have somewhere to sit and would not collide
+with the first's. Nothing keys on "the current account".
+
+**Practically nothing reads another player yet, and that is deliberate.** Two things stand in the
+way, both captured:
+
+- **`user_profile.php` needs its own reader.** Its markup diverges from my page's in ways that make
+  the my-page parser refuse it outright. It renders the silver crown count as
+  `class="silver_crown_coun"` — **no final `t`**, while `gold_crown_count` and
+  `donderful_crown_count` beside it are spelled in full and my page spells all three in full — and
+  `parseProfilePage` selects `.${kind}_crown_count`, so it fails on a block that is plainly there.
+  Its 大好きな曲 is not my page's block either: zero `div.favoriteSong`, zero `<h2>`, no song number
+  anywhere, only a shared `ul#songList`. And there is no お気に入り folder and no medal at all.
+  Details on [friends and other players](Friends-and-Players).
+- **Score lists are readable across accounts already** — `score_list.php?taiko_no=T` — but the
+  detail link's query string reorders (`song_no & level & taiko_no & genre` instead of
+  `song_no & level & genre`), which is why that parser reads parameters by name.
+
+So: **nothing yet, on purpose.** Another player's data is other people's data
+([fetch safety](Fetch-Safety)), the reader does not exist, and the model does not need changing to
+gain one — it needs a `parseUserProfilePage` that does not assume my page's spelling. Recording it
+here so that the absence is a decision with a reason attached rather than a gap nobody noticed.
 
 ## Score: one entity, three viewports
 
@@ -54,7 +107,7 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
 |---|---|---|
 | List | `score_list.php?genre=N` | crown state, and the score rank where the chart carries one — the same image name holds both |
 | Detail | `score_detail.php?song_no=S&level=L` | everything: crown, rank, high score, hit counts, play options |
-| Recent | `history_recent_score.php` | everything the detail has, for the last 5 plays — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
+| Recent | `history_recent_score.php[?page=N]` | everything the detail has, five rows to a page — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
 
 Consequences the model must carry:
 
@@ -64,8 +117,9 @@ Consequences the model must carry:
   fills. A list reading knows the rank while knowing nothing about the high score or the counts;
   putting the rank in the record would make a knowable value unreachable.
 - Sync fills detail only where the incremental decision says the chart changed; recent plays are the
-  cheapest full-fidelity delta. Recency there is positional — the rows carry no timestamp; the only
-  dated feed Hiroba has is the titles-obtained tab ([Reading: history](Reading-History)).
+  cheapest full-fidelity delta, **and the delta is as deep as you are willing to page** — see below.
+  Recency there is positional — the rows carry no timestamp; the only dated feed Hiroba has is the
+  titles-obtained tab ([Reading: history](Reading-History)).
 - The recent page is also the only source for the サポート譜面 option, so the model carries it as
   unknown (`null`) wherever the source page cannot see it.
 - A recent row is a full record **without a key**: the page carries no song number anywhere, so the
@@ -73,6 +127,32 @@ Consequences the model must carry:
   `song_no`. The viewport that knows the most about a chart is the one that can least identify it.
 - Each score remembers which fidelity it holds and when it was last filled, or sync cannot know what
   to fetch next.
+
+### The recent page is not a five-row window
+
+An earlier version of this page called `history_recent_score.php` the last five plays, and shaped
+the sync bullet around a fixed window. **It paginates.** *Captured*: `history-recent-page2.html`
+holds a genuinely different five — no title in common with page 1, same markup, same five-row shape
+— and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`. How far back
+the walk goes is unmeasured ([to be verified](To-Be-Verified)).
+
+Five rows is the **page**, not the history. The sync consequence is a good one: a client that has
+been away can walk pages at full fidelity until it meets something it already knows, instead of
+falling back to eight genre lists.
+
+**But the model cannot say where a row came from.** `RecentPlay` carries title, genre, level, crown,
+rank and record, and no ordinal of any kind; `parseRecentPlaysPage(html)` is not told which page it
+was given; `scoreFromRecentPlay` produces a `Score` whose only time field is `fetchedAt`. So
+recency survives only as the order of one array, within one parse. **"The sixth-most-recent play" is
+currently inexpressible** — it is on page 2, and nothing the model stores distinguishes it from the
+first. Anything that wants an ordered play history across pages needs a position the model does not
+yet have, and the position has to come from the request (which page, which row), because the page
+itself carries no timestamp and no number.
+
+One more source worth naming so it is not mistaken for a fourth viewport: `history_mynews.php` rows
+link `score_detail.php?song_no=S&level=L&…`, so that tab knows **which** charts changed, with a key,
+without the catalogue — but its score sits inside a Japanese sentence. Treat it as a change cursor,
+not as a record source ([Reading: history](Reading-History)).
 
 ## Crown: one value, two marker families
 
@@ -88,15 +168,133 @@ The asymmetries are facts about the pages, spelling included — the model keeps
 every parser translates its page's names. A merge that ignores `played` silently loses exactly the
 state a "what have I touched but not cleared" view needs.
 
+Two of those twelve mappings rest on weaker footing than the rest, and the model should not be read
+as certain where the evidence is not. `crown_02` = gold and `crown_03` = silver are **captured**,
+cross-checked on six charts across pages — including one chart read at all three fidelities inside a
+quarter of an hour. `crown_01` and `crown_04` have **never appeared in served markup**: `crown_04`
+rests on icon art matching `crown_large_3`, and `crown_01` on elimination alone
+([Reading: history](Reading-History) shows the working). The vocabulary accepts them; nothing has
+confirmed them.
+
+## Where the model breaks: dan conditions
+
+The model holds `DanCondition { name, requirement, achieved }` — one name, one threshold, one
+achieved value — and this page used to describe the dan record in those terms. **The captured pages
+do not fit that shape**, and no nullable field rescues it.
+
+`dan_detail.php` serves conditions in **two** shapes. The ordinary one is a single threshold for the
+whole course (`.odai_total_song_wrap` → `.odai_total_song_border`, two spans, plus
+`.odai_total_song_result`). The second gives **one threshold per song, three to a condition, each
+with its own achieved value**: `.odai_song_wrap` → `.odai_song_border_name` and **three**
+`.odai_song_border_border`, each holding a threshold span and an achieved span.
+[Dan and rankings](Reading-Dan-and-Rankings) has the markup.
+
+*Captured*, counted on the three dan detail pages on disk: `dan=1` and `dan=9` carry the whole-course
+shape only (four and eight `.odai_total_song_wrap`, zero `.odai_song_wrap`). **`dan=15` — 十段 —
+carries both at once**: four `.odai_total_song_wrap` *and* four `.odai_song_wrap` with twelve
+`.odai_song_border_border` cells between them. 魂ゲージ and 不可 are whole-course there; 可 and 連打数
+are per song. The HTML comment `<!-- 3曲通じての場合-->` precedes **both** shapes and does not
+discriminate.
+
+So a dan condition is **not reliably one (threshold, achieved) pair**, and one page can hold both
+kinds. This is a model break rather than a missing optional: the fix is a condition that is either
+whole-course or per-song, three-wide, not a `DanCondition` with extra nullable columns bolted on.
+Both condition blocks on the page — the best attempt's and the per-condition bests' — are
+class-identical and are told apart only by document order and the banner image above each, so
+whatever shape replaces `DanCondition` has to serve both lists.
+
+A smaller disagreement in the same place, and it is the same kind: **`DanSongResult` holds five
+counts and the page serves six.** *Captured*: each 課題曲 row carries `.good_cnt`, `.pound_cnt`,
+`.ok_cnt`, `.combo_cnt`, `.ng_cnt` **and `.hit_cnt`** — three of each on `dan-detail-9.html`, one
+per song. `.hit_cnt` is 叩けた数, which is also the sixth of the page's `txt_score_001..006` totals
+and appears independently as a condition *name* on 五級. The model has good, ok, bad, drumroll and
+maxCombo, and nowhere to put 叩けた数.
+
+**A dan's 課題曲 carries no `song_no`.** *Captured*: the string `song_no` does not occur once on
+`dan-detail-1.html`, `dan-detail-9.html` or `dan-detail-15.html` — no link, no id, no data
+attribute, only the title. The model is already right about this (`DanSongResult` holds a title and
+no key), but the consequence has never been written down here: **joining a 課題曲 to the catalogue
+runs straight into the ambiguous-title problem**, the same one the recent-plays page has — ten
+titles are carried by more than one song number ([Reading: history](Reading-History)). The dan page
+does give a genre class and a level icon per song, which is the same narrowing signal the recent
+page has, and which rescued one collision in ten there. Anything resolving a 課題曲 must be prepared
+to decline.
+
+### The label cross-check does not exist
+
+This page said the current dan is derived as the highest stamped plate **and cross-checked against
+the my-page label**. The first half is true: `highestPassedDan` takes a map of plate states and
+returns the highest one not `none`, null when nothing is passed. The second half is not. That
+function takes plate states and nothing else, and `readDanLabel` — which is written, exported and
+tested — **has no caller anywhere outside its own tests.**
+
+So the label reader is built and unused, and the cross-check is an intention recorded in a doc
+comment, not a mechanism. Reading the label is one request where reading the board is nineteen, so
+it is worth wiring up; until something does, the current dan rests on the plates alone. (The label
+also cannot answer the tier — the colour bands of 赤フルコン and 金クリア run close and only one
+赤フルコン label has ever been seen — so the plate remains the authority for the state either way;
+see [dan and rankings](Reading-Dan-and-Rankings).)
+
 ## Snapshots, not derivations
 
-The profile page carries crown counts and rank counts **computed by Hiroba over the whole account**.
-The local cache may legitimately cover less (fewer genres synced, an interrupted run), so the two can
-disagree without either being wrong. The summary is stored as its own snapshot with its fetch time —
-never derived from cached scores, and never used to "correct" them.
+**The profile panel does not count the whole account.** It counts **levels 4 and 5 together** — おに
+plus 裏おに. This page asserted the whole-account reading as a fact while
+[to be verified](To-Be-Verified) still carried it as an open question; it is settled now, on the
+side of 4+5, and the measurement is on [profile and My Don](Reading-Profile-and-MyDon).
+
+The excuse this page offered for the disagreement — "fewer genres synced, an interrupted run" — is
+refuted. All eight genre lists of the verified account are on disk, read the same day as the panel
+they were compared against. De-duplicated by `(song_no, level)`, levels 4+5 give silver 471 /
+gold 320 / donderful 0 and Σ ranks 886, against the panel's 468 / 320 / 0 and 883. Gold and
+donderful match exactly and five of the seven rank buckets match exactly, while level-4-only and
+all-levels are off by hundreds — so the scope is not in doubt, and **the residual 3 is still
+unexplained** and must not be rounded away. The old "no level slice reconciles" finding came from
+summing the eight pages *without* de-duplicating the 195 songs that sit in more than one genre.
+
+A second thing that panel settles, and the model has to respect it: **rank counts and crown counts
+count different populations.** For any account,
+
+```
+Σ rank buckets 2–8  −  (silver + gold + donderful)  =  charts played but not cleared
+                                                       that still carry a rank
+```
+
+Verified account: `886 − 791 = 95`, and there are exactly 95 level-4/5 charts whose list icon is
+`crown_button_played_<r>` with `r ≥ 2`. The sampled other player's panel gives ranks 1280 and crowns
+1280 — difference 0 — and neither of their captured genre pages holds a single `played` row. So
+`rankCounts` is **not** a breakdown of `crownCounts`; a chart can be ranked without being crowned,
+and nothing may treat the two as one partition.
+
+What survives all of that unchanged is the storage decision, which was never the part that was
+wrong: the summary is stored as **its own snapshot with its own fetch time and its own panel
+number** (`total_score_image_<N>` → `countLevel`) — never derived from cached scores, and never used
+to "correct" them. The local cache may legitimately cover a different set of charts, and now the
+panel's own scope is known, so a comparison between the two is a diagnostic and not a repair. Note
+that `countLevel` has only ever been seen as `5`: store the `N` you find and do not branch on it
+until a second value exists.
 
 ## Named but not shaped
 
-Rewards, friends, competitions and challenges, news and title history are mapped in their `Reading-*`
-pages but get no model until something consumes them. They exist here as names only, so that shaping
-them later is an addition, not a rework.
+Rewards and unlocks, friends and other players, **rankings**, competitions and challenges, news and
+title history are mapped in their `Reading-*` pages but get no model until something consumes them.
+They exist here as names only, so that shaping them later is an addition, not a rework.
+
+This list is meant to be the **complete inventory of what is deliberately deferred**, which is why
+two of those names are new here:
+
+- **Rankings** were missing from this page entirely — not in the entity list and not in this
+  inventory. `rank_list.php` and `rank_detail.php` are documented and captured now
+  ([dan and rankings](Reading-Dan-and-Rankings)): a ranking row is a position, another player's name
+  and a score, keyed to a chart named only in the page header, and your own row is not marked. It is
+  a deferral like the rest — but an omission from this list reads as "nobody thought of it", which
+  is a different and worse thing.
+- **Unlock state** is the reward catalogues' content, and deferring it has a price named above:
+  [writing data](Writing-Data)'s pre-write validation has nowhere to read from. Worth noting for
+  whenever it does get shaped, because it is not one catalogue: costumes carry per-item ids, while
+  titles, songs, tones and ura charts carry **no id anywhere** and can only be joined by name
+  ([rewards and unlocks](Reading-Rewards)) — and the costume catalogue is a **strict subset** of
+  what the site's own picker offers, so it is the provenance record, not the allow-list.
+
+Friends, competitions and challenges are deferred for a stronger reason than "nothing consumes them
+yet": they are about other people, and their write endpoints stay uncalled on purpose
+([fetch safety](Fetch-Safety)).

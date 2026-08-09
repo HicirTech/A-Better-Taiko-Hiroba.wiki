@@ -185,6 +185,8 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   a step behind the server: the title handler's field is `newTitle`, while an older note said
   `setTitle`, and only executing it settled that.
 - **An executed request** — the only thing that settles a body and its response. Requires consent,
-  because it changes a real account. Seven have been done: the refresh, the favourite folder, the
-  costume (twice), the title, the settings, the rename, and 大好きな曲 — the last performed by hand
-  and recorded. Each was captured, read back, and restored to its previous value.
+  because it changes a real account. Seven areas have been done: the refresh, the favourite folder,
+  the costume (twice), the title, the settings, the rename, and 大好きな曲. The last was first
+  recorded by driving the site's own controls by hand; it has since been driven directly, set and
+  cleared, which is what showed that it needs no staging step. Each was captured, read back, and
+  restored to its previous value.

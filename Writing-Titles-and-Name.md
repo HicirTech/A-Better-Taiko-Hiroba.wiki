@@ -129,22 +129,31 @@ Anything outside this set falls through to a generic 更新に失敗しました
 `title-parts-edit.html`; before that date every claim in this section was unverified, and several
 were wrong.
 
-### The one weak spot, stated up front
+### Which file builds this write, and what it posts
 
 The page loads `js/common.js`, **`js/corner/title_parts.js`** and `js/corner/logout.js`. It does
-**not** load `title.js`. `title_parts.js` **is not among the nine JavaScript files this project has
-fetched**, so the code that actually builds this write has never been read.
+**not** load `title.js`, which is the title *selector* page's script and contains a same-named
+`titlepartsComp` that is **not** the copy this page runs.
 
-`title.js` — which *is* on disk — does contain a `titlepartsComp`, and that is where the posted field
-names below come from. But it cannot be the copy this page runs: its version reads the three slots as
-`$('#newTitle1 option:selected').val()`, and on the captured page `#newTitle1` is a hidden
-`<input>`, which has no `option:selected` and would yield `undefined`. It also reads
-`$('#title_parts_comp').text()`, and no element with that id exists on this page (only the classes
-`.title_parts_comp_1/2/3`).
+`title_parts.js` was fetched on 2026-08-09 and is now on disk. Its `titlepartsComp` reads the three
+slots by **id** and posts them under those ids:
 
-So: **the posted field names for this write are the weakest claim in this wiki's write pages.** They
-are read from a same-named function in a different file. Fetching `js/corner/title_parts.js` — a
-read, no side effect, the same one-line command that produced the other nine — settles it outright.
+```js
+var newTitle1 = $('#newTitle1').val();      // and #newTitle2, #newTitle3
+...
+url: "ajax/change_mydon_profile.php",
+data: { newTitle1, newTitle2, newTitle3, _tckt, mode }
+```
+
+So the three names disagree on purpose and all three are real: the form's inputs are **named**
+`newTitle10/11/12`, they carry the **ids** `newTitle1/2/3`, and the body goes out as
+**`newTitle1/2/3`**. Serialising the form sends the wrong field names.
+
+This was the weakest claim on this page until that file was read — it had been taken from the
+same-named function in `title.js`, which cannot be the right one: that version reads
+`$('#newTitle1 option:selected').val()` against what is a hidden `<input>` here, and
+`$('#title_parts_comp').text()` against an id this page does not have. The two versions agree on the
+field names anyway, but they agreed by luck rather than by evidence.
 
 ### The shape
 
@@ -234,14 +243,23 @@ what this page used to claim:
 Three tabs switch between them: `li[href="#part_all"]` 全て表示, `li[href="#part_kana"]`
 よみがな検索, `li[href="#part_exhibitors"]` ジャンル検索.
 
-**How the filtered list is fetched is unverified.** The tabs call `parts_chng(...)` and the selects
-call `parts_pdwn_chng(<value>, "kana"|"exhibitors", <slot>)` — both defined in `title_parts.js`,
-which is not on disk. This page previously described the filters as `POST
-mypage_titleparts_edit_sp.php { kana_sort_vl }` / `{ ex_sort_vl }`; **neither name occurs anywhere in
-the capture**, and no substring `sort_vl` does either. Whether the re-render is a POST back to the
-page, an ajax call, or client-side filtering is unknown. Either fetching `title_parts.js` or watching
-one filter change in the network log settles it. Whatever it is, it is a **search filter** and not
-part of what gets saved.
+**The filter is a POST back to the page itself**, settled by reading `title_parts.js`. The selects
+call `parts_pdwn_chng(<value>, "kana"|"exhibitors", <slot>)`, which builds a one-key body and posts
+it to the same URL, asking for HTML rather than JSON:
+
+```
+POST mypage_titleparts_edit_sp.php   { kana_sort_vl: <value> }     ← よみがな検索
+POST mypage_titleparts_edit_sp.php   { ex_sort_vl:   <value> }     ← ジャンル検索
+```
+
+The handler then splices `li.part_list` out of the returned document into `ul.parts_list`, and — worth
+knowing — replaces `.parts_val`'s contents with the response's `#_tckt`, so **a filter rotates the
+page's token**. Nothing is posted when the value is `0`, the "choose one" option.
+
+Neither field name appears anywhere in the page's markup; both are constructed in the script. That is
+why an earlier version of this page, which named them correctly, could not be checked against the
+capture and was wrongly doubted. Whatever else it is, this is a **search filter** and not part of
+what gets saved.
 
 ### Result codes
 
