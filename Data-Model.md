@@ -64,7 +64,7 @@ Song    (key: song_no)   title + genre(s)             ← score_list.php, one pa
   model and the pages come apart — see [dan conditions](#where-the-model-breaks-dan-conditions).
 
 **Not on that tree, and it is not an oversight to leave unmarked: what the account *owns*.** The
-five reward catalogues are captured now and are the site's statement of what a write is allowed to
+reward catalogues — five, plus the title-parts tab — are captured now and are the site's statement of what a write is allowed to
 set — owned titles, unlocked costumes, tones, hidden songs and hidden ura charts
 ([rewards and unlocks](Reading-Rewards)). No entity above has anywhere to put it. That is a real
 cost rather than a tidy deferral, because [writing data](Writing-Data) requires that a title is
@@ -169,7 +169,7 @@ One enum: `none · played · silver · gold · donderful`. Three pages encode it
 
 | Page | Markers | Note |
 |---|---|---|
-| List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared; the suffix is the score rank (#53) |
+| List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared. The suffix is the score rank, except `0`, which means **no rank** and is common (#53) |
 | Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; `stageCnt > 0` is what tells them apart. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
 | Recent | `crown_0<N>` with N = 1 none · **2 gold · 3 silver** · 4 donderful | its own numbering, the middle two swapped against the detail page |
 
@@ -267,7 +267,7 @@ refuted. All eight genre lists of the verified account are on disk, read the sam
 they were compared against. De-duplicated by `(song_no, level)`, levels 4+5 give silver 471 /
 gold 320 / donderful 0 and Σ ranks 886, against the panel's 468 / 320 / 0 and 883. Gold and
 donderful match exactly and five of the seven rank buckets match exactly, while level-4-only and
-all-levels are off by hundreds — so the scope is not in doubt, and **the residual 3 is still
+all-levels miss by far more — silver by 107 and 84, the rank sums by 173 and 101, gold by 28 and 12 — so the scope is not in doubt, and **the residual 3 is still
 unexplained** and must not be rounded away. The old "no level slice reconciles" finding came from
 summing the eight pages *without* de-duplicating the 195 songs that sit in more than one genre.
 
