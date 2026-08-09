@@ -177,7 +177,7 @@ twice:
 |---|---|---|---|
 | 1 | `<h1>エラー</h1>` + bare `<table>` | site-wide, 10 captures | the request was not served — 4 messages |
 | 2 | `div#error.contentBox.errorArea` | 13 captures, 6 page types | the page was served and is empty — 7 messages |
-| 3 | `p.head_error` | `dan_detail.php` **only**, 4 captures | **always emitted; emptiness is the signal.** Empty = the dan was passed, `スコアが登録されてないドン！` = it was not ([dan and rankings](Reading-Dan-and-Rankings)) |
+| 3 | `p.head_error` | `dan_detail.php` **only** | **Emitted on all four** real dan captures, so on this evidence *emptiness* is the signal, not absence: empty = the dan was passed (dans 1, 9), `スコアが登録されてないドン！` = it was not (14, 15). **Four captures is the whole sample** — two passed, two not — so "always emitted" is what four pages show, not a demonstrated property of the endpoint ([dan and rankings](Reading-Dan-and-Rankings)) |
 | 4 | `div.contentBox.errorArea`, no `id` | `mypage_top.php`, 3 captures | nothing — an always-empty placeholder for the rename form's client-side error |
 
 Only 1 and 2 ever carry a *site* message; 3 inverts the convention by being meaningful when empty,
