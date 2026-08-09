@@ -9,7 +9,7 @@ Hiroba's markup moves.
 
 | File | Page | Arrows point at |
 |---|---|---|
-| `images/login-select.png` | `login_select.php` | one card row: name, taiko number, access code |
+| `images/login-select.png` | `login_select.php` | one card row's taiko number |
 | `images/profile.png` | `mypage_top.php` | title, nickname, region, dan label, taiko number, rank and crown counts |
 | `images/costume.png` | `mypage_kisekae.php` | the My Don render, the colour tab, the five costume slots |
 | `images/score-list.png` | `score_list.php?genre=1` | crown icon (state), song name, one level's detail link |
@@ -47,18 +47,45 @@ pictures are about showing what the fields look like.
 
 ## Redoing one
 
-The images are produced by a script that drives a separate, logged-in Edge window over the DevTools
-protocol: it navigates, injects an SVG overlay that draws the boxes, labels and arrows and applies
-the substitutions above, then captures the full page. The script lives in the maintainer's
-workspace, not in this repo.
+The images come from a toolkit that drives a **separate, logged-in browser over the DevTools
+protocol**: it navigates, injects an SVG overlay drawing the boxes, labels and arrows, applies the
+substitutions above, and captures the full page. It lives beside this wiki rather than in the
+repository, at `ai-context/tools/edge-capture/`, and has its own README.
 
-When Hiroba's markup changes and an arrow lands in the wrong place:
+*Rewritten 2026-08-09.* It was written against Edge on Windows and now runs **headless Chromium on
+Linux**; the older description of a visible Edge window no longer matches anything.
 
-1. Dump the page's structure and find the element that now holds the field.
-2. Update that page's target selector and re-run the capture.
-3. Check the result: the substitutions above must all still be in effect, and no new personal field
-   may have appeared on screen.
-4. Commit the image to the wiki. The `![...](images/...)` reference on the page renders it.
+Three things about the browser are load-bearing and none is obvious:
+
+- **The User-Agent must be overridden.** Headless Chromium announces `HeadlessChrome/…`, and Hiroba
+  answers a non-browser UA with a "recommended browsers" shell instead of data
+  ([authentication](Authentication-and-Accounts)).
+- **The toolkit never launches the browser and never opens a tab.** It attaches to a
+  `donderhiroba.jp` tab that is already open, and fails with `no donderhiroba page target` if there
+  is none. So the browser is started first, with `--remote-debugging-port`, and the initial URL must
+  be a Hiroba page.
+- **Do not run the browser as root**, which forces `--no-sandbox`. A plain user keeps the sandbox.
+
+The order, when Hiroba's markup moves and an arrow lands in the wrong place:
+
+1. Start the browser with remote debugging on, pointed at a Hiroba page.
+2. **`login.mjs`, then `select-card.mjs`** — a mandatory pair, reading credentials from a file
+   outside this wiki. Leaving `login_select.php` without choosing a card drops the session back to
+   `login.php`, so logging in is not finished until a card is picked
+   ([authentication](Authentication-and-Accounts)).
+3. `probe.mjs` to confirm the session is live and the markers still land where the shoot scripts
+   expect them.
+4. `inspect-page.mjs` on the page that moved, to find the element that now holds the field. Update
+   that page's entry in `shoot-pages.mjs`'s `PAGES` table.
+5. **`shoot-select.mjs` before `shoot-pages.mjs`.** It captures the card-select page and then
+   submits the card form, which is what gets the session back inside the logged-in area.
+6. Check the result: every substitution below must still be in effect, and no new personal field may
+   have appeared on screen.
+7. Commit the image in `ai-context/wiki/`, which is a git checkout of its own. The
+   `![...](images/...)` reference on the page then renders it.
+
+`WIKI_IMAGES` overrides where the images land; by default the scripts resolve it from their own
+location. `CDP_PORT` overrides the debugging port.
 
 ## Style
 

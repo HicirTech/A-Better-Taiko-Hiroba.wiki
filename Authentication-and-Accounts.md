@@ -65,9 +65,38 @@ User-Agent and no cookie, `user_profile.php` and `user_search.php` both redirect
 the whole site sits behind the session, and the login form makes the logged-out answer detectable.
 
 With a non-browser User-Agent (a bare `fetch`), the same request instead gets **HTTP 200 and a
-small "recommended browsers" shell** (~2.4–3 KB observed) — no data, and **no login form either**,
-so it defeats both a status check and login-page detection while looking like content. Any client must therefore send
-a real browser User-Agent on every request; the shell page is what it looks like when one forgets.
+small "recommended browsers" shell** (2,460 bytes) — no data, and **no login form either**, so it
+defeats both a status check and login-page detection while looking like content. Any client must
+therefore send a real browser User-Agent on every request; the shell page is what it looks like when
+one forgets.
+
+**What the check actually tests, measured 2026-08-09** with a valid session cookie against
+`mypage_top.php`, one request per row:
+
+| User-Agent sent | Answer |
+|---|---|
+| none | the 2,460-byte shell |
+| `curl/8.5.0` | the shell |
+| `Bun/1.3.14` | the shell |
+| `Mozilla/5.0` | the shell |
+| `…AppleWebKit/537.36 (KHTML, like Gecko) **HeadlessChrome**/151.0.0.0 Safari/537.36` | **the real page**, 20,358 bytes |
+| `…AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36` | the real page |
+
+So the rule is **"the UA must look like a complete browser string"**, not "the UA must not look
+automated". A bare `Mozilla/5.0` is not enough; the full WebKit/Chrome/Safari shape is. And
+**headless is not what trips it** — the real headless Chromium UA passes. An earlier note added to
+this project on 2026-08-09 claimed the headless marker was blocked and that overriding it was
+mandatory; that was inference from never having tried the default, and the experiment above refutes
+it. Overriding the UA remains harmless and is what the capture toolkit does.
+
+### The cookie works outside a browser — now executed
+
+The design's central premise — log in through a WebView, hand `_token_v2` to a plain HTTP client,
+fetch everything — had never been run. It was, on 2026-08-09: a bare `fetch` carrying only
+`Cookie: _token_v2=…` and a browser UA returned the full logged-in `mypage_top.php`, byte-length
+identical to what the browser gets, with `#mydon_area` present and no login form. The same request
+without the cookie returned the login page. **No browser is needed for reads once the cookie is in
+hand.**
 
 ## One login, several accounts
 
