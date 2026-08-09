@@ -169,6 +169,22 @@ line said "`#error` is also emitted empty on `mypage_top.php`", and the skill co
 for `#error` itself" — advice that steers a reader off the one selector that is actually safe. Either
 selector is still the wrong *test*; the point is that the class is wrong in a second way.
 
+**The family is four, not two — this page kept calling `#error` "the other container".** *Counted
+2026-08-09 over all 140 captures.* A reader who knows only the first two will still be surprised
+twice:
+
+| # | Container | Where | Signal |
+|---|---|---|---|
+| 1 | `<h1>エラー</h1>` + bare `<table>` | site-wide, 10 captures | the request was not served — 4 messages |
+| 2 | `div#error.contentBox.errorArea` | 13 captures, 6 page types | the page was served and is empty — 7 messages |
+| 3 | `p.head_error` | `dan_detail.php` **only**, 4 captures | **always emitted; emptiness is the signal.** Empty = the dan was passed, `スコアが登録されてないドン！` = it was not ([dan and rankings](Reading-Dan-and-Rankings)) |
+| 4 | `div.contentBox.errorArea`, no `id` | `mypage_top.php`, 3 captures | nothing — an always-empty placeholder for the rename form's client-side error |
+
+Only 1 and 2 ever carry a *site* message; 3 inverts the convention by being meaningful when empty,
+and 4 is never meaningful at all. `caution_640.png` appears in **23** captures against `id="error"`'s
+**13** — that ten-capture gap is container 1, and it is the arithmetic that shows a `#error`-only
+detector missing the shell entirely.
+
 **A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
 404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
 chrome (*executed* 2026-08-09). That is the web server answering below the application, and it means
