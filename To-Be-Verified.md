@@ -48,11 +48,16 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
 
 ## Reading
 
-- **What the profile panel's crown counts actually count.** They do not equal the crown images on
-  the same account's score lists, and no level slice reconciles them. Sampled player: panel 67 /
-  910 / 303 against lists 80 / 1068 / 369. Verified account: panel 468 / 320 / 0 against 630 / 422
-  / 0. Tried and rejected: おに only, おに+裏, 表 only. Candidates worth testing — delisted songs
-  still counted, a per-song rather than per-chart rule, or a stale server-side aggregate that only
+- **The residual 3 in the profile panel's crown counts.** The panel's scope is settled — it counts
+  levels 4 and 5 together, and the old "no level slice reconciles them" claim was an artefact of
+  summing the eight genre pages without de-duplicating the 195 multi-genre songs
+  ([profile](Reading-Profile-and-MyDon)). What is left is small and stubborn: de-duplicated by
+  `(song_no, level)`, the score lists give silver 471 and Σ ranks 886 where the same day's panel
+  gives 468 and 883. Gold and donderful match exactly, and so do five of the seven rank buckets; the
+  entire excess is **3 silver charts, two in rank bucket 4 and one in bucket 5**. Tested and
+  rejected: the three songs added since the July snapshot (1497, 1498, 1514 — all uncrowned), and a
+  per-song rather than per-chart rule for ura (33 songs are silver at both levels, not 3). Still
+  worth testing: delisted songs counted on one side only, or a stale server-side aggregate that only
   the ↻ refresh updates. Settle it by refreshing and re-reading both, then by checking whether the
   panel moves when a single new crown is earned.
   → [Friends and players](Friends-and-Players), [Profile](Reading-Profile-and-MyDon)
@@ -127,8 +132,13 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   states directly; `crown_01` is the no-crown art by elimination, and a row only exists because the
   chart was played, so it should read as played. Never observed.
   → [Reading: history](Reading-History)
-- **What a locked row looks like** in the song, tone and ura catalogues. Every row was owned on the
-  verified account, so only the costume catalogue's locked shape has been seen.
+- **What a locked row looks like** in the song, tone and ura catalogues. Every row on all three is
+  owned on the verified account — 116, 9 and 11 of each — so nothing says what an unowned one
+  renders. The **costume and title** catalogues' locked shapes are both known now, and they do not
+  agree with each other: a locked costume row swaps in a silhouette image and drops the id, while a
+  locked title row keeps the same generic icon as an owned one and is told apart only by the missing
+  badge. So neither is safe to generalise to the other three. Settle it with a second account, or
+  with these same pages after a new song, tone or ura chart ships.
   → [Rewards and unlocks](Reading-Rewards)
 
 - **What makes the ◆ベストスコア表示 section render on the settings page.** Present on the

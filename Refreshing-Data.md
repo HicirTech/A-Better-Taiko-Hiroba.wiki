@@ -9,60 +9,90 @@ confused: *refreshing Hiroba's copy from the arcade*, and *fetching Hiroba's cop
 
 ## The two refresh endpoints
 
-Read from `js/corner/update.js`, which ships **three** jQuery plugins, and verified live against
-each page's own binding call. All of them first show a browser `confirm("更新しますか？")`, so a
-refresh is always a deliberate user action on the site.
+*Read from `js/corner/update.js`, which is saved under `reference/site-js/`. Every structural claim
+in this section is re-checkable there. Which anchor each page actually binds is separately confirmed
+against the captured pages.*
 
-| Plugin | POSTs | Body | Timeout | Bound where (observed) |
+`update.js` ships **three** jQuery plugins. All three are identical apart from the URL and the
+timeout: a browser `confirm("更新しますか？")`, then `$.ajax` with `type: "POST"`, **`async: false`**,
+`cache: false`, `dataType: "json"`, and a body of exactly `{_tckt}`. A refresh is therefore always a
+deliberate user action, and it blocks the page while it runs.
+
+| Plugin | POSTs | Body | Timeout | Bound where |
 |---|---|---|---|---|
-| `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, `a[id="ScoreUpdate"]` on the score pages |
-| `UpdatePlayer` | `ajax/update_player.php` — **does not exist** | `_tckt` | 3 s | nowhere |
-| `UpdateBattle` | `ajax/update_score.php` — the same endpoint | `_tckt` | 3 s | `a[id="BattleUpdate"]` on `compe_top.php` |
+| `UpdateScore` | `ajax/update_score.php` | `_tckt` | 10 s | `a[id="UserUpdate"]` on my-page, the costume page, the two favourite editors and every reward catalogue; `a[id="ScoreUpdate"]` on the score list and score detail pages — 23 bindings across the captures of this account |
+| `UpdatePlayer` | `ajax/update_player.php` — **does not exist** | `_tckt` | 3 s | nowhere — no capture calls it |
+| `UpdateBattle` | `ajax/update_score.php` — the same endpoint | `_tckt` | 3 s | `a[id="BattleUpdate"]` on `compe_top.php` — **confirmed in the capture**, which both renders the anchor and binds `$( '#renew' ).find( 'a[id="BattleUpdate"]' ).UpdateBattle();` |
 
 **There is only one refresh.** `ajax/update_player.php` answers a plain Apache **404** — "The
 requested URL /ajax/update_player.php was not found on this server" — so `UpdatePlayer` is dead code
-that ships but has nothing behind it. Every ↻ on the site posts `update_score.php`: my-page's
-anchor is *named* `UserUpdate` but is bound to `UpdateScore`, and the competition corner's
-`UpdateBattle` posts the same endpoint with a shorter timeout. Do not build a "refresh profile"
-action on the dead one. The history pages load `update.js` but bind no anchor — they have no ↻.
+that ships but has nothing behind it. That 404 was seen in a live session and **no response was
+logged**, so it rests on a single unrecorded observation; the supporting half of it is solid, though,
+because `UpdatePlayer(` does not occur in any of the 59 captured pages. Every ↻ on the site posts
+`update_score.php`: my-page's anchor is *named* `UserUpdate` but is bound to `UpdateScore`, and the
+competition corner's `UpdateBattle` posts the same endpoint with a shorter timeout. Do not build a
+"refresh profile" action on the dead one.
 
-`_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses.
+`_tckt` comes from `#content #_tckt` on the current page — the same CSRF token every write uses. Note
+that the plugin reads it from the page, not from the anchor, so it takes whatever the page happens to
+have and posts an empty string when the page has none.
 
 ### Not every page can refresh
 
-The ↻ icon appears on pages that do not carry the token:
+The site renders a ↻ on several pages that carry no token at all. Of the captures:
 
-| Page | Token in `#content` | ↻ present |
-|---|---|---|
-| `mypage_top.php` | 32 chars | yes |
-| `score_list.php?genre=N` | 32 chars | yes |
-| `score_detail.php` | **none** | yes |
-| `index.php`, the history pages | none | no |
+| Page | `_tckt` in `#content` | ↻ present | Result |
+|---|---|---|---|
+| `mypage_top.php` | yes (3 on the page) | yes | works |
+| `score_list.php?genre=1..8` | yes | yes | works |
+| `mypage_kisekae.php` | yes | yes | works |
+| `favorite_song_select.php`, `portal_favorite_song_select.php` | yes | yes | works |
+| `score_detail.php` | **none** | yes | posts an empty token |
+| `reward_kisekae.php`, `reward_song.php`, `reward_title.php` (both tabs), `reward_tone.php`, `reward_ura.php` | **none** | yes | posts an empty token |
+| `compe_top.php` | **none** | yes (`BattleUpdate`) | posts an empty token |
+| `reward_top.php` | none | no — and it does not load `update.js` | — |
+| `index.php` | none | no — it loads no `js/corner/*` at all | — |
+| the history pages | none | no — they load `update.js` but bind no anchor | — |
 
-On `score_detail.php` the handler therefore posts an empty token and the refresh fails. If a client
-wants to refresh, it must take the token from `mypage_top.php` or a score list — not from wherever
-the user happens to be.
+So it is **seven URLs**, not one: `score_detail.php`, the five reward catalogue scripts (six captured
+pages, since `reward_title.php` has two tabs), and `compe_top.php`. All of them load `update.js`,
+render the anchor, call the binding, and ship zero `_tckt`. The pattern is not a bug on one page; it
+is what the site does on every page that has no action form of its own.
+
+What that POST actually returns has never been observed — nothing on disk records a refresh posted
+with an empty token. The reasonable expectation is `705` (below), and it is only an expectation.
+
+If a client wants to refresh, it must take the token from a page that has one — `mypage_top.php` or
+any score list — not from wherever the user happens to be.
 
 ### The response
 
-A captured refresh, posted from `score_list.php?genre=1` with that page's token:
+One refresh has been executed, posted from `score_list.php?genre=1` with that page's own token:
 
 ```
 POST ajax/update_score.php     body: _tckt=<32 chars>
 200 application/json           {"result":0,"back_url":"https://donderhiroba.jp/score_list.php?genre=1"}
 ```
 
-`back_url` is simply the page you were on. The site branches on `result`:
+`back_url` is simply the page you were on, which saves the caller guessing which page to re-read.
 
-| `result` | Meaning | What the site does |
+The site branches on `result`. The middle column is the literal text `update.js` shows; the right
+column is our reading of it, which is not the site's words:
+
+| `result` | What `update.js` says | What we take it to mean |
 |---|---|---|
-| `0` | Refreshed | alert 更新しました, then navigate to `data.back_url` |
-| `705` | Failed; the page is stale | asks you to reload the page (the `_tckt` is no longer good) |
-| `901` | Maintenance | asks you to wait |
-| anything else | Failed | generic failure |
+| `0` | alert 更新しました。, then `location.href = data.back_url` | Refreshed. **The only value ever seen from the server** |
+| `705` | alert 更新に失敗しました。再度画面の読み込みを行ってください。 — "reload the page" | Most likely a stale or missing `_tckt`. The site never says "token"; the diagnosis is ours, from the fact that `_tckt` is the whole body |
+| `901` | alert 現在メンテナンス中です。しばらくお待ちください。 | Maintenance |
+| anything else | alert 失敗しました。 | Generic failure |
 
-`back_url` is where the site sends you afterwards, so the caller does not have to guess which page
-to re-read.
+Both `705` and `901` are **JS-only**: no server response carrying either has ever been captured, from
+this endpoint or any other.
+
+`705` is also not specific to refreshing. `friend.js` uses the identical string for
+`ajax/follow_off.php`, and `battle.js` uses it for `ajax/challenge_respond.php` — seven of the nine
+saved site scripts handle a `705`. So read it as the site's general "your page is stale, re-GET it"
+code rather than as anything the refresh endpoint says about itself.
 
 ## Why this matters here
 
@@ -73,8 +103,8 @@ to re-read.
   those flow the other way, as defaults the cabinet loads (see [settings](Writing-Settings)). What
   play does change is what you *own*: titles, costumes, songs and tones unlock through playing, and
   a refresh is when Hiroba notices.
-- **Refresh is a write, not a read.** It costs Hiroba a call to the game server (that is what the
-  10-second timeout is for) and it has a `_tckt`. Treat it under the
+- **Refresh is a write, not a read.** It costs Hiroba a call to the game server — the 10-second
+  timeout is the site's own allowance for that — and it carries a `_tckt`. Treat it under the
   [write rules](Writing-Data) and the [fetch limits](Fetch-Safety): explicit user action, no blind
   retry, generous spacing. Never call it in a loop, never call it once per genre.
 - **The sensible shape for a sync run** is: refresh once (if the user asked for fresh data) → wait
@@ -82,4 +112,6 @@ to re-read.
   pointless and rude.
 - `result: 705` is the signal to re-GET the page for a fresh `_tckt`, not to retry the same POST.
 
-Open questions about this page are collected in [To be verified](To-Be-Verified).
+What is still unknown here: whether the site rate-limits repeated refreshes and what it returns when
+it does; what an empty-token POST answers; and what `705` and `901` look like on the wire. None of
+those is worth provoking. They are collected in [To be verified](To-Be-Verified).

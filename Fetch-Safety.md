@@ -1,23 +1,67 @@
 # Fetch safety
 
 Hiroba is someone else's service. The overriding rule is **don't get the user banned.** The actual
-ban thresholds are unknown, so every default is cautious and "fetch more" is always an explicit
-user choice, never automatic.
+limits are unknown, so every default is cautious and "fetch more" is always an explicit user choice,
+never automatic.
 
-## The defaults (conservative by design)
+Read this page for the posture, not for numbers. Almost none of what follows has been measured, and
+the section headings say which is which.
 
-- **Bounded concurrency:** 2–3 in-flight requests. (The bookmarklet used 5; we go lower for a
-  long-running native/CLI client that is less "obviously a human in a browser.")
-- **Spaced with jitter:** put a randomized gap between requests, not a fixed tick.
-- **Incremental:** fetch only what changed. Use the score-list crown+score fingerprint to decide
-  whether a detail page is worth re-fetching.
-- **Budgeted per run:** cap the number of requests a single sync may make; stop when the budget is
-  spent and resume later.
-- **Resumable:** an interrupted run picks up where it stopped, not from the start.
-- **Back off on 403 / 429:** treat these as "slow down or stop," widen the delay, and circuit-break
-  rather than hammering.
+## What is actually known
 
-## What the code has to provide
+Three facts, and that is the whole evidence base.
+
+- **The bookmarklet runs 5 concurrent detail fetches with no delay at all.**
+  `hiroba-score-bookmarklet/hiroba_score_export.js` sets `DETAIL_CONCURRENCY = 5` and starts that
+  many workers over the queue; there is no sleep, no jitter and no budget anywhere in the file. It
+  fetches the 8 genre lists and then one `score_detail.php` per played oni/ura chart, which on a
+  well-played account is hundreds to low thousands of requests. It runs in the page, so it carries
+  the browser's own User-Agent and cookie. It is a shipped tool that people use.
+- **Nothing on disk records how that went.** No log, no refusal, no rate-limit response, no
+  confirmation of a clean run. "It seems to work" is the strongest honest statement, and it is not
+  evidence of a limit.
+- **The site allows its own refresh 10 seconds.** `update.js` sets `timeout: 10000` on
+  `ajax/update_score.php` and 3000 on the other two plugins. That is the site telling us how long it
+  expects its own slowest call to take, which is the one number here that came from Hiroba rather
+  than from us. See [Refreshing data](Refreshing-Data).
+
+Also settled, and on its own page: a request must send a full browser User-Agent string or it gets a
+2,460-byte "recommended browsers" shell instead of data, and the session cookie works fine outside a
+browser. Both are in [Authentication and accounts](Authentication-and-Accounts) — defer to that page.
+
+## The defaults, and where each one came from
+
+| Default | The figure | Where it came from |
+|---|---|---|
+| Bounded concurrency | **2–3** in flight | Chosen, never measured. The reasoning: go below the bookmarklet's 5 because a long-running native/CLI client is less "obviously a human in a browser" than a script the user just clicked |
+| Spaced with jitter | **no interval has been chosen** | A shape, not a number. "Randomized gap rather than a fixed tick" is the whole of it |
+| Budgeted per run | **no budget has been chosen** | Likewise. The idea is a cap on requests per sync, spend it and resume later |
+| Back off on 403 / 429 | **no delay, no multiplier, no circuit-break threshold** | A posture. **Neither status has ever been seen from this site** — see below |
+| Incremental | — | Not a rate limit but the main lever: fetch only what changed, using the score-list crown+score fingerprint to decide whether a detail page is worth re-fetching |
+| Resumable | — | An interrupted run picks up where it stopped, not from the start |
+
+**403 and 429 are guesses about a service we have never seen refuse anything.** The only non-200 this
+project has ever recorded from Hiroba is the 404 on `ajax/update_player.php`; a lost session comes
+back as a redirect to `login.php` with a 200, and a bad User-Agent comes back as a 200 with a shell
+page. So a client that only watches for 403/429 may well be watching the wrong signal. Treat *any*
+unexpected response shape — a login page where data was expected, the browser-recommendation shell, a
+truncated body — as the stop condition, and keep the numeric statuses as one case among several.
+
+## Do not settle this by probing
+
+The obvious way to replace the guesses above is to push the rate until something breaks. **Don't.**
+The account under test is a real player's, the thing being risked is their access to their own data,
+and a rate limit found by tripping it is a rate limit found on a banned account. This is the one open
+question on this wiki that is better left open. It gets answered by accident, if ever.
+
+What that leaves is the honest position: the numbers are conservative because slow is cheap and a ban
+is not, not because anyone knows where the line is.
+
+## What the code has to provide — a specification, not a description
+
+None of this exists yet. As of 2026-08-09 `packages/core/src/` is DOM parsers, models, the dan-image
+readers and result types; there is no HTTP client, no rate limiter, and no `lastFetchedAt` or
+`nextEligibleAt` anywhere in `packages/`. This section is the design to build against.
 
 - A **rate limiter**: concurrency + spacing + jitter, with an **injected clock** so tests stay
   deterministic.
@@ -26,11 +70,15 @@ user choice, never automatic.
 - **Sync state** per resource: `lastFetchedAt`, `fingerprint` and `nextEligibleAt` (the backoff
   gate), persisted so an interrupted run can resume.
 
+Because the figures are unmeasured, they should be **configuration with conservative defaults**, not
+constants compiled into the limiter. Then a number can be revised without touching the mechanism.
+
 ## The incremental decision
 
 For each account, fetch the genre lists first (rate-limited), compute a per-chart fingerprint
 (crown + score signature), and only fetch a detail page when the fingerprint changed. This is what
-keeps a routine sync down to a handful of requests instead of the whole catalog.
+keeps a routine sync down to a handful of requests instead of the whole catalog — and it is worth
+more than any spacing number, because the cheapest request is the one not made.
 
 [`history_recent_score.php`](Reading-History) is an even cheaper first look: one page saying which
 songs were played recently, instead of eight genre lists.
@@ -40,9 +88,9 @@ re-fetches everything. Test both directions.
 
 ## The refresh button is not a read
 
-The ↻ icon posts to `ajax/update_score.php` and makes Hiroba call the
-game server — the site itself allows it 10 seconds. Call it **at most once per sync run, and only
-when the user asked for fresh data**, never per genre and never in a retry loop. See
+The ↻ icon posts to `ajax/update_score.php` and makes Hiroba call the game server. Call it **at most
+once per sync run, and only when the user asked for fresh data**, never per genre and never in a
+retry loop. Whether the site limits repeated refreshes is unknown and is not worth finding out. See
 [Refreshing data](Refreshing-Data).
 
 Everything under [friends](Friends-and-Players) and
@@ -51,9 +99,9 @@ an automated run at all.
 
 ## Request hygiene
 
-- Send the session cookie (`_token_v2`) and a plausible, stable User-Agent and headers.
+- Send the session cookie (`_token_v2`) and a full browser User-Agent — the shape matters, see
+  [Authentication and accounts](Authentication-and-Accounts).
 - Never log the session cookie.
 - Prefer fetching pages the user actually wants over pre-fetching everything "just in case."
 
-The numbers on this page are cautious guesses, not measured limits — see
-[To be verified](To-Be-Verified).
+Open questions about this page are collected in [To be verified](To-Be-Verified).

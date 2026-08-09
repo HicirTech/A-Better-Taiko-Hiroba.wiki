@@ -1,21 +1,35 @@
 # Reading: score detail
 
 **Page:** `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]`
-**Captured pages:** `score-detail-played.html` (song 1178, level 4) and
-`score-detail-not-played.html` (song 1515, level 4), kept as private reference
+**Captured pages,** kept as private reference:
+
+| File | Chart |
+|---|---|
+| `score-detail-played.html` | song 1178, level 4, genre 1 — played |
+| `score-detail-1370-lvl4.html` | song 1370, level 4, genre 6 — played |
+| `score-detail-not-played.html` | song 1515, level 4, genre 1 — never played |
+
 **Model:** `Score` at detail fidelity — see [Data model](Data-Model)
 
 One chart's full record: high score, rank, crown, note counts, and the play options that were on.
+Everything below is read off those three captures unless it says otherwise.
 
 ## The anchor example
 
-The played fixture is **song 1178 (oni)**. Read from it:
+The first played fixture is **song 1178 (oni)**. Read from it:
 
 - `crown_large_2_640` → crown status **2** (gold)
 - `best_score_rank_6_640` → best rank **6**
 - `status_10_a3_640` → option **a3 = 2× speed**
+- `933050点` → high score **933050**
 
-Any parser must reproduce exactly these three values from that fixture.
+Any parser must reproduce exactly these values from that fixture. The second played fixture, song
+1370, is the useful contrast: `crown_large_1`, `best_score_rank_5`, `818270点`, five sections
+instead of three, and a section crown that differs from the main one.
+
+**Numbers on this page carry no thousands separator.** The high score is the literal string
+`933050点`, not `933,050点`. No captured page anywhere on the site uses a separator; strip only the
+trailing `点` or `回`.
 
 ## Field map
 
@@ -31,13 +45,13 @@ score_detail.php
 ## Fields
 
 Every count sits in a **named block**: `div.<class>` holding an `<img>` label and a `<span>` with
-the number as `933,050点` or `3回`. No heuristics and no derivation are needed — the old
+the number as `933050点` or `3回`. No heuristics and no derivation are needed — the old
 bookmarklet's label-text fallbacks and crown-based derivations came from not knowing these classes.
 
 | Field | Marker | Meaning |
 |---|---|---|
-| crown | `crown_large_<N>_640` image | 0 none · 1 silver · 2 gold · 3 donderful |
-| rank | `best_score_rank_<N>_640` image | rank image number 2–8; absent when never ranked |
+| crown | `img.crown` → `crown_large_<N>_640` | 0 none · 1 silver · 2 gold · 3 donderful |
+| rank | `img.best_score_icon` → `best_score_rank_<N>_640` | rank image number; absent when never ranked |
 | high score | `.high_score span` | `<number>点` |
 | 良 | `.good_cnt span` | good hits |
 | 可 | `.ok_cnt span` | ok hits — its own class, so 不可 can never bleed in |
@@ -50,7 +64,48 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 | donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful** |
 
 The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_640` images inside
-`.optionImage`, padded with `blank_640.gif` in the unused slots.
+`.optionImage`, padded with `blank_640.gif` in the unused slots — four slots, always four images.
+
+### How much of each vocabulary has actually been seen here
+
+- **Crown.** Only `crown_large_1` and `crown_large_2` have ever appeared in captured markup, on
+  this page or any other. `crown_large_0` and `crown_large_3` are known **only from the icon
+  filenames** — both files were fetched into `ai-context/reference/crown-icons/`, and the art reads
+  as no-crown and rainbow. A page showing either would settle them; the account these captures come
+  from holds no donderful crowns, so the `_3` case needs another player's chart.
+- **Rank.** On a detail page only `best_score_rank_5` and `_6` have been seen. `_7` appears on the
+  [recent-plays page](Reading-History). The **2–8** range is not read off this page at all — it
+  comes from the [score list](Reading-Score-List), whose crown filenames carry suffixes `2` through
+  `8` across 6,368 captured charts, with `0` for "no rank". Treat 2–8 as the vocabulary and accept
+  anything numeric.
+- **"Absent when never ranked" is unverified for a played chart.** The not-played capture has no
+  rank image, but it also has no play. The score list serves `crown_button_played_0` — played, no
+  rank — on 18 rows, so the state exists; capturing the detail page of one of those charts would
+  settle whether the image is absent or shows a zero.
+
+### Three things on the page that a loose selector will catch
+
+- **`div.ranking`** sits inside `.scoreDetailTable` *above* `.high_score`, and holds an image plus
+  `<span>---位</span>`. It is on all three captures and is `---位` on all three, played or not, so
+  nothing is known about what it shows when it is populated. A generic "div containing an img and a
+  span" scan picks it up as if it were a count block. Read counts by their class, never by shape.
+- **The section blocks below repeat the main record's classes and image family** — see below.
+- **`status_10_` is not exclusively a play-option prefix.** `status_10_b0`…`b4` are *difficulty*
+  icons used on `rank_list.php` and in [settings](Writing-Settings): `b0` ura, `b1` oni, `b2` 松,
+  `b3` 竹, `b4` 梅 (verified on `rank-list-genre1-japan.html` and `settings.html`). They never
+  appear on this page, but a decoder keyed on the bare `status_10_` prefix would mis-fire elsewhere.
+
+### The page self-identifies its chart
+
+`#menu` (`div#menu.buttonArea.buttonList.contentBox.clearfix`) carries a link of the form
+
+```
+rank_detail.php?rank=3&song_no=<S>&level=<L>&taiko_no=<T>&area=0&genre=<G>
+```
+
+on **every** capture, including the not-played one. So a detail page read without knowing what was
+requested still says which chart it is, and a response can be checked against the request. Verified
+on all three captures.
 
 ## Option flags
 
@@ -68,57 +123,134 @@ contract the decoder implements.
 literally draws its multiplier: `status_10_a3` shows **2.0**, `a4` shows 3.0, `a5` shows 4.0, `a25`
 shows 2.5, `a35` shows 3.5, `a10` shows 1.0, and `a11`–`a19` show 1.1–1.9. `a1` is a shuriken
 (ドロン), `a2` a left-right double arrow (あべこべ), `a6` **one** question mark (きまぐれ) and `a7`
-**two** (でたらめ).
+**two** (でたらめ). Only four of the nineteen have ever been seen in a captured page: `a3`, `a12`,
+`a18`, `a19`. The rest rest on the icon art alone.
 
-The `a` codes are exhausted: probing `status_10_a0` through `a30`, plus `a35`/`a40`/`a45`/`a50`,
-returns exactly those 19 files and 404 for everything else — `a8` and `a9` do not exist. So no
-unseen `a` code hides here, and in particular **サポート譜面 is not one of them**: every existing
-code already means something, so whatever the recent-plays page shows in that cell when the option
-is on comes from elsewhere. Samples are in `ai-context/reference/option-icons/`.
+`ai-context/reference/option-icons/` holds exactly **19** `status_10_a*` files, which is the whole
+`a` family as far as anyone has looked. The claim that the family is *exhausted* comes from a probe
+of `a0` through `a30` plus `a35`/`a40`/`a45`/`a50`, which returned those 19 and 404 for everything
+else — `a8` and `a9` do not exist. That probe is a **network fact recorded at the time and not
+re-runnable from disk**; what disk proves is only that the 19 exist. Re-running the probe would
+settle it again.
+
+If the probe holds, no unseen `a` code hides here, and in particular **サポート譜面 is not one of
+them**: every existing code already means something, so whatever the recent-plays page shows in
+that cell when the option is on comes from elsewhere. What it shows has never been observed — see
+[recent plays](Reading-History).
 
 Decoded into `PlayOptions { speed, doron, abekobe, random, supportChart }` — `supportChart` is
 null here, because this page never shows サポート譜面; only the
 [recent-plays page](Reading-History) exposes it. (The old bookmarklet's raw array order was
 `[speed, doron, abekobe, random]`.)
 
-## Not-played / login detection
+## Not played, logged out, and bad parameters
 
-- **Not played:** the not-played fixture (song 1515) shows "未プレイまたは同期中" (not played or
-  syncing). Detect this as a **typed outcome**, not a thrown error — a caller needs to branch on it.
-- **Logged out:** a detail request while logged out returns the login page. Detect with
-  `looksLikeLoginPage` (compare content markers like `songNameTitleScore` / `mydon_area` /
-  `total_score` against login markers like `login.php` / バンダイナムコID / パスワード).
+Three different non-answers, and only one of them is what an older version of this page described.
+
+### Not played
+
+The not-played fixture (song 1515, level 4) shows **未プレイまたは同期中です。** ("not played or
+syncing"). Detect it as a **typed outcome**, not a thrown error — a caller needs to branch on it.
+
+The marker is structural, not textual: `div.error > div#error.contentBox.errorArea`, holding
+`caution_640.png` and that sentence. Prefer it to a string match.
+
+**Emptiness is not detectable by absence.** The not-played page still ships **every** count block
+with the same classes as a played one, all reading `0点` / `0回`, plus `.optionImage` with its four
+`blank_640.gif` slots and the `div.ranking` showing `---位`. A parser that decides "not played"
+because a field is missing will decide wrong; nothing is missing except the crown and rank images.
+
+### Logged out
+
+A logged-out request returns the login page. The reliable marker is **`form#login_form`** — the form
+that submits to `login_process.php`. Of the 59 captured pages on disk, exactly one — the logged-out
+one — carries it, and that is what `parsePage` in `hiroba-dom-parser/parser.ts` tests.
+
+An earlier version of this page described a `looksLikeLoginPage` helper comparing content markers
+`songNameTitleScore` / `mydon_area` / `total_score` against `login.php` / バンダイナムコID /
+パスワード. **None of that is real.** No such helper exists in the repo; `mydon_area` and
+`total_score` occur zero times on all three detail captures; パスワード occurs zero times in
+`logged-out.html`. Do not write a detector to that shape.
+
+One caveat, and it is honest rather than alarming: `logged-out.html` is what **`mypage_top.php`**
+returns while logged out. **A detail request while logged out has never been captured.** The
+assumption that it answers with the same login page is reasonable — every logged-out fetch anyone
+has made did — but the way to settle it is to fetch `score_detail.php` with no session and keep the
+answer.
+
+### Bad parameters — the trap
+
+Ask for a page with a missing or malformed parameter and the site returns a **site-wide error page**
+that is not shaped like anything else:
+
+- `<h1>エラー</h1>` in the header, and a bare `<table>` in `#content` holding `caution_640.png` and
+  **パラメータが不正です。**
+- **No `#error`**, no `.contentBox`, no `.errorArea` — none of the not-played markers.
+- **No `form#login_form`**, so the logged-out guard passes it straight through.
+
+The consequence: every parser downstream then reports a **missing marker** for whatever it asked
+for, which is true but useless — the real cause is the request, not the markup. Recognise the error
+page explicitly, before asking for fields.
+
+`dan-detail-noparam.html` and `rank-list-noparam.html` are byte-identical apart from the Google Tag
+Manager nonce, which is what makes it site-wide rather than per-page. No `score_detail.php`
+parameter-error capture exists yet; the page is generic enough that it is very likely the same, but
+that is an inference, not an observation.
 
 ## The per-section results — on the page, not yet parsed
 
-Below the count block a played chart carries **区間毎詳細成績** — the chart split into sections
-(区間1‥3 on the verified charts), each with its own crown and counts:
+Below the count block a played chart carries **区間毎詳細成績** — the chart split into sections,
+each with its own crown and counts:
 
 | Per section | Marker |
 |---|---|
 | Label | `.section_lavel` — the site's own spelling — holding `区間N` |
-| Crown | `.section_crown` → a `crown_large_<N>` image **of its own** |
+| Crown | `.section_crown` → an `img.crown` with a `crown_large_<N>` image **of its own** |
 | Score and counts | the block **reuses** `.high_score`, `.good_cnt`, `.ng_cnt`, `.ok_cnt`, `.pound_cnt` |
 
-Two consequences for any parser of this page. The main record's markers are **not unique in the
-document** — the section blocks repeat the same classes and the same `crown_large_*` images below
-it. The main block comes first in document order, so a parser that takes the *first* match reads
-the right thing, and one that assumes uniqueness or collects all matches will mix sections into
-the main record. Nothing consumes the per-section data yet; when something does, it selects within
-one section block, never globally.
+**The number of sections is a property of the chart, not a constant.** Song 1178 level 4 has
+区間1–区間3; song 1370 level 4 has 区間1–区間5. Nothing bounds it at three, or at five. Count what
+the page gives you.
+
+Two consequences for any parser of this page.
+
+**The main record's markers are not unique in the document.** The section blocks repeat the same
+count classes below it. The main block comes first in document order, so a parser that takes the
+*first* match reads the right thing, and one that assumes uniqueness or collects all matches will
+mix sections into the main record.
+
+**The crown is the sharp case, because the class is identical.** The main crown is
+`img.crown` inside `.scoreDetailStatus`; each section crown is *also* `img.crown`, inside
+`.section_crown`. On song 1178 every one of the four is `crown_large_2`, so a wrong selector still
+happens to give the right answer. On song 1370 they differ: the main crown is `crown_large_1` while
+区間3 is `crown_large_2` (and 区間1, 2, 4, 5 are `crown_large_1`). A "last match" or a "collect all
+and take one" read reports **gold for a silver chart**. Scope the main crown to
+`.scoreDetailStatus`, or take the first `img.crown` in document order.
+
+Nothing consumes the per-section data yet; when something does, it selects within one section
+block, never globally.
 
 ## Not yet parsed
 
 The parser reads crown, rank, high score, all counts and the play options. Deliberately left for
-when something needs them: the per-section results above, and **when the score was set** — the page
-has no visible datetime on a played chart; the only dated feed on the site is the titles-obtained
-tab (see [Reading: history](Reading-History)).
+when something needs them: the per-section results above, `div.ranking`, and **when the score was
+set** — the page has no visible datetime on a played chart. The only dated feed on the site is the
+titles-obtained tab (see [Reading: history](Reading-History)).
 
 Dan is no longer a gap: it is read structurally from the [dan board](Reading-Dan-and-Rankings), not
 from this page. An earlier note listed the drum tone (音色) as an unparsed field of this page —
-wrongly: **the string 音色 does not occur on the page at all**, in the captured copy or live. Tones
-exist only in [settings](Writing-Settings) (`default_tone_setting`) and the
+wrongly: **the string 音色 does not occur on the page at all**, in any captured copy. Tones exist
+only in [settings](Writing-Settings) (`default_tone_setting`) and the
 [tone catalogue](Reading-Rewards).
+
+## Still open
+
+- What a logged-out `score_detail.php` request returns. Settled by fetching one without a session.
+- What `score_detail.php` returns with a missing or malformed parameter. Settled by fetching one.
+- What `div.ranking` shows when it is not `---位`, and what populates it.
+- `crown_large_0` and `crown_large_3` in a served page.
+- Whether the rank image is absent or zero on a played-but-unranked chart.
+- Whether the `a`-code probe still returns exactly 19 files.
 
 ## Screenshots
 

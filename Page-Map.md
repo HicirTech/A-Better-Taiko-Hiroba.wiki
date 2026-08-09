@@ -1,94 +1,174 @@
 # Page map
 
-Every Hiroba endpoint we know, with what it is for. Read pages return HTML we parse; write pages are
-edit forms whose POST goes to an `ajax/*.php` endpoint (see [Writing data](Writing-Data)).
+Every Hiroba endpoint we know of, with what it is for. Read pages return HTML we parse; write pages
+are edit forms whose POST goes to an `ajax/*.php` endpoint (see [Writing data](Writing-Data)).
 
-This table is the source of truth for the URLs. The code's URL builders and constants are derived
-from it; keep the two in agreement.
+This is an inventory, not a specification. Nothing in the code is generated from it: as of
+2026-08-09 `packages/core/src/` holds DOM parsers, models, the dan-image readers and the result
+types, and **no HTTP layer at all** — no URL builders, no base-URL constant, no endpoint table. So
+this page is where a URL gets written down, and the only thing keeping it honest is the evidence
+column.
 
-`BASE_URL` = `https://donderhiroba.jp`. Everything below was visited in a logged-in session on
-2026-07-25 unless marked otherwise.
+## How to read the evidence column
+
+Rows differ enormously in how well they are known, so every row says so. In descending strength:
+
+| Marker | Means |
+|---|---|
+| **capture** | A saved page for this URL sits in `reference/hiroba-pages/`. Re-checkable offline |
+| **live** | Opened in a logged-in session and read on the spot; no artifact was kept |
+| **linked** | Never opened. It appears as an `href` or a handler target inside a page that *was* captured, so the URL is real; what it returns is unknown |
+| **JS** | Named only inside `js/corner/*.js`. The site would send this; nothing says what comes back |
+
+Captures were taken on four days — 2026-07-24, 07-26, 08-08 and 08-09 — and a few pages have more
+than one. Where the date matters (a page that changed, or a claim about a moment) it is stated in
+the row.
+
+`BASE_URL` = `https://donderhiroba.jp`, and everything below is relative to it **except the My Don
+art**, which is served from `img.taiko-p.jp` — see the image section.
 
 ## Session
 
-| Page | URL | Returns |
-|---|---|---|
-| Login | `login.php` | Where every page bounces when the session is gone |
-| Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one |
-| Add a card | `card_add.php` | Only reachable from the card-select flow — opened directly it lands on `card_complete.php?result=10001` (registration failed) |
-| Logged-in home | `index.php` | Announcements, the profile block, the menus |
-| Logout | `logout.php` | Ends the session |
+| Page | URL | Returns | Evidence |
+|---|---|---|---|
+| Login | `login.php` | Where every page bounces when the session is gone. The logged-out body carries a GET form to `login_process.php` | capture (as the body `mypage_top.php` returns logged out) |
+| Card select | `login_select.php` | Cards under the BNID; also the POST target to pick one | live (screenshot only — see [Authentication](Authentication-and-Accounts)) |
+| Add a card | `card_add.php` | Only reachable from the card-select flow — opened directly it lands on `card_complete.php?result=10001` (registration failed) | live |
+| Logged-in home | `index.php` | Announcements, the profile block, the menus | capture (08-09) |
+| Logout | `logout.php` | Ends the session. `js/corner/logout.js` confirms it: a `confirm('ひろばを出ますか？')` then `location.href='./logout.php'` | linked + JS |
 
 ## Read pages
 
-| Page | URL | Returns |
-|---|---|---|
-| Profile / my page | `mypage_top.php` | Nickname, title, region, dan label, score summary, My Don, favourite songs |
-| My Don costume | `mypage_kisekae.php` | Costume slots 1–5, colours, preview image |
-| Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination |
-| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record |
-| Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** |
-| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` | The actual table: position, name, score |
-| Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward |
-| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page |
-| History — news | `history_mynews.php` | Recent events as sentences |
-| History — titles | `history_gettitle.php` | Titles obtained, with approximate dates |
-| History — songs | `history_recent_score.php` | Recently played songs with count blocks |
-| Rewards menu | `reward_top.php` | Links to the five catalogues |
-| Rewards | `reward_kisekae.php?type=1..5`, `reward_title.php`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained |
-| Other player | `user_profile.php?taiko_no=T` | Another card's public page |
-| Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers |
-| Block list | `mypage_block_list.php` | Blocked players |
-| Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` |
-| Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters |
-| Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead |
-| Announcements | `message_list.php`, `message.php?id=` | Notices |
-| Rewards / campaign | `campaign_top.php` | **Requires parameters** — opened bare it returns パラメータが不正です |
-| FAQ / terms | `other_faq.php`, `other_agreement.php` | Static |
-| Generated art | `imgsrc_mydon.php`, `imgsrc_titleplate.php`, `imgsrc_danlabel.php?taiko_no=T`, `imgsrc_dani.php?taiko_no=T&dan=N&img=0`, `imgsrc_tokenplate.php?id=`, `imgsrc_kisekae.php?cos=N&type=T` | Server-rendered and keyed by the card. `imgsrc_dani` and `imgsrc_danlabel` carry state that exists **nowhere in the HTML** |
+| Page | URL | Returns | Evidence |
+|---|---|---|---|
+| Profile / my page | `mypage_top.php` | Nickname, title, region, dan label, score summary, My Don, favourite songs | capture ×3 (07-24, 08-08, 08-09) |
+| My Don costume | `mypage_kisekae.php` | Costume slots 1–5, colours, preview image | capture |
+| Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination | capture, all eight genres |
+| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record | capture ×3 (played, not played, cross-check) |
+| Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required** | capture (`rank=1`; the bare-parameter error too) |
+| Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` | The actual table: position, name, score | capture ×3 |
+| Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
+| Dan detail | `dan_detail.php?dan=1..15` | One dan's page, with a `スコア更新日時` timestamp. **`dan` is required**; 16–19 have no page | capture (dan 1, 9, 15; plus 16, 19 and bare as errors) |
+| History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
+| History — titles | `history_gettitle.php` | Titles obtained, with approximate dates | capture (08-09) |
+| History — songs | `history_recent_score.php` | Recently played songs with count blocks; paginated | capture ×3, including page 2 |
+| Rewards menu | `reward_top.php` | Links to the five catalogues, and nothing else | capture |
+| Rewards | `reward_kisekae.php[?type=2..5]`, `reward_title.php?type=0\|1`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained | capture ×6 |
+| Other player | `user_profile.php?taiko_no=T` | Another card's public page | capture ×1 |
+| Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers | capture ×3 |
+| Block list | `mypage_block_list.php` | Blocked players (the captured one is empty) | capture |
+| Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` | capture (a results page) |
+| Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters — see [Competitions and challenges](Competitions-and-Challenges) | capture ×3 (08-09) |
+| Challenge / competition forms | `challenge_form.php`, `compe_form.php` | The two create forms. `compe_form.php` is where `compe_top.php`'s 大会を作る button sends you | linked (never opened; `challenge_form.php` was read live once) |
+| Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead | live — and note `select_song.php` occurs in **no** capture; what every capture shows is the `form_data.php` handoff |
+| Announcements | `message.php?id=<n>` | One notice. `index.php` links six of them plus `message_list.php` (以前のお知らせ) for the archive; the logged-out page links the same notices as `message_sp.php?id=<n>` | linked (all three; none opened) |
+| Rewards / campaign | `campaign_top.php?campaign_id=<n>` | Opened bare it returns パラメータが不正です. `index.php` links `campaign_id=41` | capture (the bare error) + linked (the real form) |
+| FAQ / terms / about | `other_faq.php`, `other_agreement.php`, `other_about.php` | Static. `other_about.php` is a 「ドンだーひろばで出来ること」 banner on the logged-out page | capture (`other_faq.php`) + linked (the other two) |
 
-Errors come as one page shape, heading `エラー`, with two bodies: `パラメータが不正です。` for a
-missing or invalid parameter (`rank_list.php` without `taiko_no`, `dan_detail.php` bare,
-`campaign_top.php` bare) and `指定されたページは存在しません。` for a page or value that does not
-exist (`dan_detail.php?dan=16`, `mypage_comment.php`). Recognise the shape rather than treating it
-as "page removed" — but the two bodies do distinguish "bad request" from "nothing there".
+Errors come as one page shape, heading `エラー`, with two bodies. `パラメータが不正です。` means a
+missing or invalid parameter — captured for `rank_list.php` without `taiko_no`, `dan_detail.php`
+bare, and `campaign_top.php` bare. `指定されたページは存在しません。` means the page or value does
+not exist — captured for `dan_detail.php?dan=16` and `?dan=19`, which are byte-identical apart from
+the per-response GTM nonce. `mypage_comment.php` was seen returning the same body in a live session;
+that one has no capture. Recognise the shape rather than treating it as "page removed" — but the two
+bodies do distinguish "bad request" from "nothing there".
+
+## Generated images
+
+| URL | Keyed by | Evidence |
+|---|---|---|
+| `imgsrc_dani.php?taiko_no=T&dan=N&img=0` | the card and the dan | capture (referenced by `dan_top.php`) + the PNGs were fetched |
+| `imgsrc_danlabel.php?taiko_no=T` | the card | capture + fetched |
+| `imgsrc_titleplate.php[?taiko_no=T]` | the card — **bare on your own my-page**, with `taiko_no` on someone else's | capture (referenced only) |
+| `imgsrc_tokenplate.php?id=<hex>` | an opaque id printed in the page | capture (referenced only) |
+| `imgsrc_kisekae.php?cos=N&type=T` | **not the card** — a costume item and its slot. No taiko number appears in it, and `mypage_kisekae.php` and `reward_kisekae.php` reference the identical URLs | capture (referenced only) |
+| `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>` | the card | capture (referenced only) |
+
+Two things to keep straight.
+
+**The My Don art is off-host.** Every capture that shows a My Don — my-page, `index.php`, the score
+detail pages, the friend lists, the ranking details, another player's profile — renders it as
+`<img class="customd_mydon" src="https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taiko_no>">`,
+75 occurrences in all. There is **no `imgsrc_mydon.php` in any capture.** That name exists only in
+`js/corner/mydon.js`, where `attrMydonImageSrc` builds
+`imgsrc_mydon.php?face=&body=&limb=&cos1=…&cos5=` — a live *preview* while you are editing a costume,
+built from the form's current values rather than from a taiko number. So the two are different
+endpoints doing different jobs, and a client that wants a player's My Don wants the `img.taiko-p.jp`
+one. Read it off `img.customd_mydon` rather than composing it.
+
+**Whether these need a session is untested.** Every image this project has ever fetched went through
+`tools/edge-capture/fetch-image.mjs`, which fetches from inside a logged-in page. Nothing on disk
+says what any of them returns without a cookie. The `img.taiko-p.jp` URL is a separate case only in
+that a `donderhiroba.jp` cookie would not be sent to another host at all — it has still never been
+fetched by us.
+
+`imgsrc_dani` and `imgsrc_danlabel` carry state that exists **nowhere in the HTML**: what the plate
+and label say has to be read out of the pixels ([Dan and rankings](Reading-Dan-and-Rankings)).
 
 ## Write edit pages and their ajax targets
 
-Only some pages carry the `_tckt` a write needs: `mypage_top.php`, `score_list.php` and every edit
-page do; `score_detail.php`, `index.php` and the history pages do not. Take the token from a page
-that has one.
+`_tckt` is **not a page-level property.** It is emitted once per action form, so a page's token count
+tracks how many things it offers to change, and a page with nothing to act on carries none — even
+when it has a ↻ button. Counted across the captures:
 
-| What you change | Edit page (GET, for `_tckt`) | POST target |
-|---|---|---|
-| Title | `mypage_title_edit.php` | `ajax/check_ip_title.php`, then `ajax/change_mydon_profile.php` (`mode=title`, field `newTitle`) |
-| Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` |
-| Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) |
-| My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` |
-| Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` |
-| 大好きな曲 | `portal_favorite_song_select.php` (+ `?song_del=1` to clear) → picker → back with `session_flg=1` | `ajax/mypage_song.php` |
-| お気に入り 30 | `favorite_song_select.php?init=1` to load current, then `?song_no_N=S&session_flg=1` per slot via `form_data.php` → `select_song.php` | `ajax/myfavorite_song.php` (only what was staged) |
-| Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` |
-| Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` |
-| Competitions | `compe_list.php` and the create form | `ajax/compe_create.php`, `ajax/compe_entry.php` |
-| Refresh from the arcade | any page with the ↻ icon | `ajax/update_player.php`, `ajax/update_score.php` |
-| Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) |
+| Page | `_tckt` inputs |
+|---|---|
+| `mypage_top.php` | 3 — one bare in `#content`, one in the 大好きな曲 form, one in the rename dialog |
+| `score_list.php?genre=N`, `mypage_kisekae.php`, the two favourite editors, the two title editors, `mypage_other_setting.php` | 1 each |
+| `friend_list.php` (empty list) | **0** |
+| `friend_wait_list.php` (1 row) | 1 |
+| `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
+| `user_profile.php` | 2 |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `compe_top.php`, `compe_list.php`, `challenge_history.php`, the dan and ranking pages | 0 |
+
+So "take the token from a page that has one" still holds, but pick the page by what it *offers*, not
+by where the user happens to be. `mypage_top.php` and any score list are the reliable sources. See
+[Refreshing data](Refreshing-Data) for the pages that show a ↻ they cannot actually use.
+
+| What you change | Edit page (GET, for `_tckt`) | POST target | Evidence |
+|---|---|---|---|
+| Title | `mypage_title_edit.php` | `ajax/check_ip_title.php`, then `ajax/change_mydon_profile.php` (`mode=title`, field `newTitle`) | capture + executed |
+| Title parts | `mypage_titleparts_edit_sp.php` | `ajax/change_mydon_profile.php` | capture + JS (never executed) |
+| Donder name | the `#dialog` form on `mypage_top.php` | `ajax/change_mydon_profile.php` (`mode=name`) | capture + executed |
+| My Don costume / colours | `mypage_kisekae.php` | `ajax/check_ip_kisekae.php` then `ajax/change_mydon.php` | capture + executed |
+| Costume wardrobe (きせかえタンス) | `mypage_kisekae.php` | `mypage_kisekae_favorite_save.php?cos1=…&cos5=` — a plain GET navigation, not an ajax call | linked (the page itself was never opened) |
+| Game & profile settings | `mypage_other_setting.php` | `ajax/mypage_other.php` | capture + executed |
+| 大好きな曲 | `portal_favorite_song_select.php` (+ `?song_del=1` to clear) → picker → back with `session_flg=1` | `ajax/mypage_song.php` | capture + executed |
+| お気に入り 30 | `favorite_song_select.php?init=1` to load current, then `?song_no_N=S&session_flg=1` per slot via `form_data.php` | `ajax/myfavorite_song.php` (only what was staged) | capture + executed |
+| My comment | `mypage_comment.php` — **gone**, see below | the form's own action | JS |
+| Follow / block | the friend lists | `ajax/follow_on.php`, `follow_off.php`, `friend_block_on.php`, `friend_block_off.php` | capture + JS (never executed — they affect other people) |
+| Challenges | `challenge_form.php` | `ajax/challenge_send.php`, `challenge_respond.php`, `challenge_cancel.php` | JS (never executed) |
+| Competitions | `compe_form.php` to create, `compe_list.php` and `compe_top.php` to enter | `ajax/compe_create.php`, `compe_entry.php`, `compe_cancel.php`, `compe_cancel_create.php` | JS (never executed) |
+| Refresh from the arcade | any page with the ↻ icon | `ajax/update_score.php` — and **only** that one | capture + executed |
+| Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) | live |
+
+`ajax/update_player.php` is deliberately absent from that table. `update.js` ships a plugin that
+posts to it, but the endpoint answers a 404 and no page binds the plugin — see
+[Refreshing data](Refreshing-Data).
 
 ## The site's own JavaScript
 
-Worth knowing, because it is where the endpoints and their fields are declared:
+Where the endpoints and their fields are declared. Nine files are saved under
+`reference/site-js/`; two more are loaded by pages but have never been fetched.
 
-| File | Covers |
-|---|---|
-| `js/corner/update.js` | The ↻ refresh, all three plugins — [Refreshing data](Refreshing-Data) |
-| `js/corner/mydon.js` | Costume, favourite songs, my comment |
-| `js/corner/dialog.js` | The rename dialog and the shared result codes |
-| `js/corner/title.js` | The title `<select>` page (`mypage_title_edit.php`) and its result codes |
-| `js/corner/title_parts.js` | The title-parts composer |
-| `js/corner/setting.js` | `settingComp` — the settings form's serialise-and-append |
-| `js/corner/friend.js` | Follow and block |
-| `js/corner/battle.js` | Challenges and competitions |
-| `js/corner/score.js`, `js/common.js` | Score pages, shared helpers |
+| File | Covers | On disk |
+|---|---|---|
+| `js/corner/update.js` | The ↻ refresh, all three plugins — [Refreshing data](Refreshing-Data) | yes |
+| `js/corner/mydon.js` | Costume, the two favourite-song flows, my comment | yes |
+| `js/corner/dialog.js` | The rename dialog and the shared result codes | yes |
+| `js/corner/title.js` | The title `<select>` page (`mypage_title_edit.php`) and its result codes | yes |
+| `js/corner/setting.js` | `settingComp` — the settings form's serialise-and-append | yes |
+| `js/corner/friend.js` | Follow and block | yes |
+| `js/corner/battle.js` | Challenges and competitions — nine plugins, seven endpoints | yes |
+| `js/corner/score.js` | Score-page interactions | yes |
+| `js/corner/logout.js` | The ひろばを出る confirm | yes |
+| `js/corner/title_parts.js` | The title-parts composer. Loaded by `mypage_titleparts_edit_sp.php` | **no** |
+| `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
+| `js/common.js` | Shared helpers, loaded by every page | **no** |
+
+`logout.js` is loaded by nearly every content page but not by all of them: `index.php` inlines the
+identical confirm as an `onclick` instead, and the error pages, `campaign_top.php` and the
+logged-out page load no `js/corner/*` at all.
 
 ## Query parameters that matter
 
@@ -98,11 +178,24 @@ Worth knowing, because it is where the endpoints and their fields are declared:
 - `song_no` — the song id.
 - `taiko_no` — target a specific card; omit to use the current active card. Required by `rank_list`.
 - `rank` — 1 Japan, 2 prefecture, 3 world.
-- `dan` — 1–19, 五級 through 達人.
+- `dan` — 1–19, 五級 through 達人; only 1–15 have a detail page.
+- `type` — the catalogue tab. `reward_kisekae.php` was captured bare and links `?type=2` あたま,
+  `?type=3` からだ, `?type=4` メイク, `?type=5` ぷちキャラ — the four tabs it is *not* showing. The
+  bare page is the きぐるみ tab, which is slot 1 in the costume form's own order, so `?type=1` is the
+  obvious spelling; that value has not been requested. `reward_title.php?type=0` is 称号 and `?type=1` is 称号パーツ,
+  both captured.
 - `order_type` — the friend lists' sort.
+- `campaign_id` — required by `campaign_top.php`.
+- `session_flg=1` — marks a return from the song picker; it stages state rather than reading it.
 
 ## Not covered here
 
-`mypage_comment.php` (マイコメント) returns 指定されたページは存在しません — the feature is gone from
-the site, though `js/corner/mydon.js` still carries its handler. 挑戦状 is **live**, despite an
-earlier note to the contrary; the 工事中 button in the menu is a different item.
+`mypage_comment.php` (マイコメント) returned 指定されたページは存在しません when it was opened in a
+live session — the feature is gone from the site. Both halves of it still ship: `mypage_top.php`
+carries an inline handler that sends `.mycommentButton` to that URL, and `js/corner/mydon.js` still
+carries the `mycommentComp` submit handler with its own result codes. Neither has anything behind it.
+
+`challenge_detail.php?challengeid=<n>` is named in `battle.js` as where an accepted challenge lands.
+It has never been opened and no capture links it.
+
+Open questions about this page are collected in [To be verified](To-Be-Verified).

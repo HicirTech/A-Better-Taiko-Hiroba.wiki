@@ -7,34 +7,47 @@ Two pages describe the player themselves: `mypage_top.php` (profile + score summ
 
 ## Profile — `mypage_top.php`
 
-**Captured page:** `profile.html` (~18 KB), kept as private reference · **Model:** `Profile`
-(identity + summary snapshot) — see [Data model](Data-Model)
+**Captured pages:** `profile.html` (~19 KB, 2026-07-24, favourite song *unset*),
+`profile-2026-08-08.html` and `profile-2026-08-09.html` (~21 KB each, favourite song *set*) — kept
+as private reference · **Model:** `Profile` (identity + summary snapshot) — see
+[Data model](Data-Model)
 
-The identity fields live in the `#mydon_area` block; the score summary lives in named count
-elements. The title and nickname carry **no class or id** — their position under `#mydon_area`
-(first div child = title line, second = name row) is the only contract the page offers, which
-makes them the most fragile part.
+Everything the profile shows about the player lives inside one block, `#mydon_area`: the title, the
+nickname, the dan label, the region and taiko number, the My Don render, the whole score panel and
+the どんメダル plate. The title and nickname carry **no class or id** — their position under
+`#mydon_area` (first div child = title line, second = name row) is the only contract the page
+offers, which makes them the most fragile part.
 
 ```
 mypage_top.php
-├─ #mydon_area
+├─ #mydon_area                    ← everything below is INSIDE this block
+│    ├─ imgsrc_titleplate.php     (the plate art the title is drawn on)
 │    ├─ title        (称号 — first div child, position only)
 │    ├─ nickname     (first div inside the second div child)
+│    ├─ dan          (image only: imgsrc_danlabel.php?taiko_no=T — there is NO dan text on
+│    │                this page; an old note claimed a regex-readable danText line, which the
+│    │                captured page disproves. A dan-less account renders no <img> at all —
+│    │                no blank plate; settled by the maintainer 2026-07-26)
 │    ├─ region       (.detail p №1 — "国・地域 ：香港"; a country/region, not a JP prefecture)
 │    ├─ taiko number (.detail p №2 — "太鼓番：<12 digits>")
-│    └─ dan          (image only: imgsrc_danlabel.php?taiko_no=T — there is NO dan text on
-│                     this page; an old note claimed a regex-readable danText line, which the
-│                     captured page disproves. A dan-less account renders no <img> at all —
-│                     no blank plate; settled by the maintainer 2026-07-26)
-├─ img.customd_mydon             → the My Don render (the page's only portrait image)
-├─ total_score_image_<N>.png     → summary.countLevel — which panel the counts belong to
-├─ silver/gold/donderful_crown_count → summary.crownCounts
-└─ best_rank_score_2 .. _8       → summary.rankCounts   (per rank grade)
+│    ├─ img.customd_mydon             → the My Don render (the page's only portrait image)
+│    ├─ div.total_score
+│    │    ├─ total_score_image_<N>.png             → summary.countLevel
+│    │    ├─ silver/gold/donderful_crown_count     → summary.crownCounts
+│    │    └─ best_rank_score_2 .. _8               → summary.rankCounts (per rank grade)
+│    └─ token plate  (.token_name + .token_count — どんメダル, optional)
+├─ div.mypage_menu                (rename / きせかえ / 称号編集 / ごほうび一覧)
+├─ div.favoriteSong  №1           (大好きな曲)      ← the only blocks outside #mydon_area
+└─ div.favoriteSong  №2           (お気に入りの曲)
 ```
+
+An older version of this tree drew `img.customd_mydon`, `total_score_image_<N>`, the crown counts
+and `best_rank_score_*` as **siblings** of `#mydon_area`. They are not; they are children of it.
+Only the two `div.favoriteSong` blocks (and the menu and the rename dialog) sit outside.
 
 ### The actual DOM
 
-Read off the live page, which is more precise than the line heuristics above:
+Read off the captured page, which is more precise than the line heuristics above:
 
 | Field | Selector |
 |---|---|
@@ -43,7 +56,7 @@ Read off the live page, which is more precise than the line heuristics above:
 | Dan | `img[src*="imgsrc_danlabel"]` — **an image**, `imgsrc_danlabel.php?taiko_no=T` |
 | Region | `.detail p:nth-of-type(1)` — `国・地域 ：香港` |
 | Taiko number | `.detail p:nth-of-type(2)` — `太鼓番：<12 digits>` |
-| My Don art | `img.customd_mydon` |
+| My Don art | `img.customd_mydon` — `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taikoNo>` |
 | Rank counts | `.best_rank_score_2` … `_8` |
 | Crown counts | `.silver_crown_count`, `.gold_crown_count`, `.donderful_crown_count` |
 | Medal | `.token_name` + `.token_count` (どんメダル<season>, and its count) |
@@ -58,8 +71,104 @@ Two things to correct against the older notes:
 - The どんメダル (token) block parses into `Profile.medal` (`.token_name` + `.token_count`), and it
   too is optional — another player's profile does not expose it at all.
 
-Whether the crown and score-rank summary reflects one difficulty or all of them depends on the
-ベストスコア表示 setting — see [settings](Writing-Settings).
+### `#mydon_area` does not identify my page
+
+**Verified across the captures.** The block is byte-identical — same markup, same numbers — on
+`profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html` and `index.html`: the same
+3,033 bytes in all four. `other-player/user-profile-p308.html` carries the block too, with that
+player's numbers. So a "am I on my page?" check written as *`#mydon_area` exists*, or as *the
+nickname/taiko-number selectors resolve*, will happily accept `index.php`, `dan_top.php` and
+someone else's `user_profile.php`.
+
+`div.favoriteSong` alone does not identify it either: `favorite-song-edit.html` and
+`favorite-folder-edit.html` each carry one, and the rename dialog (`#renameForm`,
+`#renameFormArea`) is on those two pages as well.
+
+What is unique in the captures is the **combination** — `#mydon_area` present *and* a
+`div.favoriteSong` present. Only the three `mypage_top.php` captures satisfy both, and only they
+carry two `favoriteSong` blocks. Use the pair, or match `h2.subtitleMypage` reading 大好きな曲
+alongside `#mydon_area`.
+
+**`id="_tckt"` is not a handle on this page.** It occurs **three times** — in `div.mypage_menu`, in
+the 大好きな曲 form, and in the rename form — with the same value in all three. A duplicate id, so
+`#_tckt` is only well-defined by luck of document order (which is what the page's own rename script
+relies on). Read the token from the form you are about to use, not from the page.
+
+### What the score panel counts — おに + 裏おに
+
+**Settled 2026-08-09, and it was previously stated wrongly here.** An older version of this page
+said the panel's scope "depends on the ベストスコア表示 setting", and [To be
+verified](To-Be-Verified) carried it as an open question claiming no level slice reconciled the
+numbers. Both were wrong. The panel counts **levels 4 and 5 together** — おに plus 裏おに.
+
+The earlier failure to reconcile came from summing the eight genre pages **without
+de-duplicating**: 195 songs appear in more than one genre ([score list](Reading-Score-List)), so a
+naive sum double-counts their charts. Summing raw across all eight pages and all levels gives
+silver 630 / gold 424 — which is exactly the "lists 630 / 422" figure the old open question was
+built on.
+
+De-duplicating by `(song_no, level)` across all eight genre captures of the verified account
+(4,902 distinct charts out of 5,782 icons) and comparing against the same day's
+`profile-2026-08-09.html`:
+
+| scope | silver | gold | donderful | Σ ranks 2–8 |
+|---|---|---|---|---|
+| level 4 only | 361 | 292 | 0 | 710 |
+| **level 4 + 5** | **471** | **320** | **0** | **886** |
+| all levels | 552 | 332 | 0 | 984 |
+| **the panel** | **468** | **320** | **0** | **883** |
+
+`gold` and `donderful` match exactly. Per rank bucket:
+
+| rank | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| lists, level 4+5 | 23 | 44 | 169 | 268 | 233 | 144 | 5 |
+| panel | 23 | 44 | **167** | **267** | 233 | 144 | 5 |
+
+Five of the seven buckets match exactly. Level-4-only and all-levels are off by hundreds, so the
+**scope is not in doubt**.
+
+A second reading agrees. The settings page offers ◆成績表示のむずかしさ = `disp_achievement_type`,
+whose options are `0` 設定しない（デフォルト）, `1` かんたん, `2` ふつう, `3` むずかしい, `4` おに,
+`5` おに＋おに裏 ([settings](Writing-Settings)). The verified account holds the default `0`, and its
+panel image is `total_score_image_5.png` — the number that means おに＋おに裏, which is the scope
+the counts reconcile to. **This correspondence is inference, not verification**: no capture exists
+of an account with a non-default `disp_achievement_type`, so nothing rules out `N` being fixed art.
+`disp_level_self`, which an older note tied to the panel, cannot be the source: it only takes
+`1`–`4`, and on the current settings capture the whole ◆ベストスコア表示 block containing it is
+**commented out of the HTML**.
+
+**The residual 3 is unexplained.** Do not round it away. Its shape is precise: the excess is
+entirely `silver`, entirely in buckets 4 and 5 (two charts and one chart), and it is exactly 3.
+Tested and rejected: it is *not* the three songs added since the July catalogue snapshot — 1497,
+1498 and 1514 are uncrowned at every level. It is *not* a per-song rather than per-chart rule for
+ura — 33 songs are silver at both level 4 and level 5, not 3. Left open in
+[To be verified](To-Be-Verified).
+
+### The panel counts ranked charts, not crowned ones
+
+**Verified, and it explains the panel's structure.** For any account,
+
+```
+Σ rank buckets 2–8  −  (silver + gold + donderful)  =  charts played but not cleared
+                                                       that still carry a rank
+```
+
+Verified account: `886 − 791 = 95`, and there are exactly **95** level-4/5 charts whose icon is
+`crown_button_played_<r>` with `r ≥ 2`. Sampled other player (`user_profile.php`): ranks sum to
+1280 and crowns sum to 1280 — difference 0 — and neither of their two captured genre pages contains
+a single `played` row. That second account's evidence is partial (2 of 8 genres captured), but the
+1280 = 1280 identity is exact and comes from the panel alone.
+
+So the rank buckets count charts that are **ranked**, the crown counts count charts that are
+**crowned**, and a chart can be the first without being the second. Rank 0 and rank 1 never appear
+on the panel — there is no `best_rank_score_0` or `_1` element.
+
+One caution when reading another player: on the single captured `user_profile.php` the silver
+element's class is `silver_crown_coun`, truncated, while `gold_crown_count` and
+`donderful_crown_count` are spelled in full. My-page captures spell all three in full. Other
+players are covered on [friends and players](Friends-and-Players); the point here is that the
+class names are not safe to assume identical across the two page types.
 
 ### Fields
 
@@ -72,8 +181,15 @@ Whether the crown and score-rank summary reflects one difficulty or all of them 
 | `favoriteFolderTitles` | the お気に入りの曲 block — titles only, in page order |
 | My Don art | `img.customd_mydon` |
 | `summary.countLevel` | `total_score_image_<N>.png` → N |
-| `summary.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` |
-| `summary.rankCounts` | `best_rank_score_2` … `best_rank_score_8` |
+| `summary.crownCounts` | `silver_crown_count`, `gold_crown_count`, `donderful_crown_count` — levels 4+5 |
+| `summary.rankCounts` | `best_rank_score_2` … `best_rank_score_8` — levels 4+5 |
+
+**`total_score_image_<N>` has only ever been seen as `N = 5`.** Six occurrences across six captures:
+`profile.html`, `profile-2026-08-08.html`, `profile-2026-08-09.html`, `dan-top.html`, `index.html`
+and `other-player/user-profile-p308.html` — four page types, two accounts, three dates, and no other
+value anywhere on disk. Treat `countLevel` as **read but unconfirmed as a variable**: store the `N`
+you find, do not branch on it, and do not assume `5` means what the paragraph above guesses it
+means until a second value is seen.
 
 ### The two favourite blocks
 
@@ -90,21 +206,41 @@ endpoints, and mixing them up sets the wrong thing ([favourite songs](Writing-Fa
 |---|---|---|
 | Songs | exactly one `li` | one `li` per song, in page order |
 | Title | `li .songName` | `li .songName` |
+| Title's wrapper | `li > div.songNameArea > div.name > span.songName` | `li > div.songNameArea > span.songName` — **no `div.name`** |
 | Font class | `songNameFont<genre>` when set, **bare `songNameFont`** when not | `songNameFont<genre>` |
+| `li` class | `songLisrArea<genre>` when set, **bare `songLisrArea`** when not | `songLisrArea<genre>` |
 | Song number | hidden `input#song_no`, carrying the set song | **none** — no number, no anchor, no data attribute |
 | Empty | the one `li` reads `未設定` | the block lists nothing |
 | Edit link | `portal_favorite_song_select.php` | `favorite_song_select.php?init=1` |
 
-**The bare font class is itself the empty marker.** A set song is rendered like any other title, with
-its genre in the class; 未設定 is the only text that arrives with a suffix-less `songNameFont`. Both
-states were read on the same page by clearing the favourite and setting it back
-([favourite songs](Writing-Favorite-Songs)): set, the block showed the title with
-`songNameFontnamco` and `#song_no` held the number; cleared, it showed 未設定 with the bare class and
-an empty `#song_no`.
+**The two blocks are structurally asymmetric.** 大好きな曲 wraps its title in an extra `div.name`;
+the folder does not. Both are reachable by `li .songName`, so use that. A selector that goes through
+`.name` works on one block and silently returns nothing on the other.
 
-The 大好きな曲 block also carries its picker form — `from=/mypage_top.php`, `list_type=""` and a
-`_tckt`. That form only navigates to the picker; it is not the save, and staging against
-`mypage_top.php` does nothing. The folder block carries no inputs at all.
+**Two independent empty markers, and they agree.** A set song is rendered like any other title, with
+its genre suffix on *both* classes; 未設定 is the only text that arrives with a suffix-less
+`songNameFont` **and** a suffix-less `songLisrArea`. In `profile.html` the counts are one bare
+`songNameFont` and one bare `songLisrArea`; in the two August captures, where the favourite is set,
+there are none of either. (`songLisrArea` — misspelled `Lisr`, not `List` — is the site's general
+song-row class, used on the score lists too; it is only an *unset* marker here, in the one-`li`
+大好きな曲 block.) Both states were read on the same page by clearing the favourite and setting it
+back ([favourite songs](Writing-Favorite-Songs)): set, the block showed the title with
+`songNameFontnamco` / `songLisrAreanamco` and `#song_no` held the number; cleared, it showed 未設定
+with both bare and an empty `#song_no`.
+
+**Trim everything.** A *set* title arrives padded — newline and tabs before and after the text
+inside `span.songName`, on both blocks. The *unset* `未設定` arrives with none. Untrimmed titles
+will not compare equal to catalogue names, and the difference between the two states is exactly the
+kind of thing that hides that bug.
+
+**The 大好きな曲 form is inert on this page.** It is `form[name="favorite_song"]` with
+`method="GET" action="mypage_top.php"`, carrying `from=/mypage_top.php`, `list_type=""`, a `_tckt`
+and `song_no` — but there is **no submit control of any kind** in it: no `type="submit"`, no
+`<button>`, no `input type="image"`. The page's inline script binds a `.songSelectButton` handler
+that would rewrite the action to `form_data.php` and submit, and **no element on the page carries
+that class** (likewise `.mycommentButton` and `.songDeleteButton`). The 設定する button is a plain
+`<a href="portal_favorite_song_select.php">`. So the form neither saves nor navigates; read its
+`song_no` and ignore the rest. The folder block carries no inputs at all.
 
 **This is the display, not the record.** The folder is listed here by title alone, and a title
 cannot be posted back; `favorite_song_select.php?init=1` is where each slot's number can be read.
@@ -117,32 +253,103 @@ Read a folder write back there, not here.
 
 ## My Don costume — `mypage_kisekae.php`
 
-**Captured page:** `costume.html` (~60 KB), kept as private reference · **Model:** `Costume`
+**Captured page:** `costume.html` (~59 KB), kept as private reference · **Model:** `Costume`
 
-The costume is stored in hidden form fields — read their `value`. This same page is also the write
-target for costume/color changes (see [Writing data](Writing-Data)).
+The costume is stored in hidden form fields — read their `value`. **This page is not the write
+target.** Its one `<form>` is
+`<form id="kisekae" name="kisekae" action="ajax/change_mydon.php" method="post">`, and that is where
+a costume change goes (see [Writing data](Writing-Data)).
 
 ```
-mypage_kisekae.php  (hidden form fields → value)
-├─ color_body    (default 1)
-├─ color_limb    (default 3)
-├─ color_face    (default 0)
-└─ costume_1 .. costume_5   (default 0 each; each has a def_* fallback id)
+mypage_kisekae.php
+├─ form#kisekae   action="ajax/change_mydon.php"
+│    ├─ _tckt
+│    ├─ color_body / color_limb / color_face   (hidden, name == id)
+│    └─ costume_1 .. costume_5                 (hidden, name == id)
+└─ (outside the form) the eight def_* fallbacks — see below
 ```
 
-| Field | Marker | Default |
+| Field | Marker | Value in the one capture |
 |---|---|---|
-| `colorBody` | `color_body` value | 1 |
-| `colorLimb` | `color_limb` value | 3 |
-| `colorFace` | `color_face` value | 0 |
-| `costume1..5` | `costume_1` … `costume_5` value | 0 |
+| `colorBody` | `#color_body` | 8 |
+| `colorLimb` | `#color_limb` | 8 |
+| `colorFace` | `#color_face` | 8 |
+| `costume1` | `#costume_1` | 0 |
+| `costume2` | `#costume_2` | 59 |
+| `costume3` | `#costume_3` | 68 |
+| `costume4` | `#costume_4` | 37 |
+| `costume5` | `#costume_5` | 126 |
+
+**There are no known defaults.** An older version of this table carried a "Default" column giving
+`color_body` 1, `color_limb` 3, `color_face` 0 and `costume_*` 0. Nothing sourced it: the only
+capture reads 8/8/8 and 0/59/68/37/126, and the parser deliberately substitutes nothing — a value is
+read from its hidden field or the parse fails. The values above are **one account's costume at one
+moment**, not defaults. `0` in a `costume_*` slot is a legitimate value meaning "empty slot", not a
+missing read.
+
+### The `def_*` fallbacks
+
+There are **eight** of them, not five, and they are the page's リセット (undo) values, not defaults:
+
+| Fallback | its `name` | mirrors |
+|---|---|---|
+| `#def_body` | `name="body"` | `#color_body` |
+| `#def_limb` | `name="limb"` | `#color_limb` |
+| `#def_face` | `name="face"` | `#color_face` |
+| `#def_costume_1` … `#def_costume_5` | `name="costume_1"` … `"costume_5"` | `#costume_1` … `#costume_5` |
+
+Three things follow, all read off the capture:
+
+- The colour fallbacks are named `def_body` / `def_limb` / `def_face`. **`#def_color_body` does not
+  exist.** An older note attached fallbacks only to `costume_1..5`; the colours have them too, under
+  different names.
+- All eight sit **outside** `form#kisekae`, so they are not submitted.
+- `def_costume_1..5` carry `name="costume_1".."costume_5"` — the **same `name` as the real fields**.
+  They are outside the form, so nothing collides today, but a parser that selects by `name` rather
+  than by `id` will pick up two elements per slot.
+
+Their role is confirmed by the site's own script (`mydon.js`, evidence about what the *client*
+sends, never about what the server answers): the リセット button copies each `def_*` value back into
+its live field. On the capture the two sets are identical, which is what you would expect on a
+freshly loaded page.
+
+### The picker is the only id source for costumes
+
+The costume page carries the full thumbnail grid, five tabs deep, and it is where costume ids come
+from. **It does not use `src`.** Each thumbnail is:
+
+```html
+<a name="4"><img src="image/sp/640/ajax-loader_640.gif"
+                 srctmp="imgsrc_kisekae.php?cos=4&type=1"></a>
+```
+
+The id is on the **anchor's `name`**, and the real image URL is in a non-standard **`srctmp`**
+attribute; `src` is a loader gif on the served page, swapped in by the script when the tab is
+opened. A parser reading `src` gets 258 identical loader gifs.
+
+`type` is the slot, and the page's script confirms the mapping: `#tab-cos-kigu` (きぐるみ) binds
+`changeCostume(1)` which writes `#costume_1`, and so on through `#tab-cos-acce` → `costume_5`. The
+capture holds **38 / 70 / 76 / 32 / 42** thumbnails for slots 1–5, 258 in total. Compare with
+[rewards](Reading-Rewards), where the same ids appear as `imgsrc_kisekae.php?cos=<id>&type=<slot>` —
+and where the two lists do **not** agree.
 
 `img.mydonImageOutput` carries **no `src`** on the served page — it is a client-side render target
-the page's own JavaScript fills, not a URL to read. The costume parser reads only the hidden field
-values; the My Don portrait comes from `mypage_top.php`'s `img.customd_mydon` instead.
+the page's own JavaScript fills from the live field values
+(`imgsrc_mydon.php?face=&body=&limb=&cos1=..&cos5=..`), not a URL to read. The costume parser reads
+only the hidden field values; the My Don portrait comes from `mypage_top.php`'s `img.customd_mydon`
+instead.
 
-If not a single costume field is found, treat it as a parse failure (the page shape changed or you
-are not logged in).
+### Failure rule — wiki and code disagree
+
+This page used to say: *if not a single costume field is found, treat it as a parse failure.* The
+parser does something stricter — it iterates all eight fields and fails on the first one missing, or
+on any value that is not a run of digits. **No capture discriminates between the two rules**: the
+one `mypage_kisekae.php` on disk has all eight fields with clean numeric values.
+
+The stricter rule is the better default and is what ships, so state it that way: **any of the eight
+missing is a parse failure.** Recorded here as a wording correction, not as a verified fact about
+the site — a page that renders, say, seven fields for some account would settle which rule is right,
+and no such page has been seen.
 
 ## Screenshots
 
@@ -153,5 +360,5 @@ are not logged in).
 
 ![My Don costume page](images/costume.png)
 
-*`mypage_kisekae.php`. The render's `src` carries the current `cos1`–`cos5`; the tabs are the colour
-picker and the five costume slots.*
+*`mypage_kisekae.php`. The render is built client-side from the current `cos1`–`cos5`; the tabs are
+the colour picker and the five costume slots.*

@@ -4,90 +4,248 @@ Three writes share one endpoint — `ajax/change_mydon_profile.php` — and are 
 Together they cover everything about how your card presents itself apart from the
 [My Don costume](Reading-Profile-and-MyDon).
 
-All three follow the [write pattern](Writing-Data): GET the page for `_tckt` and current values,
-POST, read back.
+All three follow the [project write rule](Writing-Data) — GET for `_tckt` and current values, POST,
+read back — except that the rename has no page to GET: its form is a dialog inside my page.
+
+**None of the three posts the form.** For all three the body is a field set the page's handler builds
+by hand; see [is the body the form?](Writing-Data#is-the-body-the-form). For the title the reason is
+concrete and captured: **`#newTitle` has no `name` attribute**, so serialising the form would omit
+the only field that matters.
+
+Evidence classes on this page follow [Writing data](Writing-Data#how-to-read-a-claim-on-this-page):
+*executed* > *captured* > *live-session* > *site JS*.
 
 ## Pick a title — `mode=title`
 
-Edit page: `mypage_title_edit.php`. Confirmed by an executed write.
+Edit page: `mypage_title_edit.php`, captured 2026-08-09 as `title-edit.html`. It loads
+`js/common.js`, **`js/corner/title.js`** and `js/corner/logout.js`, and its inline script is one
+line: `$('.title_chk').titleComp()`. The write is confirmed by an executed request.
 
 | Field | Value |
 |---|---|
-| `mode` | `title` |
+| `mode` | `title` — from the hidden `#mode` |
 | `getStatus` | `1` |
-| `newTitle` | the title id — an `<option>` value from the page's `<select id="newTitle">` |
+| `newTitle` | the title id — an `<option>` value from `<select id="newTitle">`, **except on the remove path**, below |
 | `_tckt` | CSRF token |
+
+### The markup, and why the body is not the form
+
+*Captured.* The page's form is `<form name="titlepartsForm" id="titlepartsForm" method="post"
+action="ajax/change_mydon_profile.php">` — yes, the **title** page's form is named `titlepartsForm`,
+and the title-**parts** page's form is named `titleForm`. The names are swapped. Do not select
+either page's form by name.
+
+Inside it:
+
+| Element | Notes |
+|---|---|
+| `<input type="hidden" id="mode" name="mode" value="title">` | |
+| `<input type="hidden" id="_tckt" name="_tckt">` | |
+| `<select id="newTitle">` | **no `name` attribute at all** — it is never serialised, and `titleComp` reads it as `$('#newTitle option:selected').val()` |
+| `<input type="hidden" name="getStatus" class="getStatus" value="1">` | identified by **class**, not id |
+| `<input type="hidden" name="setTitle" class="setTitle" value="on">` | identified by **class**, not id |
+| `<div id="title_parts_comp">` | plain text: the title currently displayed on the card |
+
+`getStatus` and `setTitle` sit inside the `.title_chk` button block, and `titleComp` reads them
+relative to the clicked element (`$(this).find('.getStatus')`). *Site JS + captured.*
 
 **The field is `newTitle`, not `setTitle`.** `setTitle` is a value on the confirm *button*
 (`on` / `off`), read by the page's own handler; it is never posted. Posting `setTitle=<id>` instead
-returns `result: 1` — "称号が選択されていません" — which reads like a validation failure but is
-really the server not finding the field it wants.
+returns `result: 1` — 称号が選択されていません — which reads like a validation failure but is really
+the server not finding the field it wants. *Executed.*
 
-Before the write, the page posts `mode` and `newTitle` to **`ajax/check_ip_title.php`**, which
+### What the page can and cannot tell you about the current title
+
+**The `<select>` cannot.** The only option carrying `selected` is the empty placeholder,
+`<option selected value="">(称号を選択してください)</option>`; **no title option is ever marked
+selected.** *Captured.* So this page is not a read-back for the title — the [rule to read back on the
+page that shows saved state](Writing-Data) has a specific consequence here: read my page, not this
+one.
+
+**The heading can, but only as text.** `<div id="title_parts_comp">` renders the currently-displayed
+title's *name* (on the captured account, 電脳神化 Ver.3.0). That is a display string, not an id;
+resolving it back to a `newTitle` value means matching it against the option labels, which is fragile
+where two titles share a name. Prefer my page for the display value and keep the id you wrote.
+
+### The option list
+
+*Captured 2026-08-09*: the `<select>` held **235 options** — `` (empty) = (称号を選択してください),
+`-` = (称号をはずす), then one option per owned title: `106` ドンだーデビュー！, `3`
+自慢のマイどんちゃん, `39` 通算 10プレイ, and so on. An earlier live-session note on the same account
+said 229. **That number is a moment, not a fact** — it grows as the account earns titles, so treat it
+as a shape (placeholder, remove, then owned titles) rather than a count to assert or assert against.
+
+The list is per account: it contains what **you** own, which is why it doubles as the validation
+list. Cross-check against [rewards](Reading-Rewards) when you need to know how a title was earned.
+
+### Removing the title is a different path
+
+*Site JS, `titleComp`.* The remove option's **value is `-`**, but `-` is never what gets posted:
+
+```
+if (newTitle == "-") {  confirm "称号を外しますカッ？";  newTitle = 0;  }
+else                  {  POST ajax/check_ip_title.php first  }
+```
+
+Two things follow, and both are easy to get wrong:
+
+- **The posted value is `0`, not `-`.** `-` is the option value; `0` is the field value.
+- **`check_ip_title` is skipped on the remove path.** The pre-check only runs when an actual title
+  was chosen. A client that always pre-checks will send `newTitle=-` to `check_ip_title.php`, which
+  the site never does.
+
+There is also a guard before any of this: if `newTitle` is the empty placeholder and `setTitle` is
+not `"off"`, the site alerts 称号を選ぶドン！ and sends nothing.
+
+### The pre-check
+
+On the normal path the page posts `mode` and `newTitle` to **`ajax/check_ip_title.php`**, which
 answers `{"result": true|false}`: `true` means the chosen title cannot be combined with what is
 currently equipped, and the site then warns that anything not newly chosen will be removed. Run the
-same pre-check rather than skipping to the save.
+same pre-check rather than skipping to the save. *Site JS for the branch; executed for the `false`
+case.*
 
-The title-specific result codes, from the page's own handler:
+### Result codes — the title endpoint's own
+
+*Site JS, `titleComp` in `title.js`.* Eight branches. **There is no `2` here**, unlike the rename
+table; see [result codes are per endpoint](Writing-Data#result-codes-are-per-endpoint).
 
 | `result` | Meaning |
 |---|---|
-| `0` | 設定を更新しました |
-| `3` | Saved, but the game-server sync failed |
-| `1` | 称号が選択されていません — no title in the request |
+| `0` | 設定を更新しました (**observed**) |
+| `3` | Saved, but the game-server sync failed — the site says to set it again, and still navigates away |
+| `1` | 称号が選択されていません — no title in the request (**observed**, by posting `setTitle`) |
 | `5` | 選択した称号は獲得していません — you do not own it |
-| `6` | Generic error, choose again |
+| `6` | エラーが発生しました — generic, choose again |
 | `705` | Stale page — re-GET for a fresh `_tckt` |
+| `900` | Maintenance |
+| `901` | Maintenance |
 
-The `<select>` listed **229 options** on the verified account: `` (empty) = 称号を選択してください,
-`-` = 称号をはずす (remove the title), then one option per owned title — `106` ドンだーデビュー！,
-`3` 自慢のマイどんちゃん, and so on. The list is per account: it contains what **you** own, which is
-why it doubles as the validation list. Cross-check against
-[rewards](Reading-Rewards) when you need to know how a title was earned.
+Anything outside this set falls through to a generic 更新に失敗しました。
 
 ## Combine title parts — `mode=titleparts` on `mypage_titleparts_edit_sp.php`
 
-称号パーツ設定 — a **custom title**, built rather than picked. The shape is fixed:
+称号パーツ設定 — a **custom title**, built rather than picked. Captured 2026-08-09 as
+`title-parts-edit.html`; before that date every claim in this section was unverified, and several
+were wrong.
+
+### The one weak spot, stated up front
+
+The page loads `js/common.js`, **`js/corner/title_parts.js`** and `js/corner/logout.js`. It does
+**not** load `title.js`. `title_parts.js` **is not among the nine JavaScript files this project has
+fetched**, so the code that actually builds this write has never been read.
+
+`title.js` — which *is* on disk — does contain a `titlepartsComp`, and that is where the posted field
+names below come from. But it cannot be the copy this page runs: its version reads the three slots as
+`$('#newTitle1 option:selected').val()`, and on the captured page `#newTitle1` is a hidden
+`<input>`, which has no `option:selected` and would yield `undefined`. It also reads
+`$('#title_parts_comp').text()`, and no element with that id exists on this page (only the classes
+`.title_parts_comp_1/2/3`).
+
+So: **the posted field names for this write are the weakest claim in this wiki's write pages.** They
+are read from a same-named function in a different file. Fetching `js/corner/title_parts.js` — a
+read, no side effect, the same one-line command that produced the other nine — settles it outright.
+
+### The shape
 
 ```
 [ part ] [ connector ] [ part ]
 ```
 
-Three slots, and the middle one is different in kind from the outer two:
+Three slots. *Captured*, they are **hidden `<input>` elements, not `<select>`s**, and the form's
+`name` and the element's `id` disagree:
 
-| Slot | Input | Chosen from | Picked by |
+| Slot | Element | Chosen from | Picked by |
 |---|---|---|---|
-| 1 | `#newTitle1` | `li.part_list` — the parts you own | `clicPart(n)` |
-| 2 | `#newTitle2` | `li.connect_list` — 47 connectors: `(なし)`, `(スペース)`, `は`, … | `clicConnect(n)` |
-| 3 | `#newTitle3` | `li.part_list` | `clicPart(n)` |
+| 1 | `<input type="hidden" name="newTitle10" id="newTitle1" value="">` | `li.part_list` | `clicPart(<id>)` |
+| 2 | `<input type="hidden" name="newTitle11" id="newTitle2" value="">` | `li.connect_list` | `clicConnect(<id>)` |
+| 3 | `<input type="hidden" name="newTitle12" id="newTitle3" value="">` | `li.part_list` | `clicPart(<id>)` |
 
-`0` means (なし) — an empty slot. On the verified account the three held `1380 / 3 / 1380`.
+`li.part_list` and `li.connect_list` are **confirmed** — the real class attribute is
+`class="part_txt part_list"` and `class="part_txt connect_list"`, so a selector must not be an exact
+class match.
 
-**The posted names are not the form's names.** The inputs are `name="newTitle10/11/12"` with
-`id="newTitle1/2/3"`, and `titlepartsComp` reads them **by id** and posts them as:
+Alongside them the form carries `mode=titleparts` (`<input type="hidden" id="mode" name="mode"
+value="titleparts">` — **confirmed**), `_tckt`, and three leftovers that belong to the title page's
+shape: `newTitle` (value `0`), `getStatus` (`1`) and `setTitle` (`off`). A trap: the 設定する button's
+wrapper is `<div id="newTitle" name="newTitle" class="radio titleparts_chk">`, so **`#newTitle` is a
+duplicate id** on this page — it matches a `<div>` before it matches the hidden input.
+
+### The page always opens empty
+
+*Captured.* The three slots ship `value=""`, and the inline script writes `0` into all three at load
+while setting the three display slots to `(なし)`:
+
+```
+document.getElementById('newTitle1').value = 0;   // and 2, 3
+$('.title_parts_comp_1').text('(なし)');           // and _2, _3
+```
+
+**So this page cannot be read for the current composition** — it is a blank composer every time. An
+older live-session note recorded the three slots holding `1380 / 3 / 1380`; the capture does not
+reproduce that, and the load-time reset says it cannot. Read the composed title from my page.
+
+### The parts and the connectors
+
+*Captured.* Each item is an `<li>` whose id lives in an inline **`onclick` attribute** — not an
+`href`, not a `data-` attribute:
+
+```html
+<li class="part_txt part_list"    onclick="clicPart(1380)"><div class="part_button">2021赤銀二段</div></li>
+<li class="part_txt connect_list" onclick="clicConnect(1)"><div class="part_button">(スペース)</div></li>
+```
+
+- **Parts** are per account. The captured account owns **four** entries: `0` (なし), `1380`
+  2021赤銀二段, `1716` 2024赤銀初段, `1842` 2025赤銀三段. `0` means an empty slot, and it is a real
+  list entry rather than a special case.
+- **Connectors: 47**, and the number is now confirmed rather than assumed. Values run `0`–`46`
+  contiguously: `0` (なし), `1` (スペース), `2` は, `3` が, `4` な, `5` で, … `44` ←, `45` ⇔,
+  `46` ※.
+
+`clicPart` and `clicConnect` are defined in the page's inline script. `clicConnect` assigns
+`#newTitle2` directly; `clicPart` instead registers a jQuery `delegate` on `ul.part_no_1` /
+`ul.part_no_3` each time it fires, so handlers accumulate as the user browses. Drive the hidden
+inputs directly rather than replaying the site's click path.
+
+### The posted body
+
+*Site JS — from `title.js`'s `titlepartsComp`, with the caveat above.*
 
 | Field | Value |
 |---|---|
-| `newTitle1` / `newTitle2` / `newTitle3` | the three slot values |
+| `newTitle1` / `newTitle2` / `newTitle3` | the three slot values, read by **id** |
 | `mode` | `titleparts` |
 | `_tckt` | CSRF token |
 
-Nothing else — no `setTitle`, no `getStatus`. This is the second endpoint where the form's field
-names and the posted field names differ; see [Writing data](Writing-Data).
+Nothing else — no `setTitle`, no `getStatus`, even though the form ships both. This is the second
+endpoint where the form's field names and the posted field names differ; see
+[Writing data](Writing-Data).
 
 ### Browsing the parts
 
-The part list is re-rendered by posting back to the edit page itself, not to an ajax endpoint:
+Two filters sit above the list. *Captured*, they are ordinary selects, and their names are **not**
+what this page used to claim:
 
-```
-POST mypage_titleparts_edit_sp.php   { kana_sort_vl: <1-50> }   // by reading:  あ, い, …, 英語, 数字, 記号
-POST mypage_titleparts_edit_sp.php   { ex_sort_vl:   <1-19> }   // by source:   段位道場, collaborations, gacha sets
-```
+| Control | Options |
+|---|---|
+| `<select name="kana">` | 50: `0` よみがな選択, `1`–`46` あ…ん, `97` 英語, `98` 数字, `99` 記号 |
+| `<select name="exhibitors">` | 19: `0` ジャンル選択, `1` 段位道場, `2` アイドルマスターコラボ, `3` 太鼓の達人 Ｖバージョンコラボ, `4` 東方Projectコラボ, then the 称号パーツガシャ sets and `15` その他 — the ids are **not in menu order** (`…10, 16, 17, 18, 11, 12, 13, 14, 15`) |
 
-The reply is a full page; the script keeps `li.part_list` (or `li.connect_list`) and the fresh
-`#_tckt` out of it. These are **search filters**, not part of what gets saved.
+Three tabs switch between them: `li[href="#part_all"]` 全て表示, `li[href="#part_kana"]`
+よみがな検索, `li[href="#part_exhibitors"]` ジャンル検索.
+
+**How the filtered list is fetched is unverified.** The tabs call `parts_chng(...)` and the selects
+call `parts_pdwn_chng(<value>, "kana"|"exhibitors", <slot>)` — both defined in `title_parts.js`,
+which is not on disk. This page previously described the filters as `POST
+mypage_titleparts_edit_sp.php { kana_sort_vl }` / `{ ex_sort_vl }`; **neither name occurs anywhere in
+the capture**, and no substring `sort_vl` does either. Whether the re-render is a POST back to the
+page, an ajax call, or client-side filtering is unknown. Either fetching `title_parts.js` or watching
+one filter change in the network log settles it. Whatever it is, it is a **search filter** and not
+part of what gets saved.
 
 ### Result codes
+
+*Site JS, `titlepartsComp` in `title.js` — and see the caveat: the running file may differ.*
 
 | `result` | Meaning |
 |---|---|
@@ -95,65 +253,86 @@ The reply is a full page; the script keeps `li.part_list` (or `li.connect_list`)
 | `3` | Saved, but the game-server sync failed |
 | `1` | 称号が選択されていません |
 | `5` | 選択した称号パーツは獲得していません — you do not own that part |
-| `6` | Generic error, choose again |
+| `6` | エラーが発生しました — generic, choose again |
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
 
-Not executed by this project — the contract above is read from the page and
-`js/corner/title_parts.js`.
+**Never executed by this project.** No response has been seen, and it is unknown whether a composed
+title needs anything staged.
 
-Two things observed around a composed title being active:
-
-- **The slots can hold a composition while an ordinary title is displayed.** The parts page read
-  `1380 / 3 / 1380` at a moment when the profile showed an ordinary title.
-- **`mode=title` replaces a composed title and clears the draft.** After setting an ordinary title
-  id, the profile showed that title and the three slots read `(なし)(なし)(なし)`. The two are
-  alternatives for one profile slot, not layers, and switching away discards the composition.
+One live-session observation worth keeping: **`mode=title` replaces a composed title.** After setting
+an ordinary title id, the profile showed that title and the parts page read `(なし)(なし)(なし)`. The
+two are alternatives for one profile slot, not layers. (Given that the page zeroes its slots at load
+anyway, the `(なし)(なし)(なし)` half of that observation is not evidence of anything — the profile
+half is.)
 
 ## Screenshots
 
 ![Title edit page](images/title-edit.png)
 
 *`mypage_title_edit.php`. The `<select>` is the per-account list of owned titles; its option value is
-the id posted as `newTitle`.*
+the id posted as `newTitle`. The select has no `name` — the body is not this form.*
 
 ![Title parts page](images/title-parts.png)
 
-*`mypage_titleparts_edit_sp.php`. Part, connector, part — and the filters that re-render the list by
-posting back to the page itself.*
+*`mypage_titleparts_edit_sp.php`. Part, connector, part — three hidden inputs the page zeroes on
+every load, and the two filters that re-render the parts list.*
 
 ## Rename — `mode=name`
 
 There is no rename page: it is a dialog on [my page](Reading-Profile-and-MyDon), opened by the
-ドンだーネーム変更 button. The form is in the page's `#dialog` element.
+ドンだーネーム変更 button. The form is in the page's `#dialog` element:
+`<form name="renameForm" id="renameForm" method="post" action="ajax/change_mydon_profile.php">`.
+*Captured.*
 
-| Field | Value |
-|---|---|
-| `mode` | `name` |
-| `oldName` | the current name, prefilled |
-| `newName` | the new name — **`maxlength="10"`** |
-| `_tckt` | CSRF token |
+This is one of the two writes where **the body is the form**: `profileUpdate` in `dialog.js` posts
+`$(this).serialize()`.
+
+| Field | Markup ships | Notes |
+|---|---|---|
+| `mode` | `name` | hidden `#mode` |
+| `oldName` | **`value=""`** | filled by JavaScript, not by the server |
+| `newName` | **`value=""`**, `maxlength="10"` | also filled by JavaScript — with the *current* name |
+| `_tckt` | empty | filled by JavaScript |
+
+**`oldName` is not prefilled by the page.** *Captured*: both name inputs ship empty. `dialog.js`'s
+`rename()` fills all three when the dialog opens:
+
+```
+#_tckt   ← the page's token
+#oldName ← the current name
+#newName ← the current name    ← note this one
+```
+
+So **the dialog opens with the new-name box already holding the old name**, and a client that submits
+without touching it posts a rename to the same name. Any UI built on this must decide deliberately
+whether to prefill or start empty, and must not treat "`newName` is non-empty" as "the user typed
+something".
 
 Hiroba's own warning next to the field is worth carrying into any UI we build: *do not enter
 personal information such as your real name.*
 
 Rename can be closed off temporarily — the page passes a `normal_maint` flag into the dialog
 (`rename('#dialog', '<name>', <tckt>, '0')`), and `1` makes it refuse with
-「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error. On the verified
-account it was `0`.
+「今はドンだーネームは変更できないドン！」. Handle that as a state, not an error. *Captured*: my page
+passed `'0'`. The same dialog ships on other pages (the 大好きな曲 editor, the favourite-folder
+editor) with an **empty** name and an **empty** `normal_maint` — there it prefills nothing and the
+guard never trips, so my page is the one to drive.
 
-**Names are filtered, and the message is not reliable.** `newName=tim1` was rejected:
+**Names are filtered, and the message is not reliable.** *Executed*: one four-character candidate was
+rejected —
 
 ```json
-{"result":1,"mode":"name","detail":{"value":"tim1","value_name":"tim1","_tckt":""},
+{"result":1,"mode":"name","detail":{"value":"<rejected name>","value_name":"<rejected name>","_tckt":""},
  "err_reason":0,"err_message":"不適切用語は使用できません"}
 ```
 
-`Timm` on the same account went through. Two things make 不適切用語 a poor thing to reason from:
+— while another on the same account went through. Two things make 不適切用語 a poor thing to reason
+from:
 
 - Players report the **same message appearing when they rename again too soon** after a previous
-  change, so it is used for more than banned words. On this account, though, `Tim` → `Timm` → `Tim`
-  back to back both succeeded, so whatever the interval is, it was not hit.
+  change, so it is used for more than banned words. On this account, though, three renames back to
+  back all succeeded, so whatever the interval is, it was not hit.
 - The banned list is a blacklist nobody outside Namco can enumerate; the community keeps its own
   partial lists.
 
@@ -161,7 +340,8 @@ Bandai Namco's own notice adds that names using unusable characters or containin
 information can be excluded from official recognition — a rule about content, not encoding.
 
 So: pass `err_message` straight through to the user. Do not paraphrase it as "that word is banned",
-because it might not be about the word at all.
+because it might not be about the word at all. *Site JS*: `result: 1` is the only branch that renders
+`err_message` — it goes into the dialog's `.errorArea` and the dialog stays open.
 
 **Renaming is blocked during maintenance.** Hiroba's daily window is 02:00–07:00 JST, and name and
 title changes are unavailable then — which is what the page's `normal_maint` flag is for.
@@ -178,28 +358,34 @@ JSON, shared by `mode=name` and `mode=title`. A real captured response, setting 
 and a successful rename:
 
 ```json
-{"result":0,"mode":"name","detail":{"value":"Timm","value_name":"Timm",
- "_tckt":"TCKT_REDACTED"},"err_reason":0,"err_message":""}
+{"result":0,"mode":"name","detail":{"value":"<new name>","value_name":"<new name>",
+ "_tckt":"<a fresh 32-char token>"},"err_reason":0,"err_message":""}
 ```
 
 `detail.value_name` is the display name of what was set — use it for the confirmation message
 instead of re-deriving it. `err_reason` accompanies `err_message` on a rejection.
 
-`detail._tckt` behaves **differently per mode**: a successful rename returns a fresh 32-character
-token, a successful title change returns `""`. So it can be used to chain rename writes but must not
-be assumed present — when it is empty, re-GET a page for a new token.
+`detail._tckt` behaves **differently per mode**: a successful rename returned a fresh 32-character
+token, a successful title change returned `""`. *Both executed, once each.* So it can be used to
+chain rename writes but must not be assumed present — when it is empty, re-GET a page for a new
+token.
+
+### Result codes — the rename endpoint's own
+
+*Site JS, `profileUpdate` in `dialog.js`.* Seven branches. Compare with the title table above: this
+one has a `2` and no `5`/`6`.
 
 | `result` | Meaning |
 |---|---|
-| `0` | Saved |
+| `0` | Saved (**observed**) |
 | `3` | Saved in the database, but **the game server sync failed** — the site tells the user to set it again |
-| `1` | Input rejected; `err_message` holds the reason |
-| `2` | Database update failed |
+| `1` | Input rejected; `err_message` holds the reason and is shown in the dialog (**observed**) |
+| `2` | Database update failed — 変更に失敗しました, dialog closes |
 | `705` | Stale page — reload for a fresh `_tckt` |
 | `900` / `901` | Maintenance |
 
-`result: 3` is the one to respect: a naive client would call it success. `detail._tckt` is a **fresh
-token** for the next write, and `detail.value_name` is the display name of what was set — use it for
-the read-back message instead of re-deriving it.
+`result: 3` is the one to respect: a naive client would call it success. Note that the site navigates
+to `mypage_top.php` on `0` and `3` alike, and also on `705`/`900`/`901` — the navigation is not a
+success signal.
 
 Open questions about this page are collected in [To be verified](To-Be-Verified).

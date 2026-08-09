@@ -1,16 +1,22 @@
 # Reading: score list
 
 **Page:** `score_list.php?genre=1..8[&taiko_no=T]`
-**Captured page:** `score-list-genre1.html` (genre 1, ~172 KB), kept as private reference
+**Captured pages:** `score-list-genre1.html` … `score-list-genre8.html` — all eight genres of one
+account, plus the two `other-player/` genre pages (genres 3 and 7) of a second account. Kept as
+private reference.
 **Model:** `Score` at list fidelity — see [Data model](Data-Model)
 
-One page per genre lists **every song in that genre at every level (1–5)**, played or not. There is
-**no pagination** — the whole genre is on one page. Eight pages are the whole catalogue.
+One page per genre lists **every song in that genre**, played or not, with one icon per difficulty.
+There is **no pagination** — no `rel="next"`, no `#pager`, the whole genre is on one page. Eight
+pages are the whole catalogue.
 
 ## The eight genres
 
-Read off the page's own tabs (`genre_tab_new_<name>_640.png`), which use the same names as the
-`songNameFont<name>` classes on every song title:
+Read off the page's own tabs, whose images are `genre_tab_new_<name>_<state>_640.png` where
+`<state>` is `on` for the genre you are looking at and `off` for the other seven — for example
+`genre_tab_new_jpop_on_640.png` and `genre_tab_new_kids_off_640.png` on the genre-1 page. **The
+state segment is not optional**; a matcher written as `genre_tab_new_<name>_640.png` finds nothing.
+The names are the same ones used by the `songNameFont<name>` classes on every song title.
 
 | # | Name | Genre | Songs |
 |---|---|---|---|
@@ -18,29 +24,35 @@ Read off the page's own tabs (`genre_tab_new_<name>_640.png`), which use the sam
 | 2 | `anime` | アニメ | 121 |
 | 3 | `kids` | キッズ | 64 |
 | 4 | `vocaloid` | ボーカロイド | 88 |
-| 5 | `game` | ゲームミュージック | 172 |
-| 6 | `namco` | ナムコオリジナル | 620 |
+| 5 | `game` | ゲームミュージック | 174 |
+| 6 | `namco` | ナムコオリジナル | 621 |
 | 7 | `variety` | バラエティ | 75 |
 | 8 | `classic` | クラシック | 43 |
 
 The tabs are displayed in the order 1, 3, 2, 4, 5, 7, 8, 6 — screen order is not the numbering, so
 read the `genre` query parameter rather than the tab's position.
 
-Counts are from one full read of all eight; they move as Namco adds and retires songs. They sum to
-1365 entries but only **1157 distinct songs**: **195 songs sit in more than one genre** (song 14
-七彩ボタン is in both 2 and 5, song 17 花オト裏拍子 in both 4 and 6). De-duplicate by `song_no`, and
-let the genres accumulate.
+Counts are from one full read of all eight, and they move as Namco adds and retires songs. They sum
+to **1368 entries** but only **1160 distinct songs**: **195 songs sit in more than one genre** (song
+14 七彩ボタン is in both 2 and 5, song 17 花オト裏拍子 in both 4 and 6; no song is in more than
+three). De-duplicate by `song_no`, and let the genres accumulate.
+
+That the numbers move is not a guess — it has been measured once. Against the July catalogue
+snapshot in `ai-context/reference/song-catalogue/`, this read gained **three songs and lost none**:
+1497 and 1498 in genre 5, 1514 in genre 6, taking genre 5 from 172 to 174, genre 6 from 620 to 621,
+and the totals from 1365/1157 to 1368/1160. Roughly two weeks, three songs.
 
 ## What one row looks like
 
-Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and the song name.
+Each song is one `li.contentBox.songLisrArea<genre>.devil`, holding the title and one `<a>` per
+difficulty, each linking to that chart's detail page and wrapping a crown icon.
 
 ```
-┌─ one chart entry ─────────────────────────────────────────────┐
-│  [crown icon]   Song name                                      │
-│   │                │                                           │
-│   │                └─▶ .songName span in the same li.contentBox   │
-│   └─▶ crown_button_<state>   ← the crown/clear state           │
+┌─ one song block ──────────────────────────────────────────────┐
+│  Song name                                                     │
+│  [crown] [crown] [crown] [crown]     ← levels 1, 2, 3, 4       │
+│    │                                                           │
+│    └─▶ crown_button_<state>[_<rank>]   ← the crown/clear state │
 │                                                                │
 │  <a href="score_detail.php?song_no=1002&level=4&genre=1">      │
 │         │            │            │           │                │
@@ -48,16 +60,62 @@ Each chart is an `<a>` linking to its detail page, wrapped with a crown icon and
 └───────────────────────────────────────────────────────────────┘
 ```
 
+A few structural details that are easy to get wrong:
+
+- **`songLisrArea` is misspelled** — `Lisr`, not `List`. Match the site's spelling.
+- Every block also carries a literal `devil` class. It is on all 1,678 blocks across the eight
+  pages and does not appear to mean anything about the song; do not filter on it, do not require it.
+- The title is `span.songName.songNameFont<genre>` inside `div.songNameArea`.
+
+### Levels 1–4 live in the song's block; level 5 is a separate block
+
+**A song's own block carries levels 1–4 only.** Ura is never a fifth icon inside it — it arrives as
+an entirely separate block for the same `song_no`, marked `div.songNameArea.ura`, holding exactly
+one link at `level=5`. Measured on all eight genre pages: every genre has *n* links at each of
+levels 1, 2, 3 and 4 and a smaller count at level 5 (genre 1: 182 each of 1–4, and 32 at level 5).
+The block counts follow — genre 1 has 182 songs in 214 blocks, and 214 − 182 = the 32 ura blocks.
+
+So an ura chart is found by looking for another block, not another icon, and the two blocks share
+their `song_no`.
+
+### The quoting trap
+
+Levels 1–3 are written with **single** quotes and levels 4–5 with **double**:
+
+```html
+<li><a href="...level=1..."><img class='crown easyjpop'   src="...crown_button_none_640.png"></a></li>
+<li><a href="...level=4..."><img class="crown onijpop"    src="...crown_button_gold_6_640.png"></a></li>
+<li><a href="...level=5..."><img class="crown oni_urajpop" src="...crown_button_silver_5_640.png"></a></li>
+```
+
+This holds on all ten captured genre pages, both accounts. A regex written with `class="crown`
+silently drops levels 1–3 — 546 of genre 1's 760 charts — and reports a clean parse of the rest.
+Parse the HTML rather than the text, or match both quote styles.
+
+The per-level class is a **third genre signal** alongside the block class and the title font class:
+`easy<genre>`, `normal<genre>`, `hard<genre>`, `oni<genre>`, `oni_ura<genre>`.
+
+### `_tckt`
+
+Every genre page carries `<input type="hidden" id="_tckt" name="_tckt" …>` inside `#content` — all
+eight, one occurrence each. Nothing on this page writes, so it is not needed here, but it is a
+token belonging to the session and must not leave the machine. See [fetch safety](Fetch-Safety).
+
 ## Fields to extract (per row)
 
 | Field | Source | Notes |
 |---|---|---|
 | `songNo` | `song_no` query param of the detail link | |
-| `level` | `level` query param | 1–5; ura (5) is its own row |
+| `level` | `level` query param | 1–5; ura (5) is its own block |
 | `genre` | `genre` query param | 1–8; may be null if absent |
 | `title` | `songName` span, else the anchor text | |
 | `detailUrl` | the `<a href>` | `score_detail.php?...` |
 | `crownIconUrl` | the crown `<img>` src | the `crown_button_*` image |
+
+**Read the query string by name, never by position.** On your own list the order is
+`song_no & level & genre`. On **another player's** list it is `song_no & level & taiko_no & genre` —
+`taiko_no` sits *between* level and genre, so anything positional silently reads the wrong field.
+Verified on the `other-player/` genre-3 capture.
 
 ## Crown states
 
@@ -73,21 +131,34 @@ The crown image on each row encodes the clear state, as
 | `crown_button_donderfull` | all-perfect (donderful) — **two l's**, see below |
 
 **The top state is spelled `donderfull`.** `crown_button_donderful_8_640.png` is a 404 on the site;
-`crown_button_donderfull_8_640.png` is the real file. Nothing else on the site agrees with it — the
-detail page classes the same idea `dondaful_combo_cnt` and the profile `donderful_crown_count`, so
-every page gets its own spelling and a parser must translate rather than assume. This was verified
-the hard way: the parser refused a real genre page for an account that owns donderful crowns, and
-one refused row failed the whole genre. The verified account owns none, which is why no captured
-page and no fixture had ever contained the image.
+`crown_button_donderfull_8_640.png` is the real file, and it is on disk in the `other-player/`
+genre-7 capture. Nothing else on the site agrees with it — the detail page classes the same idea
+`dondaful_combo_cnt` and the profile `donderful_crown_count`, so every page gets its own spelling
+and a parser must translate rather than assume. This was found the hard way: the parser refused a
+real genre page for an account that owns donderful crowns, and one refused row failed the whole
+genre. The main captured account owns none, which is why no earlier capture and no fixture had ever
+contained the image.
 
-The suffix is the **score rank** on that chart, 2–8, with `0` where there is none. Cross-checked on
-one chart: the list served `crown_button_silver_6` and the same chart's detail page showed
-`best_score_rank_6`.
+The suffix is the **score rank** on that chart, 2–8, with `0` where there is none.
+
+Cross-checked against detail pages on two charts, both reproducible from disk:
+
+| Chart | Score list | Detail page |
+|---|---|---|
+| song 1178, level 4 | `crown_button_gold_6` | `crown_large_2` + `best_score_rank_6` |
+| song 1370, level 4 | `crown_button_silver_5` | `crown_large_1` + `best_score_rank_5` |
+
+An earlier version of this page cited a chart whose list icon was `crown_button_silver_6` and whose
+*detail* page showed `best_score_rank_6`. That pairing is **not reproducible from any captured
+detail page** and appears to have been mis-copied from [Reading: history](Reading-History), where
+the same silver/6 pairing really does exist — against the recent-plays page, not the detail page.
+The two rows above replace it.
 
 ### What has actually been served
 
-Two accounts, all eight genres each, 5,782 charts apiece, read 2026-08-08 and 2026-08-09. Nineteen
-of the nominal thirty-three combinations have been seen:
+Ten genre pages are on disk — all eight of one account (5,782 charts, read 2026-08-08/09) and two
+genres of a second account (586 charts, read 2026-08-09), **6,368 charts in total**. Nineteen of the
+nominal thirty-three combinations appear in them:
 
 | Crown | Suffixes served | Where |
 |---|---|---|
@@ -101,16 +172,18 @@ Two things this settles and one it does not:
 
 - **The two axes really are independent.** `played_5` and `gold_5` both occur, so a rank cannot be
   inferred from a crown or the other way round.
-- **`donderfull` carries an ordinary rank suffix**, `crown_button_donderfull_8_640.png` and
-  `_7_`, on a real page — no longer an inference from the filename namespace.
+- **`donderfull` carries an ordinary rank suffix**, `crown_button_donderfull_8_640.png` (40 rows)
+  and `_7_` (3 rows), on a real page — no longer an inference from the filename namespace.
 - **`gold_0` has not been observed.** An earlier version of this page asserted it alongside
-  `played_0`. `played_0` is real and common (18 rows); `gold_0` does not appear once in 11,564
-  charts across two accounts. Absence is not disproof — a gold crown with no rank may simply be a
-  state neither player holds — but it is no longer something to state as seen. A parser must still
-  accept it: `0` means "no rank" for every crown, and refusing it would fail a whole genre.
+  `played_0`. `played_0` is real (18 rows); `gold_0` does not appear once in the 6,368 charts still
+  on disk. The original sweep covered both accounts' full eight genres — 11,564 charts — and found
+  none either, but **six of the second account's genre pages were deleted for data minimisation**,
+  so only 6,368 of that is still re-checkable. Absence is not disproof in either case; a gold crown
+  with no rank may simply be a state neither player holds. A parser must still accept it: `0` means
+  "no rank" for every crown, and refusing it would fail a whole genre.
 
-Never served on either account: any `_1` or `_9`, `gold_0/2/3/4`, `donderfull_0/2..6`, `silver_0`,
-`played_6/7/8`. They are accepted by the vocabulary and unseen in the wild.
+Never served in the ten pages on disk: any `_1` or `_9`, `gold_0/2/3/4`, `donderfull_0/2..6`,
+`silver_0`, `played_6/7/8`. They are accepted by the vocabulary and unseen.
 
 > **Design note — do not inherit the bookmarklet's filter.** The bookmarklet kept only rows whose
 > crown was present and not `crown_button_none`, i.e. **silver-and-above only**, and only levels
@@ -131,16 +204,16 @@ mention it.
 
 So read the catalogue here: `score_list.php?genre=N` gives every song in the genre with its
 `song_no` and title, and one page is one whole genre. Genre 1 holds **182 distinct songs** in
-**214 blocks** — the 32 extra blocks are ura entries, which **share their song's `song_no`** and
-differ only by `level=5`. Genre 6 holds 620 songs, so genre sizes vary a lot. The cost is that the
-page also carries every crown, which is a bigger fetch than a bare list would be; there is no
-smaller source.
+**214 blocks** — the 32 extra blocks are the ura entries described above. Genre 6 holds 621 songs in
+769 blocks, so genre sizes vary a lot. The cost is that the page also carries every crown, which is
+a bigger fetch than a bare list would be; there is no smaller source.
 
 **Cache the catalogue hard** — it changes when Namco adds or retires songs, which is occasional,
-never several times a day. A weekly TTL is generous; a daily one is wasteful. Because it changes at
-all, a re-read has to be folded into what is already known rather than replacing it: identity is
-the song number, genres accumulate across genre pages, and a genre page is authoritative only for
-its own genre — a song it no longer lists has left *that* genre, not necessarily the catalogue.
+never several times a day. Three songs in about two weeks is the one measurement there is. A weekly
+TTL is generous; a daily one is wasteful. Because it changes at all, a re-read has to be folded into
+what is already known rather than replacing it: identity is the song number, genres accumulate
+across genre pages, and a genre page is authoritative only for its own genre — a song it no longer
+lists has left *that* genre, not necessarily the catalogue.
 
 ## Fetch shape
 
@@ -149,9 +222,17 @@ its own genre — a song it no longer lists has left *that* genre, not necessari
 - The list gives you the set of `(song_no, level)` charts; fetch each
   [score detail](Reading-Score-Detail) only when the incremental decision says it changed.
 
-The top of each genre page also links the three ranking tables for that genre — see
+The top of each genre page also links the three ranking tables for that genre
+(`rank_list.php?genre=N&taiko_no=T&rank=1..3`) — see
 [dan and rankings](Reading-Dan-and-Rankings). What the page shows for a chart you have not played
 depends on the ベストスコア表示 setting in [settings](Writing-Settings).
+
+## Still open
+
+- Whether `crown_button_gold_0` is ever served.
+- Whether `_1` and `_9` rank suffixes exist at all, on any crown.
+- What the page looks like for an account whose ベストスコア表示 setting differs from the captured
+  one — every capture on disk was read under the same setting.
 
 ## Screenshots
 

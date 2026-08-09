@@ -1,84 +1,181 @@
 # Reading: history
 
 自分の履歴 — what recently happened on this card. Three tabs, three separate pages, all read-only
-and all sharing one layout. This is the closest thing Hiroba has to an activity feed, and it is the
-only place that carries **when** something happened.
+and all sharing one layout. This is the closest thing Hiroba has to an activity feed, and the
+titles tab is the only place on the site that carries **when** something happened.
 
 ## The three pages
 
-| Tab | URL | What it lists |
-|---|---|---|
-| ニュース | `history_mynews.php` | A sentence per event: best-score updates and titles obtained |
-| 称号 | `history_gettitle.php` | Every title obtained, newest first, with an approximate date |
-| あそんだ曲 | `history_recent_score.php` | The songs played recently, each with its full count block |
+| Tab | URL | Captured as | What it lists |
+|---|---|---|---|
+| ニュース | `history_mynews.php` | `history-mynews.html` | Ten events, newest first: best-score updates and titles obtained |
+| 称号 | `history_gettitle.php` | `history-gettitle.html` | Every title obtained, newest first, with an approximate date |
+| あそんだ曲 | `history_recent_score.php` | `history-recent.html`, `history-recent-2026-08-08.html`, `history-recent-page2.html` | Five recently played charts, each with its full count block |
 
-None of them carries `_tckt`; nothing here is writable.
+**None of them carries `_tckt`** — verified by grep on all five captures; nothing here is writable.
+All three share the same `#tabMenu` with the other two tabs as links, so the tab you are on is the
+`<li class="tab trio">` that holds text rather than an `<a>`.
 
 ## ニュース — `history_mynews.php`
 
-Free-form Japanese sentences naming the player, e.g.
+Ten `li.newslist.clearfix` rows inside `div#news.mainArea > ul.newsThumbList`. Each holds the
+player's mydon image and one `span.newsli.text` wrapping a single `<a>` whose text is a free-form
+Japanese sentence. Two templates in the capture, four rows each:
 
 ```
-<name>が、自己ベスト更新！「<song>」の「おに【裏】」で「968200」点とったドン！
+<name>が、自己ベスト更新！「<song>」の「<difficulty>」で「<score>」点とったドン！
 <name>が、称号「<title>」をゲットしたドン！
 ```
 
-Parseable, but the shape is prose and it names the difficulty in Japanese (`おに` / `おに【裏】`).
-Treat it as a **feed for display**, not as a data source — the same facts arrive in a structured
-form through the [score pages](Reading-Score-Detail). No timestamps, only ordering.
+**The row is more than prose — the anchor is structured.** A best-score row links to
+
+```
+score_detail.php?song_no=<S>&level=<L>&taiko_no=<T>&other=1&mode=0
+```
+
+so the song number and level are on the page in machine-readable form; only the score has to come
+out of the sentence. A title row links to `mypage_top.php` and carries nothing but the title name
+between its brackets. Distinguishing the two kinds by the link target is safer than by the wording.
+
+The difficulty word and the `level` parameter agree on the rows seen: `おに` with `level=4`,
+`おに【裏】` with `level=5`. Those are the only two difficulty words in the capture — an account
+that plays lower difficulties would show more, and nothing here says what they read as. Prefer the
+`level` parameter, which needs no table.
+
+**No timestamps.** No date string of any form appears on the page; recency is row order and nothing
+more.
+
+**It paginates.** The page ends with `ul#pager` holding
+`<a href="history_mynews.php?page=2" rel="next">もっと見る</a>`, plus a `div#loading` spinner —
+so the site itself expects the list to continue. Only page 1 has been captured; how far back it goes
+and whether `rel="prev"` ever appears are unmeasured.
+
+Earlier versions of this page called this tab a **feed for display, not a data source**, and treated
+it as unstructured. That was written before the page was captured and it undersold it: with
+`song_no` and `level` in the href it is a usable "what changed" cursor. It is still the weaker of
+the two deltas, because the score is embedded in prose and only ten events fit on a page, and the
+same facts arrive fully structured through the [score pages](Reading-Score-Detail).
 
 ## 称号 — `history_gettitle.php`
 
-Rows of `2026/07/22頃` + the title name. The `頃` ("around") is Hiroba's own hedge: the date is
-approximate. Unlike the played-songs tab this one is **not** truncated — the verified account showed
-223 rows, effectively the full history. Useful as the only record of *when* a title was earned, and
-as a cross-check that a title is owned before you try to [set it](Writing-Titles-and-Name).
+`div#get_title.mainArea > ul.titleThumbList`, one `<li>` per obtained title, each holding exactly
+two divs:
+
+```html
+<div class="get_date">2026/08/02頃</div>
+<div class="get_name">RAGING FIRE</div>
+```
+
+The `頃` ("around") is Hiroba's own hedge: the date is approximate. Every one of the dates in the
+capture carries it — there is no un-hedged variant to handle. The format is `YYYY/MM/DD頃`.
+
+**Not truncated, and not paginated.** Unlike the other two tabs the page has **no `#pager` and no
+`rel="next"`**, and the capture runs from `2022/01/14頃` to `2026/08/04頃` — the whole life of the
+card. The captured account shows **229 rows**. An earlier version of this page said 223; that was a
+different read at a different time, and the number is per account and grows, so treat it as a
+magnitude rather than a constant.
+
+**A title name is not a key, and neither is name + date.** The 229 rows carry only **210 distinct
+names**, and **11 rows duplicate another row's name *and* date exactly** — ダジャレdeオシャレ
+appears four times (twice on 2026/06/16頃, twice on 2026/02/14頃),
+UMAのﾌｫｰｽﾄﾚｰﾆ千ｸﾞ 【BPM180編】 four times, all on 2026/04/01頃. Why the site logs a title more than
+once is not known — the row carries nothing else to tell them apart. So this is a log of obtaining
+*events*, not a set of owned titles, and de-duplicating by name silently discards rows. If you want
+the set of titles owned, read the [title catalogue](Reading-Rewards); use this page for dates.
+
+Its real value is that it is the only record of *when* a title was earned, and a cross-check that a
+title is owned before you try to [set it](Writing-Titles-and-Name).
 
 ## あそんだ曲 — `history_recent_score.php`
 
-**Captured page:** `history-recent.html` (~27 KB), kept as private reference
 **Model:** `RecentPlay` → `Score` at recent fidelity — see [Data model](Data-Model)
 
 The richest of the three, and the most useful page on the whole site for this project: **five** rows,
 one per recently played chart. A row carries **exactly** what that chart's `score_detail.php`
-carries — verified by reading one chart on both pages, where crown, rank, high score and all nine
-counts agreed field for field — **plus** the サポート譜面 slot no other page has.
+carries — verified by reading song 1370 level 4 on both pages, where crown, rank, high score and all
+nine counts agreed field for field — **plus** the サポート譜面 slot no other page has.
 
 Per row (`div.scoreUser`):
 
 | What | Marker |
 |---|---|
 | Song title | `li.songNameTitleScore h2` (its class is `songNameFont<genre>`) |
+| Genre | *also* the row wrapper `div.contentBox.songLisrArea<genre>` — see below |
 | Difficulty | `img.levelIcon` → `icon_course02_<level>_640.png`, 1–5 |
 | Crown | `img.crownIcon` → `crown_0<N>_640.png` — **its own numbering, see below** |
 | Score rank | second `img.crownIcon` → `best_score_rank_<N>_640.png`; absent when never ranked |
-| High score | `div.scoreScore` — `851850点` |
-| 良 / 可 / 不可 / 連打 / 最大コンボ / 回数 / クリア / フルコンボ / ドンダフル | `div.playDataScore` beside each `img.score_name` → `score_name_<key>_640.png`, keys `good` `ok` `ng` `pound` `combo` `stage` `clear` `full_combo` `dondaful_combo` |
+| High score | `div.scoreScore` — `950180点`, no thousands separator |
+| 良 / 最大コンボ / 可 / 連打 / 不可 / 回数 / クリア / フルコンボ / ドンダフル | `div.playDataScore` beside each `img.score_name` → `score_name_<key>_640.png`, keys `good` `combo` `ok` `pound` `ng` `stage` `clear` `full_combo` `dondaful_combo` |
 | Play options | five `div.playDataArea.option` cells, commented in the HTML: サポート譜面 / ランダム / あべこべ / ドロン / 速度 |
 
-Read the counts **by their label image**, not by position: the block also holds a spacer cell whose
-label is `blank_640.gif`, and the score cell is a `.playDataArea.scoreElement` like the count cells
-are.
+Read the counts **by their label image**, not by position. Three reasons, all visible in the markup:
+
+- The document order is **良, 最大コンボ, 可, 連打, 不可**, then the last four — not the order the
+  detail page uses and not an order anyone would guess.
+- Between 不可 and 回数 sits a **spacer cell** whose label is `blank_640.gif` and which has no
+  `.playDataScore` at all.
+- The score cell is itself a `.playDataArea.scoreElement`, exactly like the count cells.
+
+**Trim every value.** The padding is inconsistent *within one row*: the first five counts are tight
+(`<div class="playDataScore">565回</div>`) while the last four are wrapped across lines with tab
+indentation (`<div class="playDataScore">\n\t\t\t\t\t11回\n\t\t\t\t</div>`). Both forms are in every
+captured row. A parser that trims nothing gets the first five right and the last four wrong.
+
+There is also a **sixth `div.modeArea`** sitting after the five option cells in the same strip. It
+is empty in all fifteen captured rows. Anything that takes "the option cells" as "every div in this
+strip" picks it up as a sixth option.
 
 ### The crown numbering is not the detail page's
 
 This page numbers its crowns differently from `score_detail.php`, and the two are **swapped in the
 middle**:
 
-| Image | This page | Compare `crown_large_<N>` |
+| Image | This page | Compare `crown_large_<N>` | Footing |
+|---|---|---|---|
+| `crown_01_640.png` | no crown | `crown_large_0` — no crown | **never observed** — inferred by elimination |
+| `crown_02_640.png` | **gold** | `crown_large_1` — silver | verified against captured pages |
+| `crown_03_640.png` | **silver** | `crown_large_2` — gold | verified against captured pages |
+| `crown_04_640.png` | donderful | `crown_large_3` — donderful | **never observed** — icon art only |
+
+The two middle rows are settled by cross-checking real charts across pages. The recent-plays capture
+is from 2026-08-09 and the genre lists from 2026-08-08/09, a couple of hours apart at most — close
+enough that a chart is unlikely to have changed between the two reads:
+
+| Chart | This page | Score list |
 |---|---|---|
-| `crown_01_640.png` | no crown | `crown_large_0` — no crown |
-| `crown_02_640.png` | **gold** | `crown_large_1` — silver |
-| `crown_03_640.png` | **silver** | `crown_large_2` — gold |
-| `crown_04_640.png` | donderful | `crown_large_3` — donderful |
+| song 1061, level 5 | `crown_02` + `best_score_rank_6` | `crown_button_gold_6` |
+| song 1433, level 4 | `crown_02` + `best_score_rank_7` | `crown_button_gold_7` |
+| song 1458, level 4 | `crown_02` + `best_score_rank_6` | `crown_button_gold_6` |
+| song 405, level 5 | `crown_02` + `best_score_rank_7` | `crown_button_gold_7` |
+| song 938, level 5 | `crown_03` + `best_score_rank_6` | `crown_button_silver_6` |
 
-Settled two ways: the icons' own art (the `crown_02` fill matches `crown_large_2`'s gold, `crown_03`
-matches `crown_large_1`'s silver) and a chart whose score list said `crown_button_silver_6` while
-this page showed `crown_03` with `best_score_rank_6`. A parser that reuses the detail numbering here
-reports every clear as a full combo and back, silently.
+There is a sixth, better one, because it spans **three** viewports on one chart inside a quarter of
+an hour — **song 1370 (Extreme End), level 4**:
 
-A row exists because the chart was played, so `crown_01` means **played**, the same shape
-`crown_large_0` with `stageCnt > 0` has on the detail page.
+| Where | What it shows |
+|---|---|
+| `history-recent-2026-08-08.html` | `crown_03` + `best_score_rank_5` + `818270点` |
+| `score-detail-1370-lvl4.html` | `crown_large_1` + `best_score_rank_5` + `818270点` |
+| genre-6 score list | `crown_button_silver_5` |
+
+One chart, three numbering schemes, one clear state. And a seventh check falls out of two captures
+of *this* page taken weeks apart: song 1061 level 5 reads `crown_03` at `929400点` in July and
+`crown_02` at `950180点` in August — the same chart upgrading silver → gold, in the direction the
+table says.
+
+**`crown_01` and `crown_04` have never appeared in captured markup.** `crown_04` rests on icon art:
+the fill of `crown_04` matches `crown_large_3`, and average non-black/non-white RGB was compared
+pixel-wise for the middle pair (`crown_02` (218,190,58) against `crown_large_2` (227,198,58);
+`crown_03` (164,196,196) against `crown_large_1` (171,205,205)) — see
+`ai-context/reference/crown-icons/`. `crown_01` rests on nothing but elimination: it is the only
+number left, and the icon is the empty crown. Capturing a row for a played-but-uncleared chart would
+settle `crown_01`, and a donderful player's recent-plays page would settle `crown_04`.
+
+A parser that reuses the detail numbering here reports every clear as a full combo and back,
+silently, which is why this is worth six cross-checks.
+
+A row exists because the chart was played, so `crown_01` would mean **played but not cleared**, the
+same shape `crown_large_0` with `stageCnt > 0` has on the detail page.
 
 ### Options
 
@@ -92,38 +189,54 @@ source.
 The cells are not shaped alike. The **サポート譜面 cell always ships an `<img>`**, `blank_640.gif`
 when the option was off; ランダム / あべこべ / ドロン hold `&nbsp;` when off and a `status_10_*`
 image when on; 速度 always holds one. So read the support cell by position and by "is it blank",
-and keep it out of the `status_10_` decoder — what it holds when it is *on* has never been seen.
+and keep it out of the `status_10_` decoder.
+
+**What the サポート譜面 cell holds when the option is *on* has never been seen.** In all fifteen
+captured rows it is `blank_640.gif`, and ランダム / あべこべ / ドロン are `&nbsp;` in every one of
+them — so the "image when on" half of the rule above is untested for those three too, and rests on
+the cells' own HTML comments. Only 速度 has ever been populated here, with `a3`, `a12`, `a18` and
+`a19`. Playing one chart with support on and capturing the row would settle the support cell;
+nothing on disk can.
 
 ### What the page does not carry
 
 - **No song number.** Not in an anchor, not in a query string — the string `song_no` does not
-  appear on the page at all. The row names its chart by title and level only, so turning one into
-  a `Score` needs the song resolved from somewhere that has numbers (the score lists). This is the
-  one thing the detail page has that a row does not.
+  appear on any of the three captures. The row names its chart by title and level only, so turning
+  one into a `Score` needs the song resolved from somewhere that has numbers (the score lists).
+  This is the one thing the detail page has that a row does not — and, now that
+  `history_mynews.php` is captured, the one thing the **ニュース** tab has that this one does not
+  either.
 
   **And the title is not a key.** A full read of all eight genres found **10 titles carried by more
   than one song number** — エンジェル ドリーム is 153, 433 *and* 1265; ファミレスウォーズ is 137 and
-  1259; likewise Fly away, ボクハシンセ, Phoenix, 濃紅 and others. Level does not separate them
-  either, since a re-release usually carries the same difficulties. So resolving a recent row by
-  title alone is ambiguous for those songs, and a resolver must either narrow by another signal or
-  decline to guess. The score lists carry the same play anyway; the recent page is a shortcut, not
-  the only road.
+  1259; likewise Fly away, ボクハシンセ, Phoenix, 濃紅 and others. Re-measured on the 2026-08-09
+  genre pages: still exactly 10, 1149 distinct titles across 1160 songs. Level does not separate
+  them either, since a re-release usually carries the same difficulties. So resolving a recent row
+  by title alone is ambiguous for those songs, and a resolver must either narrow by another signal
+  or decline to guess. The score lists carry the same play anyway; the recent page is a shortcut,
+  not the only road.
 
-  **The genre suffix is that other signal, and it rescues one title in ten.** Only エンジェル
+  **The genre signal is that other signal, and it rescues one title in ten.** Only エンジェル
   ドリーム separates: 153 is in both アニメ and ゲームミュージック while 433 and 1265 are both
-  ナムコオリジナル, so a suffix of `anime` or `game` resolves it and `namco` still does not. The
+  ナムコオリジナル, so a genre of `anime` or `game` resolves it and `namco` still does not. The
   other nine collisions are namco against namco. The reason is visible in the numbers — every
   second entry sits in 1257–1266, one batch of re-releases landing in the original's own genre, so
-  the suffix has nothing to divide. Narrowing must not manufacture certainty either: a hint that
+  the genre has nothing to divide. Narrowing must not manufacture certainty either: a hint that
   leaves no candidate means the hint was wrong, so the title stays ambiguous with its full list
   rather than resolving to whatever is left.
 - **No timestamp.** Recency is the row order, newest first, and nothing more.
-- **No genre number, but the font class names one.** The only genre signal is the suffix on the
-  title's font class (`songNameFontnamco`, `songNameFontjpop`). Those are the same eight names the
-  score list's tabs use, so the [genre table](Reading-Score-List) turns a suffix into a number —
-  `jpop` is 1, `namco` is 6. Reading all eight genre pages found exactly one font class on each,
-  which is what makes the table safe to read in this direction too. A suffix outside the eight is
-  *no genre*, not a parse failure: Namco can add one before this table hears about it.
+- **No genre number, but two class names carry the genre.** Both are the row's own markup and both
+  were checked on all three captures:
+  - `h2.songNameFont<genre>` on the title, and
+  - `div.contentBox.songLisrArea<genre>` — the **row wrapper**, the same misspelled `songLisrArea`
+    class the [score list](Reading-Score-List) uses on its song blocks.
+
+  They agree on every captured row (`jpop`/`anime`/`namco` across the three pages), so either works
+  and the pair is a free consistency check. Those are the same eight names the score list's tabs
+  use, so the [genre table](Reading-Score-List) turns a suffix into a number — `jpop` is 1, `namco`
+  is 6. Reading all eight genre pages found exactly one font class on each, which is what makes the
+  table safe to read in this direction too. A suffix outside the eight is *no genre*, not a parse
+  failure: Namco can add one before this table hears about it.
 
 An ura chart's level icon already says **5** — the ura badge (`li.songNameTable` with
 `icon_ura_640.png`) beside the title is decoration, not the difficulty.
@@ -133,13 +246,24 @@ five rows is a quiet account, not a broken page.
 
 ### It paginates — five rows is the page, not the history
 
-`history_recent_score.php?page=2` returns **five more rows**, a different five, in the same markup;
-page 2 links on to `page=3`. Verified 2026-08-09. An earlier version of this page called five rows
-"the whole page" and treated the feed as a fixed window; it is not one. How far back the paging goes
-was not measured — walking it costs a request per page, and nobody has had a reason to yet.
+`history_recent_score.php?page=2` is now captured as `history-recent-page2.html`, and it settles
+what earlier prose only asserted:
 
-`rel="next"` is present on both pages read; `rel="prev"` was **absent** on page 2, so do not rely on
-it to detect where you are. The page number is the only reliable cursor.
+- **Five more rows, and genuinely different ones.** The page-1 capture is Extreme End,
+  SoulStone -闇喰イサァカス団-, UMAのフォーストレーニ千グ 【BPM150編】, Day by Day！, 桂月; page 2
+  is シル・ヴ・プレジデント, Re:Play!!, 闇の魂, やわらか戦車, 零の交響曲. No title in common, same
+  markup, same five-row shape. The two were captured about two hours apart rather than in one pass,
+  so strictly they are two reads of a feed that appears not to have moved between them — the ten
+  rows dovetail with no overlap and no gap — rather than one atomic ten-row read.
+- **`page=3` exists.** Page 2's pager holds
+  `<a href="history_recent_score.php?page=3" rel="next">`, so the walk continues past two. How far
+  back it goes is still unmeasured — walking it costs a request per page, and nobody has had a
+  reason to yet.
+- **`rel="prev"` is absent**, on page 2 as on page 1 — grep finds it on none of the three captures.
+  Do not rely on it to detect where you are. The page number is the only reliable cursor.
+
+An earlier version of this page called five rows "the whole page" and treated the feed as a fixed
+window; it is not one.
 
 ## For this project
 
@@ -150,11 +274,23 @@ it to detect where you are. The page number is the only reliable cursor.
   been away a while can walk pages until it meets something it already knows, instead of falling
   back to the genre lists.
 - The delta is only usable once the titles resolve to song numbers, so a sync that leans on this
-  page needs the catalogue in hand first.
-- They are also the only source for "obtained at" dates, which the score pages do not carry.
+  page needs the catalogue in hand first. `history_mynews.php` is the exception: its rows carry
+  `song_no` and `level` outright, at ten events per page, so it can say *which charts* changed
+  without the catalogue — just not by how much, without parsing prose.
+- `history_gettitle.php` is the only source for "obtained at" dates, which the score pages do not
+  carry.
 - Everything here reflects Hiroba's last [refresh](Refreshing-Data), not the arcade's live state.
 
-Open questions about this page are collected in [To be verified](To-Be-Verified).
+## Still open
+
+- What `crown_01` and `crown_04` look like in a served row.
+- What the サポート譜面 cell holds when the option is on.
+- How deep `history_recent_score.php` and `history_mynews.php` page, and whether either ever emits
+  `rel="prev"`.
+- Why `history_gettitle.php` logs the same title, on the same date, more than once.
+- What difficulty words `history_mynews.php` uses for levels 1–3.
+
+Further open questions about these pages are collected in [To be verified](To-Be-Verified).
 
 ## Screenshot
 
