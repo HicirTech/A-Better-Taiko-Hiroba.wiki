@@ -134,7 +134,7 @@ you whether it saved.**
 
 Seven **areas** have been executed and captured — the refresh, the favourite folder, the costume,
 the title, the settings, the rename, and 大好きな曲 — across **eight distinct endpoints** and
-**ten recorded request/response pairs** (the table further down lists all ten). The rest are read
+**eleven recorded request/response pairs** over ten rows (the table further down lists them). The rest are read
 from the site's own forms and JavaScript: endpoints and field names are certain, responses are only
 what the site's code branches on. See [To be verified](To-Be-Verified) for what that leaves open.
 

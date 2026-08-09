@@ -156,8 +156,9 @@ posts to it, but no page binds the plugin and the endpoint was reported to answe
 
 ## The site's own JavaScript
 
-Where the endpoints and their fields are declared. Nine files are saved under
-`reference/site-js/`; three more are loaded by pages but have never been fetched.
+Where the endpoints and their fields are declared. **Ten** files are saved under
+`reference/site-js/`; two more — `js/common.js` and `js/corner/other_faq.js` — are loaded by pages
+and have never been fetched.
 
 | File | Covers | On disk |
 |---|---|---|

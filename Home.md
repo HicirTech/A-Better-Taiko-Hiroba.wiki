@@ -30,32 +30,32 @@ unverified, the page marks it rather than dropping it, and
 **[To be verified](To-Be-Verified) collects the open questions with what would settle each.**
 
 **What this page will not promise.** An earlier version said *nothing uncertain is asserted here as
-fact*. That was too strong, and it was false at the time by way of one specific claim. Three things
-found on 2026-08-09, while these pages were being rewritten against the evidence:
+fact*. That was too strong, and it was false at the time — the data-model page stated the profile
+panel's scope as fact while [To be verified](To-Be-Verified) carried the same question as open.
 
-- [Data model](Data-Model) stated as fact that the profile page's crown and rank counts are computed
-  **over the whole account**, while [To be verified](To-Be-Verified) carried the same question as
-  open. It is settled now — the panel counts **levels 4 and 5 together**, おに plus 裏おに, with the
-  measurement on [profile and My Don](Reading-Profile-and-MyDon) — and the data-model page has been
-  corrected. But for a while the wiki asserted flatly something it also listed as unknown.
-- [Friends and other players](Friends-and-Players) still says that slicing the panel by level
-  reconciles nothing, which was the pre-de-duplication finding the profile page has since replaced.
-  Two pages, one subject, and they do not yet agree.
-- `js/corner/title_parts.js` **is on disk**, among the ten scripts under `reference/site-js/`, while
-  [page map](Page-Map) lists it as never fetched and [titles and name](Writing-Titles-and-Name)
-  builds its "weakest claim in this wiki" caveat on its absence. Reading it would settle the field
-  names those pages document; nothing has.
+A second attempt narrowed it to *each page's own footing is sound; only cross-page currency is not
+guaranteed*. **That was still too strong.** A verification pass over the rewritten pages found
+claims labelled *Captured* that the captures did not support — among them "no title in common with
+page 1" on the recent feed, which is false against one of the two page-1 captures, and a marker
+count that did not add up. Every one of those has been corrected, which is the point: they were
+found by someone re-deriving the numbers, not by the page asserting harder.
 
-So the honest statement is narrower, and it is the one to rely on: **each page states the footing
-for its own claims, and that footing is re-checkable against `reference/`. What is not guaranteed is
-that every page's account of what the project has already established is current** — the pages are
-checked one at a time, not against each other, and today's rewrite found three places where one page
-had moved on and another had not. When two pages disagree, prefer the one that shows its
-measurement, and treat the disagreement as a finding.
+So what this page promises is only this: **every claim says what it rests on, and you can go and
+check.** Not that every claim is right. The wiki has been wrong repeatedly and in one direction —
+a claim true of the pages someone had, asserted as true of the site — and the corrections have all
+come from going back to the evidence, never from re-reading the prose.
+
+Two habits follow, and they are the useful part:
+
+- **When two pages disagree, prefer the one that shows its measurement**, and treat the disagreement
+  itself as a finding worth writing down.
+- **When a claim matters to what you are building, re-derive it.** The captures are on disk for
+  exactly that. A page that survives someone re-deriving its numbers is worth more than one that
+  sounds certain.
 
 **Writes have been executed, not just read.** Seven **areas** — the ↻ refresh, the favourite folder,
 the My Don costume, the title, the settings, the rename, and 大好きな曲 — across **eight distinct
-endpoints** and **ten recorded request/response pairs**, each captured, read back, and restored to
+endpoints** and **eleven recorded request/response pairs** over ten rows, each captured, read back, and restored to
 its previous value. 大好きな曲 has since been driven programmatically **both ways, set and cleared**,
 with the bodies and responses captured; it is no longer a save performed by hand. Several of those
 writes corrected something this wiki had wrong — that a `result: 0` means the value was written,
@@ -78,10 +78,11 @@ Nineteen pages besides this one.
 **Getting in and getting around**
 
 - **[Authentication and accounts](Authentication-and-Accounts)** — the login flow, the session
-  cookie, card select, the browser User-Agent the site insists on, and why one login can own up to
-  three cards.
+  cookie, card select, the browser User-Agent the site insists on, and the fact that one login can
+  hold up to three cards.
 - **[Page map](Page-Map)** — every URL we know, read and write, with query parameters and an
-  evidence marker on each row.
+  a marker on each row saying how well it is known — captured, seen live, merely linked, or named
+  only in the site's JavaScript.
 - **[Data model](Data-Model)** — how those pages project onto the entities the app stores: pages are
   viewports, not entities. Also where the model and the captured pages disagree.
 - **[Refreshing data](Refreshing-Data)** — the ↻ button: how arcade play actually reaches Hiroba,
@@ -97,8 +98,10 @@ Nineteen pages besides this one.
   `mypage_kisekae.php`, including what the score panel actually counts.
 - **[Reading: history](Reading-History)** — news, titles obtained, and recently played songs; the
   recent tab paginates and is the richest delta on the site.
-- **[Reading: rewards and unlocks](Reading-Rewards)** — what this card owns; the source of truth for
-  validating a write, with one caveat that matters for costumes.
+- **[Reading: rewards and unlocks](Reading-Rewards)** — what this card owns, and the closest thing
+  the site has to a check that a write is allowed. Not an allow-list: for costumes the catalogue is
+  a strict subset of what the picker offers, so validating strictly against it rejects items the
+  site itself provides.
 - **[Reading: dan and rankings](Reading-Dan-and-Rankings)** — the dan board, whose state exists only
   as pixels, and the ranking tables.
 
@@ -106,8 +109,8 @@ Nineteen pages besides this one.
 
 - **[Writing data](Writing-Data)** — the GET-token → POST-ajax pattern, every write endpoint, the
   result codes, and the cases where the body is not the form.
-- **[Writing: game and profile settings](Writing-Settings)** — the 25-field settings form and the
-  seven fields the handler appends to it.
+- **[Writing: game and profile settings](Writing-Settings)** — the 25-pair settings form, the two
+  fields the handler appends that the form cannot supply, and the five it repeats.
 - **[Writing: title, title parts, and Donder name](Writing-Titles-and-Name)** — the three `mode`s of
   one endpoint.
 - **[Writing: favourite songs](Writing-Favorite-Songs)** — the two different favourite mechanisms,
@@ -116,7 +119,8 @@ Nineteen pages besides this one.
 **People and events**
 
 - **[Friends and other players](Friends-and-Players)** — the three relationship lists, player search,
-  `user_profile.php` (another card's public page, and the one place a class name is misspelled),
+  `user_profile.php` (another card's public page, where the site misspells its own silver-crown
+  class — one of several such traps, alongside the list page's two-l `donderfull`),
   follow and block.
 - **[Competitions and challenges](Competitions-and-Challenges)** — 大会 and 挑戦状; documented from
   `battle.js`'s seven endpoints, none of them called, out of scope for now.
@@ -127,7 +131,7 @@ Nineteen pages besides this one.
 - **[Fetch safety](Fetch-Safety)** — how to fetch without getting the account banned, and which of
   its numbers are measured (almost none).
 - **[Capturing screenshots](Capturing-Screenshots)** — the convention for the annotated images on
-  these pages, and how to add one.
+  these pages, and how to redo one when the markup moves.
 
 ## The two constants that shape everything
 

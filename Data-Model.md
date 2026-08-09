@@ -89,8 +89,11 @@ way, both captured:
   `class="silver_crown_coun"` — **no final `t`**, while `gold_crown_count` and
   `donderful_crown_count` beside it are spelled in full and my page spells all three in full — and
   `parseProfilePage` selects `.${kind}_crown_count`, so it fails on a block that is plainly there.
-  Its 大好きな曲 is not my page's block either: zero `div.favoriteSong`, zero `<h2>`, no song number
-  anywhere, only a shared `ul#songList`. And there is no お気に入り folder and no medal at all.
+  Its 大好きな曲 is not my page's block either: zero `div.favoriteSong`, zero `<h2>`, **no song
+  number in that block**, only a shared `ul#songList`. And there is no お気に入り folder and no medal
+  at all. The *page* does carry song numbers, just not there — an undocumented `div#news` block holds
+  three `score_detail.php?song_no=…&level=…&taiko_no=…` links, which is keyed, parseable score data
+  about another player sitting on their profile.
   Details on [friends and other players](Friends-and-Players).
 - **Score lists are readable across accounts already** — `score_list.php?taiko_no=T` — but the
   detail link's query string reorders (`song_no & level & taiko_no & genre` instead of
@@ -132,9 +135,15 @@ Consequences the model must carry:
 
 An earlier version of this page called `history_recent_score.php` the last five plays, and shaped
 the sync bullet around a fixed window. **It paginates.** *Captured*: `history-recent-page2.html`
-holds a genuinely different five — no title in common with page 1, same markup, same five-row shape
-— and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`. How far back
-the walk goes is unmeasured ([to be verified](To-Be-Verified)).
+holds a genuinely different five from the **August** page-1 capture, same markup, same five-row
+shape — and its pager links `history_recent_score.php?page=3`. Page 1's pager links `page=2`. How far
+back the walk goes is unmeasured ([to be verified](To-Be-Verified)).
+
+Two cautions the raw fact does not carry. There are **two** page-1 captures, and page 2 *does* share
+a title with the July one — the same chart, at a better score, two weeks later. And the two August
+captures were taken about two hours apart, so their not overlapping is evidence they are adjacent
+pages, **not** evidence the feed held still between the reads
+([reading: history](Reading-History)).
 
 Five rows is the **page**, not the history. The sync consequence is a good one: a client that has
 been away can walk pages at full fidelity until it meets something it already knows, instead of
@@ -168,13 +177,24 @@ The asymmetries are facts about the pages, spelling included — the model keeps
 every parser translates its page's names. A merge that ignores `played` silently loses exactly the
 state a "what have I touched but not cleared" view needs.
 
-Two of those twelve mappings rest on weaker footing than the rest, and the model should not be read
-as certain where the evidence is not. `crown_02` = gold and `crown_03` = silver are **captured**,
-cross-checked on six charts across pages — including one chart read at all three fidelities inside a
-quarter of an hour. `crown_01` and `crown_04` have **never appeared in served markup**: `crown_04`
-rests on icon art matching `crown_large_3`, and `crown_01` on elimination alone
-([Reading: history](Reading-History) shows the working). The vocabulary accepts them; nothing has
-confirmed them.
+**Four of those thirteen mappings have never appeared in served markup**, and the model should not
+be read as certain where the evidence is not.
+
+Captured, and cross-checked on six charts across pages — including one chart read at all three
+fidelities inside a quarter of an hour: `crown_02` = gold and `crown_03` = silver on the recent page,
+and `crown_large_1` = silver and `crown_large_2` = gold on the detail page.
+
+Never served, in any of the captures:
+
+- `crown_01` and `crown_04` on the recent page — `crown_04` rests on icon art matching
+  `crown_large_3`, `crown_01` on elimination alone ([Reading: history](Reading-History) shows the
+  working).
+- **`crown_large_0` and `crown_large_3` on the detail page**, which are known only from the icon
+  files ([reading: score detail](Reading-Score-Detail)). That matters more than it looks: the
+  `played` argument below — that `crown_large_0` covers both never-played and played-uncleared, and
+  `stageCount > 0` is what separates them — rests on a marker no page has served.
+
+The vocabulary accepts all four; nothing has confirmed them.
 
 ## Where the model breaks: dan conditions
 
@@ -280,7 +300,7 @@ title history are mapped in their `Reading-*` pages but get no model until somet
 They exist here as names only, so that shaping them later is an addition, not a rework.
 
 This list is meant to be the **complete inventory of what is deliberately deferred**, which is why
-two of those names are new here:
+three of those names are new here:
 
 - **Rankings** were missing from this page entirely — not in the entity list and not in this
   inventory. `rank_list.php` and `rank_detail.php` are documented and captured now
@@ -294,6 +314,15 @@ two of those names are new here:
   titles, songs, tones and ura charts carry **no id anywhere** and can only be joined by name
   ([rewards and unlocks](Reading-Rewards)) — and the costume catalogue is a **strict subset** of
   what the site's own picker offers, so it is the provenance record, not the allow-list.
+
+- **The settings surface.** `mypage_other_setting.php` is captured and holds 28 field names, and it
+  is the read side of the write [settings](Writing-Settings) calls the most useful on Hiroba —
+  because it carries the defaults the arcade applies to your next play. No entity holds any of it,
+  and the write rule requires reading the current values first, so a client has to carry them
+  somewhere with no shape to put them in. Two of those fields, `open_status` and
+  `disp_achievement`, also govern how much of *another* player's profile is readable, which is the
+  subject of the section above. Deferring it is defensible; leaving it off this list was not.
+
 
 Friends, competitions and challenges are deferred for a stronger reason than "nothing consumes them
 yet": they are about other people, and their write endpoints stay uncalled on purpose
