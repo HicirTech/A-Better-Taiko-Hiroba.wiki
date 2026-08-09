@@ -16,7 +16,11 @@ Evidence classes on this page follow [Writing data](Writing-Data#how-to-read-a-c
 
 Serialising the form is **not enough**; it comes back
 `{"result":600,"errmsg":"パラメータが不正です。"}` (*executed*). `settingComp`, in
-`js/corner/setting.js`, appends fields the form does not contain and repeats five that it does:
+`js/corner/setting.js`, appends two fields the serialised form cannot supply and repeats five that
+it does. "Cannot supply" is exact and worth pausing on: `disp_level_self` **is** in the form's
+markup — four radios — but they sit inside the commented-out ◆ベストスコア表示 block, so nothing is
+checked and `serialize()` emits nothing for them. `disp_level_chassis` genuinely has no control
+anywhere. Two different reasons, one appended field each:
 
 ```
 body = <the form serialised>
@@ -265,7 +269,7 @@ than retrying.
 - Store the previous values — this form is the easiest place to make a change the user did not
   intend, and the easiest to undo if you kept them.
 
-On the captured account this form held `country_code=HKG`, `area_id=0` (no prefecture) and
+On the captured account this form held a `country_code` outside Japan, `area_id=0` (no prefecture) and
 `op1=20` — a default play speed of 2.0×, which is the same 2× the score pages report through
 `status_10_a3`. The two really are one setting seen from two directions.
 

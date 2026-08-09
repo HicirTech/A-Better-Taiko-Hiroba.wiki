@@ -31,7 +31,7 @@ Three controls, all bound in the page's inline script:
 | Control | Class | What it does |
 |---|---|---|
 | 曲を選びなおすドン！ | `.songSelectButton` | retargets the form at `form_data.php` with `list_type=song` → `select_song.php` |
-| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself |
+| 解除 | `.songDeleteButton` | navigates to `portal_favorite_song_select.php?song_del=1`, which **stages** an empty selection — see below, it does not clear anything by itself. My page's own 解除 button uses a second host, `mypage_top.php?song_del=1`; neither has been executed as a bare GET, and a client needs neither |
 | 設定 | `.songChangeButton` | `favoriteSongComp()` → POST `ajax/mypage_song.php` with the three fields above |
 
 **This one is a single step, unlike the folder.** The page's own controls walk you through
