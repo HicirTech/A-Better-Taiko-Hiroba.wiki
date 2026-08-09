@@ -14,7 +14,10 @@ One page with three tabs, each its own URL:
 | フォロー | `friend_wait_list.php` | People you follow |
 | フォロワー | `friend_request_list.php` | People who follow you |
 
-Every list carries `_tckt` (the rows have write buttons) and a sort control:
+A list carries `_tckt` **once per row**, inside that row's write form — not once per page. So a list
+with no rows carries none at all, and its absence is not a logged-out signal. Verified on the
+captures: the follow list has one, the follower list two, and the empty friend list **zero**. Each
+list also has a sort control:
 
 ```
 friend_wait_list.php?order_type=<0-3>
@@ -150,8 +153,8 @@ same markers the own my-page uses — **almost**, and the exception costs a pars
 > `class="silver_crown_coun total_panel_crown_display"` — **`silver_crown_coun`, no final `t`** —
 > while `gold_crown_count` and `donderful_crown_count` beside it are spelled correctly, and my page
 > spells all three correctly. A parser written against my page therefore refuses another player's
-> profile with a missing-marker failure for a block that is plainly there. Verified 2026-08-09 on
-> taiko REDACTED.
+> profile with a missing-marker failure for a block that is plainly there. Verified 2026-08-09
+> against one other player's captured profile.
 >
 > This is the same class of trap as the list page's two-l `donderfull`, and it is invisible from a
 > single account: your own page is spelled right.
@@ -198,8 +201,13 @@ earned one.
 >         <div class="name"><span class="songName songNameFont<genre>"><title></span></div>
 > ```
 >
-> `ul#songList` is the only marker the two pages share. So a favourite song read here is **title
-> only** — the same limitation the folder already has on my page. The favourite-block table on
+> **The wrapper is what differs; the row inside it is shared verbatim.** From `ul#songList` down —
+> `li.contentBox.songLisrArea<genre>` → `div.songNameArea.clearfix` → `div.name` →
+> `span.songName.songNameFont<genre>` — the two pages are identical, except that my page's `li` also
+> carries `mypageSongListArea`. So a row reader written for one works on the other; what does not
+> carry across is everything **around** it, and the song number, which exists only on my page. A
+> favourite song read here is therefore **title only** — the same limitation the folder already has
+> on my page. The favourite-block table on
 > [profile and My Don](Reading-Profile-and-MyDon) describes my page **only**.
 
 Outbound links from this page carry **`&other=1`** — `score_list.php?taiko_no=<T>&other=1`,
@@ -234,8 +242,15 @@ Read from `js/corner/friend.js`; none of them was called. All four take the same
 | Block | `ajax/friend_block_on.php` | `taiko_no`, `_tckt` |
 | Unblock | `ajax/friend_block_off.php` | `taiko_no`, `_tckt` |
 
-The block list itself is at `mypage_block_list.php` (read-only, `_tckt` present for the unblock
-buttons; it reads `対象者が存在しません。` when empty).
+The block list itself is at `mypage_block_list.php`. It is read-only in the sense that the page
+writes nothing by itself; its rows carry unblock buttons. **The captured list is empty and carries
+zero `_tckt`**, so where the token sits on a populated one is unobserved — `friend.js` reads it as
+`$(this).siblings('input[name="_tckt"]')`, i.e. per row, the same as the relationship lists. An
+earlier version of this line said the token was present; do not build the unblock call on that
+assumption, because the write it would send lands on **another person's** relationship with you and
+`friend.js` navigates away whatever the result says. Get a populated capture first.
+
+The empty page reads `対象者が存在しません。`
 
 Each of these changes another person's experience of you, so they are the writes to be most
 conservative with: only on an explicit user action, one call per action, never as part of a sync.

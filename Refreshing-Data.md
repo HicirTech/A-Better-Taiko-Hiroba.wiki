@@ -97,9 +97,10 @@ seen are `600` from `ajax/mypage_other.php` and `1` from a rejected rename
 ([Writing data](Writing-Data)).
 
 `705` is also not specific to refreshing. `friend.js` uses the identical string for
-`ajax/follow_off.php`, and `battle.js` uses it for `ajax/challenge_respond.php` — seven of the nine
-saved site scripts handle a `705`. So read it as the site's general "your page is stale, re-GET it"
-code rather than as anything the refresh endpoint says about itself.
+`ajax/follow_off.php`, and `battle.js` uses it for `ajax/challenge_respond.php` — **eight of the ten**
+saved site scripts handle a `705`; only `score.js` and `logout.js` do not. So read it as the site's
+general "your page is stale, re-GET it" code rather than as anything the refresh endpoint says about
+itself.
 
 ## Why this matters here
 

@@ -281,11 +281,21 @@ no meaning either; treat the link as optional and never use it to find row bound
 
 ### It does not open on page 1
 
-**`rank_detail.php` with no `page` returns the page containing your own rank.** Fetched for a chart
-where this account sits at 8955th, it answered rows **8951–8960**, with `←page=895` / `→page=897`
-arrows and a separate 「ベスト10」 button back to `page=1`. A caller that fetches the URL
-`rank_list.php` prints and assumes it has the top ten will be wrong. Ask for `page=1` explicitly, and
-read every position out of the row.
+**`rank_detail.php` with no `page` does not reliably open on page 1.** Fetched for a chart where this
+account sits at 8955th in the world table, it answered rows **8951–8960**, with `←page=895` /
+`→page=897` arrows and a separate 「ベスト10」 button back to `page=1`. So the default landing is at
+least sometimes your own placement, and a caller that fetches the URL `rank_list.php` prints and
+assumes it has the top ten will be wrong.
+
+The two **Japan** captures behave the other way: both open on `1位`–`10位`, with an empty
+`li.arrow.left` and only a `page=2` right arrow. Three captures, two behaviours. The obvious
+reconciliation is that this overseas account holds no Japan placement and the server falls back to
+page 1 — plausible, and unproven; a Japan-ranked chart on this account, or any `rank=2` capture,
+would settle it.
+
+Either way the rule for a client is the same and does not depend on which explanation is right:
+**ask for `page=1` explicitly when you want the top, and read every position out of its row** rather
+than inferring it from the row's ordinal on the page.
 
 `taiko_no` is **required by `rank_list.php`** and **optional on `rank_detail.php`** — the site's own
 paging links drop it, along with `genre`, and add `area=0`:

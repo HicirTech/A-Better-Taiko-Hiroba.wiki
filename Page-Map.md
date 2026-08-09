@@ -121,6 +121,13 @@ when it has a ↻ button. Counted across the captures:
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
 | `user_profile.php` | 2 |
 | `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages | 0 |
+| **another player's** `score_list.php?…&taiko_no=T` | **1** — the counterexample |
+
+That last row is the exception to the rule the table is built on. A score list you are merely looking
+at offers nothing to change, and it still ships a token — the same one your own genre pages carry,
+emitted by the same template regardless of whose scores it is rendering. So the count is a good
+*heuristic* for "how many things does this page let me do", and not a rule. Read the token from the
+form you are about to submit, never from the page.
 
 So "take the token from a page that has one" still holds, but pick the page by what it *offers*, not
 by where the user happens to be. `mypage_top.php` and any score list are the reliable sources. See
@@ -144,7 +151,7 @@ by where the user happens to be. `mypage_top.php` and any score list are the rel
 | Add a card | `card_add.php` | itself (`accessCode` + `_tckt`) | live |
 
 `ajax/update_player.php` is deliberately absent from that table. `update.js` ships a plugin that
-posts to it, but the endpoint answers a 404 and no page binds the plugin — see
+posts to it, but no page binds the plugin and the endpoint was reported to answer a 404 in a live session whose response was never logged — see
 [Refreshing data](Refreshing-Data).
 
 ## The site's own JavaScript

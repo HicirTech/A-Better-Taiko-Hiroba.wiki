@@ -141,7 +141,7 @@ what the site's code branches on. See [To be verified](To-Be-Verified) for what 
 |---|---|---|---|
 | Title | `ajax/change_mydon_profile.php` | `newTitle`, `_tckt`, `mode=title`, `getStatus` | [Titles and name](Writing-Titles-and-Name) |
 | Title pre-check | `ajax/check_ip_title.php` | `mode`, `newTitle` | [Titles and name](Writing-Titles-and-Name) |
-| Title parts | `ajax/change_mydon_profile.php` | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`**; the field names are the wiki's weakest write claim, see the page | [Titles and name](Writing-Titles-and-Name) |
+| Title parts | `ajax/change_mydon_profile.php` | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`**. The form's inputs are *named* `newTitle10/11/12`; the handler reads them by **id** and posts them under the ids, so serialising the form sends the wrong names | [Titles and name](Writing-Titles-and-Name) |
 | Donder name | `ajax/change_mydon_profile.php` | `mode=name`, `oldName`, `newName`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
 | My Don costume / colours | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | below |
 | Costume pre-check | `ajax/check_ip_kisekae.php` | the serialised costume form | below |
@@ -153,7 +153,7 @@ what the site's code branches on. See [To be verified](To-Be-Verified) for what 
 | Block / unblock | `ajax/friend_block_on.php` / `ajax/friend_block_off.php` | `taiko_no`, `_tckt` | [Friends](Friends-and-Players) |
 | Challenges | `ajax/challenge_send.php`, `ajax/challenge_respond.php`, `ajax/challenge_cancel.php` | see the page | [Competitions](Competitions-and-Challenges) |
 | Competitions | `ajax/compe_create.php`, `ajax/compe_entry.php`, `ajax/compe_cancel.php`, `ajax/compe_cancel_create.php` | see the page | [Competitions](Competitions-and-Challenges) |
-| Refresh score data | `ajax/update_score.php` (`update_player.php` is a 404 — dead code) | `_tckt` | [Refreshing data](Refreshing-Data) |
+| Refresh score data | `ajax/update_score.php` (`update_player.php` is dead code — reported 404, response never logged) | `_tckt` | [Refreshing data](Refreshing-Data) |
 | Add a card | `card_add.php` | `accessCode`, `_tckt` | [Authentication](Authentication-and-Accounts) |
 
 `battle.js` (on disk since 2026-08-09) names **seven** endpoints, not two: `compe_create`,
@@ -318,10 +318,14 @@ change anything), captured and read.
 | POST target | **`$formObj.attr('action')`** — the form's own action, so the endpoint URL is whatever that page ships |
 | Method | `$formObj.attr('method')` |
 
-*Site JS.* The form is **not** on the captured my-page, so the endpoint URL is genuinely unknown.
-What the capture does give is where it lives: my page's inline script binds
-`$(".mycommentButton").click(… location.href = 'mypage_comment.php')`. So **`mypage_comment.php`** is
-the page that hosts it. Fetching that page — a read — gives the form's `action` and closes this.
+*Site JS.* The form is **not** on the captured my-page, and the endpoint URL is unknown — the handler
+reads it off the form's own `action`, and no capture has the form.
+
+**The page that would host it is gone.** My page's inline script still binds
+`$(".mycommentButton").click(… location.href = 'mypage_comment.php')`, and `mydon.js` still carries
+the handler, but `mypage_comment.php` answered 指定されたページは存在しません when it was opened in a
+live session ([page map](Page-Map)). So both halves of the feature still ship and neither has
+anything behind it. Do not plan a fetch to close this — it has already been tried.
 
 Result codes, from `mycommentComp` (*site JS*, none observed):
 
@@ -417,8 +421,11 @@ today's site this table is the rename's:
 | `705` | Stale page |
 | `900` / `901` | Maintenance |
 
-**Title parts** — see [titles and name](Writing-Titles-and-Name); the file that page actually loads
-is not on disk, so its codes are the weakest claim on this page.
+**Title parts — `titlepartsComp` in `title_parts.js`**, which is the file that page actually loads and
+which has been on disk since 2026-08-09. Eight branches, the same set as the title write:
+`0`, `3`, `1` 称号パーツが選択されていません, `5` 選択した称号パーツは獲得していません, `6`, `705`,
+`900`/`901`. This was the weakest claim on the page until that file was read; it is now among the
+better-evidenced ones.
 
 **Settings — `settingComp` in `setting.js`.** The handler branches on **twenty-two** codes —
 `1`–`14`, `24`, `25`, `26`, `600`, `705`, `900`, `901`, `999` — and **treats every one of them

@@ -48,8 +48,9 @@ select exists:
   does not exist). `setting.js` reads both names; neither has a control.
 
 So `formObj.find('select[name=…]').val()` is `undefined` for both pulls, `undefined != 1`, and the
-handler **always** appends `&disp_level_self=0&disp_level_chassis=0`. Keep sending them: they are
-part of the body the server accepts.
+handler appends `&disp_level_self=0&disp_level_chassis=0` — **on today's page, always**, because the
+condition that would suppress them can no longer be met. Keep sending them; they are part of a body
+the server has accepted. But read the next paragraph before treating that as the contract.
 
 One consequence for the record: the executed write that established this contract ran on
 2026-07-25, when the ◆ベストスコア block was still rendered, so **its body carried `pull_chassis` and
@@ -100,8 +101,13 @@ readings are that the server takes `select_*` and treats the hidden as the previ
 `select_default_difficulty_course` while leaving `default_difficulty_course` at the server's value,
 then read the page back and see which one moved.
 
-Until then: send both, and send them **agreeing**, which is the one shape the site itself can never
-produce and the one shape that cannot be misread.
+Until then, do not write these three at all from a client. Sending both members agreeing sounds
+safe, and for a field the user *is* changing it is — but the site never produces that shape, and if
+the server reads the hidden field as the previous value, agreeing means **overwriting a setting the
+user did not touch** with whatever the page happened to render. Three folder defaults are not worth
+that. Change the ones whose pairing is known (`double_song_disp`, which the page's own script keeps
+in step), leave these three exactly as the page served them, and settle the question with the
+experiment above before offering them in a UI.
 
 ## Profile fields
 
@@ -179,8 +185,14 @@ whole sample; compare against the [tone catalogue](Reading-Rewards).
 **This field is also posted twice.** *Captured*: the page ships a hidden
 `<input name="default_tone_setting" value="0">` immediately before the `<select>` of the same name,
 so `serialize()` emits `default_tone_setting` twice — the hidden's value first, the select's second.
-That is why the form has 25 pairs but 24 names. It works today because the last value wins in PHP,
-but a client that builds the body itself should send the field **once**, with the value it means.
+That is why the form has 25 pairs but 24 names. It works today because the last value wins in PHP.
+
+**Send it twice anyway, the way the form does.** Sending it once is the tidier body and it has never
+been sent: the one executed write at this endpoint carried the duplicate, and the only failure this
+endpoint has ever returned is `600 パラメータが不正です` for a body it did not like. Deviating from
+the sole known-good shape at the endpoint that holds the cabinet's play defaults is not worth the
+tidiness. If you want to send it once, make that its own executed experiment with a full read-back,
+not a detail of some other change.
 
 **These are the same options the score pages report.** `op1`–`op4` map one-to-one onto the
 `PlayOptions` model (speed / doron / abekobe / random) that
