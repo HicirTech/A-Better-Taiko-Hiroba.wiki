@@ -65,6 +65,11 @@ with an empty token. The reasonable expectation is `705` (below), and it is only
 If a client wants to refresh, it must take the token from a page that has one — `mypage_top.php` or
 any score list — not from wherever the user happens to be.
 
+One more shape worth knowing: a score list viewed **with `taiko_no` set to another player** still
+loads `update.js` and still calls the binding, but as `$( '#renew' ).find( 'a[id=""]' ).UpdateScore()`
+— with an empty id, and with no `#renew` element on the page for it to find. Nothing is rendered and
+nothing is wired: the site does not offer you a refresh of someone else's data.
+
 ### The response
 
 One refresh has been executed, posted from `score_list.php?genre=1` with that page's own token:
@@ -87,7 +92,9 @@ column is our reading of it, which is not the site's words:
 | anything else | alert 失敗しました。 | Generic failure |
 
 Both `705` and `901` are **JS-only**: no server response carrying either has ever been captured, from
-this endpoint or any other.
+this endpoint or any other. Across every executed write on this wiki the only non-zero results ever
+seen are `600` from `ajax/mypage_other.php` and `1` from a rejected rename
+([Writing data](Writing-Data)).
 
 `705` is also not specific to refreshing. `friend.js` uses the identical string for
 `ajax/follow_off.php`, and `battle.js` uses it for `ajax/challenge_respond.php` — seven of the nine

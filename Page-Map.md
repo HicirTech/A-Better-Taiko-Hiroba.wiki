@@ -52,14 +52,15 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | History — news | `history_mynews.php` | Recent events as sentences | capture (08-09) |
 | History — titles | `history_gettitle.php` | Titles obtained, with approximate dates | capture (08-09) |
 | History — songs | `history_recent_score.php` | Recently played songs with count blocks; paginated | capture ×3, including page 2 |
-| Rewards menu | `reward_top.php` | Links to the five catalogues, and nothing else | capture |
+| Rewards menu | `reward_top.php` | Links to the five catalogues. The only reward page with no ↻ | capture |
 | Rewards | `reward_kisekae.php[?type=2..5]`, `reward_title.php?type=0\|1`, `reward_song.php`, `reward_tone.php`, `reward_ura.php` | What is owned and how the rest is obtained | capture ×6 |
 | Other player | `user_profile.php?taiko_no=T` | Another card's public page | capture ×1 |
 | Friends | `friend_list.php`, `friend_wait_list.php[?order_type=0-3]`, `friend_request_list.php` | Mutuals / following / followers | capture ×3 |
 | Block list | `mypage_block_list.php` | Blocked players (the captured one is empty) | capture |
 | Player search | `user_search.php` | GET form: `keyword`, `area_id`, `dan_id`, `friend_id`, `exec` | capture (a results page) |
 | Competitions | `compe_top.php`, `compe_list.php`, `challenge_history.php` | Tournaments and challenge letters — see [Competitions and challenges](Competitions-and-Challenges) | capture ×3 (08-09) |
-| Challenge / competition forms | `challenge_form.php`, `compe_form.php` | The two create forms. `compe_form.php` is where `compe_top.php`'s 大会を作る button sends you | linked (never opened; `challenge_form.php` was read live once) |
+| Challenge form | `challenge_form.php` | Send a challenge letter. Linked from `compe_top.php`'s 挑戦状を送る button | live (read once, no capture) |
+| Competition create form | `compe_form.php` | Where `compe_top.php`'s 大会を作る button sends you, after three client-side checks | linked (never opened) |
 | Song picker | `select_song.php[?genre=1..8]` | **Inside the favourite write flow, not a catalogue.** Opened bare it redirects to `index.php`; the way in is the `form_data.php` handoff, and every song links back with `session_flg=1`, which stages state. Read songs from `score_list.php` instead | live — and note `select_song.php` occurs in **no** capture; what every capture shows is the `form_data.php` handoff |
 | Announcements | `message.php?id=<n>` | One notice. `index.php` links six of them plus `message_list.php` (以前のお知らせ) for the archive; the logged-out page links the same notices as `message_sp.php?id=<n>` | linked (all three; none opened) |
 | Rewards / campaign | `campaign_top.php?campaign_id=<n>` | Opened bare it returns パラメータが不正です. `index.php` links `campaign_id=41` | capture (the bare error) + linked (the real form) |
@@ -119,7 +120,7 @@ when it has a ↻ button. Counted across the captures:
 | `friend_wait_list.php` (1 row) | 1 |
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
 | `user_profile.php` | 2 |
-| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `compe_top.php`, `compe_list.php`, `challenge_history.php`, the dan and ranking pages | 0 |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages | 0 |
 
 So "take the token from a page that has one" still holds, but pick the page by what it *offers*, not
 by where the user happens to be. `mypage_top.php` and any score list are the reliable sources. See
@@ -149,7 +150,7 @@ posts to it, but the endpoint answers a 404 and no page binds the plugin — see
 ## The site's own JavaScript
 
 Where the endpoints and their fields are declared. Nine files are saved under
-`reference/site-js/`; two more are loaded by pages but have never been fetched.
+`reference/site-js/`; three more are loaded by pages but have never been fetched.
 
 | File | Covers | On disk |
 |---|---|---|
@@ -164,7 +165,7 @@ Where the endpoints and their fields are declared. Nine files are saved under
 | `js/corner/logout.js` | The ひろばを出る confirm | yes |
 | `js/corner/title_parts.js` | The title-parts composer. Loaded by `mypage_titleparts_edit_sp.php` | **no** |
 | `js/corner/other_faq.js` | The FAQ accordion. Loaded by `other_faq.php` | **no** |
-| `js/common.js` | Shared helpers, loaded by every page | **no** |
+| `js/common.js` | Shared helpers, loaded by every content page | **no** |
 
 `logout.js` is loaded by nearly every content page but not by all of them: `index.php` inlines the
 identical confirm as an `onclick` instead, and the error pages, `campaign_top.php` and the

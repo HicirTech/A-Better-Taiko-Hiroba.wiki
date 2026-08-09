@@ -319,7 +319,7 @@ passed `'0'`. The same dialog ships on other pages (the 大好きな曲 editor, 
 editor) with an **empty** name and an **empty** `normal_maint` — there it prefills nothing and the
 guard never trips, so my page is the one to drive.
 
-**Names are filtered, and the message is not reliable.** *Executed*: one four-character candidate was
+**Names are filtered, and the message is not reliable.** *Executed*: one candidate name was
 rejected —
 
 ```json
@@ -331,8 +331,8 @@ rejected —
 from:
 
 - Players report the **same message appearing when they rename again too soon** after a previous
-  change, so it is used for more than banned words. On this account, though, three renames back to
-  back all succeeded, so whatever the interval is, it was not hit.
+  change, so it is used for more than banned words. On this account, though, two renames back to
+  back — away and straight back again — both succeeded, so whatever the interval is, it was not hit.
 - The banned list is a blacklist nobody outside Namco can enumerate; the community keeps its own
   partial lists.
 

@@ -11,12 +11,13 @@ the section headings say which is which.
 
 Three facts, and that is the whole evidence base.
 
-- **The bookmarklet runs 5 concurrent detail fetches with no delay at all.**
-  `hiroba-score-bookmarklet/hiroba_score_export.js` sets `DETAIL_CONCURRENCY = 5` and starts that
-  many workers over the queue; there is no sleep, no jitter and no budget anywhere in the file. It
-  fetches the 8 genre lists and then one `score_detail.php` per played oni/ura chart, which on a
-  well-played account is hundreds to low thousands of requests. It runs in the page, so it carries
-  the browser's own User-Agent and cookie. It is a shipped tool that people use.
+- **The bookmarklet fetches faster than anything proposed here, with no spacing at all.**
+  `hiroba-score-bookmarklet/hiroba_score_export.js` requests all **8 genre lists at once**
+  (`GENRES.map(...)` into a single `Promise.all`), then runs the detail pages through a worker pool
+  of `DETAIL_CONCURRENCY = 5`. There is no sleep, no jitter and no budget anywhere in the file. It
+  queues one `score_detail.php` per oni/ura chart the list does not mark `crown_button_none`, so the
+  request count is however much the account has played — uncapped. It runs inside the page, so it
+  carries the browser's own User-Agent and cookie, and it is a shipped tool that people use.
 - **Nothing on disk records how that went.** No log, no refusal, no rate-limit response, no
   confirmation of a clean run. "It seems to work" is the strongest honest statement, and it is not
   evidence of a limit.
@@ -33,7 +34,7 @@ browser. Both are in [Authentication and accounts](Authentication-and-Accounts) 
 
 | Default | The figure | Where it came from |
 |---|---|---|
-| Bounded concurrency | **2–3** in flight | Chosen, never measured. The reasoning: go below the bookmarklet's 5 because a long-running native/CLI client is less "obviously a human in a browser" than a script the user just clicked |
+| Bounded concurrency | **2–3** in flight | Chosen, never measured. The reasoning: stay under the bookmarklet's 5 (and well under its unbounded 8 for lists) because a long-running native/CLI client is less "obviously a human in a browser" than a script the user just clicked |
 | Spaced with jitter | **no interval has been chosen** | A shape, not a number. "Randomized gap rather than a fixed tick" is the whole of it |
 | Budgeted per run | **no budget has been chosen** | Likewise. The idea is a cap on requests per sync, spend it and resume later |
 | Back off on 403 / 429 | **no delay, no multiplier, no circuit-break threshold** | A posture. **Neither status has ever been seen from this site** — see below |
@@ -41,11 +42,12 @@ browser. Both are in [Authentication and accounts](Authentication-and-Accounts) 
 | Resumable | — | An interrupted run picks up where it stopped, not from the start |
 
 **403 and 429 are guesses about a service we have never seen refuse anything.** The only non-200 this
-project has ever recorded from Hiroba is the 404 on `ajax/update_player.php`; a lost session comes
-back as a redirect to `login.php` with a 200, and a bad User-Agent comes back as a 200 with a shell
-page. So a client that only watches for 403/429 may well be watching the wrong signal. Treat *any*
-unexpected response shape — a login page where data was expected, the browser-recommendation shell, a
-truncated body — as the stop condition, and keep the numeric statuses as one case among several.
+project has ever recorded from Hiroba is the 404 on `ajax/update_player.php`. A lost session comes
+back as the login page, and a bad User-Agent comes back as **HTTP 200** with a shell page — both look
+like success to anything watching status codes. So a client that only watches for 403/429 may well be
+watching the wrong signal. Treat *any* unexpected response shape — a login page where data was
+expected, the browser-recommendation shell, a truncated body — as the stop condition, and keep the
+numeric statuses as one case among several.
 
 ## Do not settle this by probing
 

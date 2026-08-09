@@ -97,6 +97,14 @@ empty. Whether the server honours it as a removal, and whether a bare `song_no` 
 from *every* slot holding it, is **unexecuted** — settle it by staging one removal on a folder where
 the same song sits in two slots, saving, and reading back with `?init=1`.
 
+A second thing the captures turn up: **`song_del=1` has two hosts.** The 大好きな曲 editor's 解除
+button goes to `portal_favorite_song_select.php?song_del=1` (captured in `favorite-song-edit.html`),
+but my page's own 解除 button goes to **`mypage_top.php?song_del=1`** (captured in the my-page
+inline script). [Favourite songs](Writing-Favorite-Songs) records an earlier attempt at staging
+against `mypage_top.php` that did nothing — that note is about staging a *song*, and whether it also
+covers `song_del=1` was never separated out. Neither URL has been executed as a bare GET, and it does
+not matter for a client, which posts the empty body directly and needs neither.
+
 **The "required?" column is the whole point, and it cannot be read off the markup.** Both pages
 present the same choose-then-save shape and only one of them enforces it. Executed 2026-08-09: a
 bare POST to `ajax/mypage_song.php` carrying `song_no=1370` wrote 1370 while the server-side staged
@@ -133,7 +141,7 @@ what the site's code branches on. See [To be verified](To-Be-Verified) for what 
 |---|---|---|---|
 | Title | `ajax/change_mydon_profile.php` | `newTitle`, `_tckt`, `mode=title`, `getStatus` | [Titles and name](Writing-Titles-and-Name) |
 | Title pre-check | `ajax/check_ip_title.php` | `mode`, `newTitle` | [Titles and name](Writing-Titles-and-Name) |
-| Title parts | `ajax/change_mydon_profile.php` | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`** | [Titles and name](Writing-Titles-and-Name) |
+| Title parts | `ajax/change_mydon_profile.php` | `newTitle1`, `newTitle2`, `newTitle3`, `_tckt`, `mode=titleparts` — **no `setTitle`, no `getStatus`**; the field names are the wiki's weakest write claim, see the page | [Titles and name](Writing-Titles-and-Name) |
 | Donder name | `ajax/change_mydon_profile.php` | `mode=name`, `oldName`, `newName`, `_tckt` | [Titles and name](Writing-Titles-and-Name) |
 | My Don costume / colours | `ajax/change_mydon.php` | `_tckt`, `color_body/limb/face`, `costume_1…5` | below |
 | Costume pre-check | `ajax/check_ip_kisekae.php` | the serialised costume form | below |

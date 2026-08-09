@@ -22,10 +22,11 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   `newTitle1/2/3`, a part–connector–part shape, and its own result codes — but no write has been run,
   so the response is unseen and it is unknown whether the composed title needs anything staged.
   → [Title and name](Writing-Titles-and-Name)
-- **What the rename filter actually rejects, and after how long.** `tim1` was refused as 不適切用語,
-  `Timm` accepted; players report the same message for renaming again too soon. Both a word list and
-  an interval are plausible and neither is knowable from outside. Surface `err_message`; do not
-  model the rule. → [Title and name](Writing-Titles-and-Name)
+- **What the rename filter actually rejects, and after how long.** One candidate name was refused as
+  不適切用語 and a second, differing only slightly, was accepted; players report the same message for
+  renaming again too soon. Both a word list and an interval are plausible and neither is knowable
+  from outside. Surface `err_message`; do not model the rule.
+  → [Title and name](Writing-Titles-and-Name)
 - **What makes `check_ip_kisekae` / `check_ip_title` answer `true`.** Both have only ever answered
   `false`. Region-locked collaboration items are the likely trigger, which means reproducing it
   needs an item this account cannot use. → [Writing data](Writing-Data)
@@ -33,9 +34,11 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   `mode=title`.** Both writes succeed either way. Filed as site behaviour to carry through, not as a
   puzzle to solve — send `getStatus=1` as the page does, and re-GET a token when the response does
   not give you one. → [Title and name](Writing-Titles-and-Name)
-- **Whether more writes hide fields outside the form.** Two of six did: the folder needs staging
-  GETs, the settings form needs two appended fields and five repeated ones. Read every submit
-  handler before implementing its endpoint.
+- **Whether more writes hide fields outside the form.** Four of the seven executed areas did: the
+  folder needs staging GETs, the settings form needs two appended fields and five repeated ones, the
+  title's one field that matters has no `name` attribute at all, and 大好きな曲's 解除 still needs the
+  save after the clear. Read every submit handler before implementing its endpoint —
+  [is the body the form?](Writing-Data#is-the-body-the-form) has the per-endpoint answer.
 - **Title parts:** how an empty part slot must be encoded (the form ships `0`), and whether
   `mode=titleparts` shares the title result codes. → [Title and name](Writing-Titles-and-Name)
 - **Response shapes** of the friend endpoints (`follow_on/off`, `friend_block_on/off`) and the
@@ -141,11 +144,11 @@ specification. The friend and competition ones stay unexecuted on purpose: they 
   with these same pages after a new song, tone or ura chart ships.
   → [Rewards and unlocks](Reading-Rewards)
 
-- **What makes the ◆ベストスコア表示 section render on the settings page.** Present on the
-  verified account 2026-07-25 (its fields were in the executed write), absent 2026-07-27 — no
-  heading, none of its four fields — while the page's script still wires them. A site change and a
-  per-account condition are both plausible; only a page that has the section again settles it.
-  → [Settings](Writing-Settings)
+- **Whether the settings endpoint still wants a `pull_chassis` key.** The ◆ベストスコア表示 mystery
+  itself is **settled** — the block is commented out in the served markup, see
+  [settings](Writing-Settings) — but the one executed settings write predates that change and carried
+  the block's two fields. Today's page cannot produce them. One executed write from the current page
+  settles whether their absence matters. → [Settings](Writing-Settings)
 
 ## Session and accounts
 
