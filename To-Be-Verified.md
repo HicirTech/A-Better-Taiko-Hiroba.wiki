@@ -214,7 +214,7 @@ affect other people.
   `crown_large_3` by pixel fill rather than by a served row; the capture account owns no donderful
   crowns, so a donderful player's recent-plays page is what would settle it.
   (**`crown_01` was settled 2026-08-09** and has left this list: two rows serve it — RAGING FIRE at
-  ura and Player's High at おに — both with 演奏回数 non-zero and `クリア 0回`, which makes
+  ura and Player's High at おに — both with a non-zero play count and a clear count of zero, which makes
   played-but-not-cleared a measurement rather than the elimination argument this entry used to rest
   on. It was found by recounting the crowns over the pages the page-30 walk had added, not by anyone
   re-reading the claim.) → [Reading: history](Reading-History)

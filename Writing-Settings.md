@@ -15,7 +15,10 @@ Evidence classes on this page follow [Writing data](Writing-Data#how-to-read-a-c
 ## The body is not the form
 
 Serialising the form is **not enough**; it comes back
-`{"result":600,"errmsg":"パラメータが不正です。"}` (*executed*). `settingComp`, in
+`{"result":600,"errmsg":"パラメータが不正です。"}` (*executed* — but before the write log started, so
+**`600` is the part on record and the `errmsg` string is not**: the 2026-08-09 log lists 600 among
+the codes actually seen without quoting a body, and the message here matches the site's own
+parameter-error page word for word, which is corroboration rather than a capture). `settingComp`, in
 `js/corner/setting.js`, appends two fields the serialised form cannot supply and repeats five that
 it does. "Cannot supply" is exact and worth pausing on: `disp_level_self` **is** in the form's
 markup — four radios — but they sit inside the commented-out ◆ベストスコア表示 block, so nothing is

@@ -72,7 +72,7 @@ no `#login_form` — with **four** known bodies:
 | Message | Means | Triggered by | Evidence |
 |---|---|---|---|
 | `パラメータが不正です。` | a missing or invalid parameter | `rank_list.php` without `taiko_no`, `dan_detail.php` bare, `campaign_top.php` bare | capture ×3 |
-| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `?dan=19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×5 + live |
+| `指定されたページは存在しません。` | the page or the value does not exist | `dan_detail.php?dan=16` / `?dan=19`; `rank_detail.php` with `area=48`; `rank_detail.php` for a chart that does not exist (`song_no=1521&level=5`, a song with no ura); `mypage_comment.php` | capture ×4 + live (`mypage_comment.php` is the live one) |
 | `リクエストされたページは存在しません` (no trailing `。`) | the request was refused — **not** a missing page, despite the wording | a POST to `ajax/update_score.php` with the **`X-Requested-With` header omitted** | **executed** 2026-08-09, 200, `text/html; charset=utf-8`, 2296 bytes |
 | `※プロフィール非公開のため閲覧できません` | that player has their profile closed | `score_detail.php?taiko_no=<a player whose `open_status` is closed>` | capture, 2026-08-09 |
 
@@ -99,8 +99,15 @@ happened.
 > The 指定されたページ shell is ~2.2 KB and the プロフィール非公開 one ~2.3 KB — close enough that a
 > length test is a coin flip — and every one of them carries a per-response Google Tag Manager
 > `nonce`, so two fetches of the *same* shell need not be the same length either. Byte-identity does
-> hold once the nonce is discounted: `dan-detail-noparam.html` and `rank-list-noparam.html` differ
-> only there, which is what makes the shell site-wide rather than per-page.
+> hold once the nonce is discounted: `dan-detail-noparam.html`, `rank-list-noparam.html` and
+> `campaign-top.html` — three triggers across three pages — differ only there, which is what makes
+> the shell site-wide rather than per-page.
+> **A second token varies and it is not the shell either**: the stylesheet carries a deploy stamp
+> (`css/style.css?dt=20260809100000` against `…?dt=20260809180000`), and that is the *only*
+> difference between the `dan_detail.php` pair and the `rank_detail.php` pair of 指定されたページ
+> shells — same message, same 2,331 bytes, different bytes. Discount the nonce **and** the `?dt=`
+> before comparing two captures, or compare the message and the shape instead. *(Re-derived from the
+> eight shell captures 2026-08-09.)*
 
 **A fourth shape is not the site's shell at all.** `ajax/update_player.php` answers a plain Apache
 404 — `404`, `text/html; charset=iso-8859-1`, 220 bytes, `<h1>Not Found</h1>`, no Japanese, no site
@@ -202,8 +209,8 @@ form: the first and last rows below are both tokens outside one. Counted across 
 | `friend_list.php` (empty list) | **0** |
 | `friend_wait_list.php` (1 row) | 1 |
 | `friend_request_list.php` (2 rows) | 2 — same value, repeated per row |
-| `user_profile.php` | 2 |
-| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all seven error shells | 0 |
+| `user_profile.php` | **2 on an open profile, 1 on a closed one** — 4 and 3 captures, 7 for 7. The block form (`FriendBlockOn`) is emitted either way; the follow form (`friendFollowOn`) only on the open ones, and its token goes with it. So the count tracks the *player*, not the page. All seven were players this account does not already follow, so what a `friendFollowOff` row does to the count is untested |
+| `score_detail.php`, `index.php`, the history pages, the reward catalogues, `reward_top.php`, `compe_top.php`, `compe_list.php`, `challenge_history.php`, `mypage_block_list.php` (empty), `user_search.php`, the dan and ranking pages, `other_faq.php`, the logged-out page, and all eight error shells | 0 |
 | **another player's** `score_list.php?…&taiko_no=T` | **1** — the counterexample |
 
 That last row is the exception to the rule the table is built on. A score list you are merely looking

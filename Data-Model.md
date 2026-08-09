@@ -238,7 +238,7 @@ Still never served, in any capture:
 
 - `crown_04` on the recent page — it rests on icon art matching `crown_large_3` (which is at least
   now a served image rather than only an icon file). **`crown_01` came off this list on 2026-08-09**:
-  two recent-play rows serve it, both with `クリア 0回`, so played-but-not-cleared is measured
+  two recent-play rows serve it, both with a clear count of zero, so played-but-not-cleared is measured
   ([Reading: history](Reading-History) shows the working).
 
 The vocabulary accepts both; nothing has confirmed them.

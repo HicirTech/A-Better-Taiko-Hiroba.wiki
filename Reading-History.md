@@ -153,7 +153,7 @@ middle**:
 
 | Image | This page | Compare `crown_large_<N>` | Footing |
 |---|---|---|---|
-| `crown_01_640.png` | no crown — **played, not cleared** | `crown_large_0` — no crown | **observed 2026-08-09**, twice, both with `クリア 0回` |
+| `crown_01_640.png` | no crown — **played, not cleared** | `crown_large_0` — no crown | **observed 2026-08-09**, twice, both with a clear count of zero |
 | `crown_02_640.png` | **gold** | `crown_large_1` — silver | verified against captured pages |
 | `crown_03_640.png` | **silver** | `crown_large_2` — gold | verified against captured pages |
 | `crown_04_640.png` | donderful | `crown_large_3` — donderful | **never observed** — icon art only |
@@ -349,7 +349,7 @@ genre sweep, and one that has missed five is enormously cheaper.
 ## Still open
 
 - What `crown_04` looks like in a served row. (`crown_01` was **settled 2026-08-09** — two rows,
-  both played with `クリア 0回`; see above.)
+  both played with a clear count of zero; see above.)
 - What the サポート譜面 cell holds when the option is on.
 - Where `history_recent_score.php` ends. It was walked to page 30 — 150 charts, still five rows and
   still a live `rel="next"` — and stopped there deliberately. What the last page looks like, and
