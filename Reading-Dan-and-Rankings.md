@@ -485,6 +485,17 @@ prefecture's is **`rank_title_pref_<area>_640.png` — one image per prefecture*
 name drawn into the art (登録県別ランキング（<name>）). A matcher keyed on a fixed filename finds
 nothing at `rank=2`.
 
+> **`rank_list.php` spells the same field differently, and a straight lookup breaks on it.**
+> *Measured 2026-08-10 while writing the parser.* The **detail** page writes a bare `1`, `2` or `3`.
+> The **list** page writes `1` for Japan but **`226`** for a prefecture reading — the scope digit
+> with the area id run onto the end of it (2 + 26 = the capture account's own prefecture). So on the
+> list, read the first character as the scope and whatever follows as the area; on the detail page
+> the area is not in this field at all and comes from the pager's `area=` instead.
+>
+> One prefecture list capture supports the split, so "the first character is the scope" is a reading
+> of one sample. A one-digit area would give `25`, which parses the same way but nobody has seen.
+> → [To be verified](To-Be-Verified)
+
 **Ties do not share a position** — *on the one tie anyone has seen*: two rows at 1015060点 read
 `2位` and `3位`. Position looks like a row index rather than a competition rank, so expect no gaps
 and do not de-duplicate on it. One tie pair on one table is thin evidence for a site-wide rule, but
