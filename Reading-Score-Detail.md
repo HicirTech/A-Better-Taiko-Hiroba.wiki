@@ -17,9 +17,10 @@
 **Model:** `Score` at detail fidelity — see [Data model](Data-Model)
 
 One chart's record: high score, rank, crown, note counts, and the play options that were on — in
-full on my page. Another player's prints four counts fewer, and its options may not be theirs
-([below](#another-players-page)). Everything below is read off those captures unless it says
-otherwise — and where a claim was measured on the three that existed before 2026-08-09, it says so.
+full on my page. Another player's, on the one capture of it (one player, 2026-08-09), prints four
+counts fewer, and its options may not be theirs ([below](#another-players-page)). Everything below
+is read off those captures unless it says otherwise — and where a claim was measured on the three
+that existed before 2026-08-09, it says so.
 
 ## The anchor example
 

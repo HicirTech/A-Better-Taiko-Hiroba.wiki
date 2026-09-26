@@ -106,14 +106,15 @@ why those readers are shaped as they are:
 people's data ([fetch safety](Fetch-Safety)). And the model did have to change, twice, where this
 section once said it would not: the profile got its own `PublicProfile` rather than a `Profile` full
 of nulls my page never produces, and the score record's four play counts became nullable, because
-another player's detail page does not print them ([below](#score-one-entity-three-viewports)).
+another player's detail page, on the one capture there is (one player, 2026-08-09), does not print
+them ([below](#score-one-entity-three-viewports)).
 
 ## Score: one entity, three viewports
 
 | Viewport | Page | Fills |
 |---|---|---|
 | List | `score_list.php?genre=N` | crown state, and the score rank where the chart carries one — the same image name holds both |
-| Detail | `score_detail.php?song_no=S&level=L[&taiko_no=T]` | on my page, everything: crown, rank, high score, hit counts, play options. **On another player's, four counts fewer** — see below |
+| Detail | `score_detail.php?song_no=S&level=L[&taiko_no=T]` | on my page, everything: crown, rank, high score, hit counts, play options. **On another player's, four counts fewer on the one capture** (one player, 2026-08-09; whether that is the page's rule is not known) — see below |
 | Recent | `history_recent_score.php[?page=N]` | everything the detail has, five rows to a page — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
 
 Consequences the model must carry:
