@@ -122,6 +122,17 @@ description: no such type exists in `packages/` yet**, and neither does anything
 section's model ([data model](Data-Model#named-but-not-shaped) carries the whole login and card
 layer as deferred). Read it as the rule the first implementation has to satisfy.
 
+**One recorded exception to the "persist" half** — *a project decision of 2026-09-27, not a fact
+about the site.* The first GUI slice's Android build leaves `_token_v2` in plaintext in the app's
+WebView cookie store, which is app-private and excluded from backup, from sign-in until sign-out or
+the next launch. The reason is the stack, not Hiroba: that build is pure TypeScript, the session stays
+in the WebView's cookie store and is attached natively, and TypeScript there can never read the value
+— so it cannot move it anywhere safer either. The app clears the store at every launch, at sign-in
+start, on cancel, on sign-out and when it finds the session gone. The desktop build keeps the cookie
+in memory only and persists nothing. The "never log" half has no exception. Whether Android ever
+stores a session properly is open: it would take a third-party native cookie reader, or Android stays
+sign-in-per-launch.
+
 ### The site sniffs the User-Agent
 
 Verified 2026-07-26 with session-less fetches. **No HTML page is public** — *this is about pages;
