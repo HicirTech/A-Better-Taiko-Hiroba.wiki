@@ -42,7 +42,7 @@ trailing `点` or `回`.
 
 ```
 score_detail.php
-├─ crown_large_<N>_640            → crown      (0 none / 1 silver / 2 gold / 3 donderful)
+├─ crown_large_<N>_640            → crown      (0 played, see below / 1 silver / 2 gold / 3 donderful)
 ├─ best_score_rank_<N>_640        → scoreRank
 ├─ status_10_<code>_640  (×many)  → options    (decoded below)
 └─ class + <span>number  blocks   → record.{ highScore, good, ok, bad, drumroll, maxCombo,
@@ -54,6 +54,17 @@ Right-hand names are the model's ([data model](Data-Model)), not the page's. An 
 this map wrote `crownStatus`, `optionFlg`, `goodCnt`, `dondafulComboCnt` and the rest — those are
 the **old bookmarklet's** payload keys, and nothing in the repo has carried them for some time.
 
+**`crown_large_0` maps to `played`, not `none`** (*corrected 2026-09-26*: this map and the crown row
+below said `0 none`, which no capture shows — the same correction the
+[data model's crown table](Data-Model#crown-one-value-two-marker-families) got that day). The image
+means *not cleared*, and it has only been served for played charts: the capture account's two
+played-but-uncleared pages. A never-played chart serves **no crown image at all** (one capture), and
+its `none` comes from the 未プレイ message, never from `crown_large_0`. My page's reader still asks
+`.stage_cnt`, and would read `crown_large_0` with a zero count as `none` — a page no capture shows.
+Another player's page has no count to ask, and its reader takes `crown_large_0` as `played`. See
+[three states](#three-states-and-how-they-separate) and
+[another player's page](#another-players-page).
+
 ## Fields
 
 Every count sits in a **named block**: `div.<class>` holding an `<img>` label and a `<span>` with
@@ -62,7 +73,7 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 
 | Field | Marker | Meaning |
 |---|---|---|
-| crown | `img.crown` → `crown_large_<N>_640` | 0 none · 1 silver · 2 gold · 3 donderful |
+| crown | `img.crown` → `crown_large_<N>_640` | 0 not cleared, the model's `played` ([above](#field-map)) · 1 silver · 2 gold · 3 donderful. A never-played chart has no `img.crown` at all |
 | rank | `img.best_score_icon` → `best_score_rank_<N>_640` | rank image number; absent when never ranked |
 | high score | `.high_score span` | `<number>点` |
 | 良 | `.good_cnt span` | good hits |
