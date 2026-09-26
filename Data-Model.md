@@ -470,18 +470,18 @@ only, so that shaping them later is an addition, not a rework.
 **Other players are off this list** (*corrected 2026-09-26*: it named them until now, which went
 stale when #63 landed). Their profile has its own `PublicProfile` (#63), and their score detail
 reads into `Score` with null for any play count the page does not print, which on the one capture
-was all four (#72) — see
-[one player, and the others](#one-player-and-the-others). Friend rows (#62) and ranking tables
-(#64) are read too, but into the parsers' own row types, `PlayerRow` and `RankingEntry`, not into an
-entity here, so friends and rankings stay. That is the list's other way to fail: a name left behind
-after the thing got a shape.
+was all four (#72) — see [one player, and the others](#one-player-and-the-others). Friend rows
+(#62) and ranking tables (#64) are read too, but into the parsers' own row types, `PlayerRow` and
+`RankingEntry`, not into an entity here, so friends and rankings stay.
 
-This list is meant to be the **complete inventory of what is deliberately deferred**, and the way it
-fails is always the same: a section of this page argues for a deferral and then does not add the
-name. It has failed four times now — rankings, then the settings surface, then the login and card
-layer, and now the composed-title provenance that the `title` section above explicitly hands down to
-"the other deliberate deferrals below" while not being among them. Those four, plus the unlock state
-whose price is named above, get a bullet each:
+This list is meant to be the **complete inventory of what is deliberately deferred**, and it has
+failed in two ways. The usual one is a section of this page arguing for a deferral and then not
+adding the name. That has happened four times — rankings, then the settings surface, then the login
+and card layer, and now the composed-title provenance that the `title` section above explicitly
+hands down to "the other deliberate deferrals below" while not being among them. The other is the
+one corrected just above: a name left on the list after the thing got a shape, which is how other
+players stayed on it from #63 until 2026-09-26. Those four omissions, plus the unlock state whose
+price is named above, get a bullet each:
 
 - **Rankings** were missing from this page entirely — not in the entity list and not in this
   inventory. `rank_list.php` and `rank_detail.php` are documented and captured now
