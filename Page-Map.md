@@ -44,7 +44,7 @@ art**, which is served from `img.taiko-p.jp` — see the image section.
 | Profile / my page | `mypage_top.php` | Nickname, title, region, dan label, score summary, My Don, favourite songs | capture ×3 (07-24, 08-08, 08-09) |
 | My Don costume | `mypage_kisekae.php` | Costume slots 1–5, colours, preview image | capture |
 | Score list | `score_list.php?genre=1..8[&taiko_no=T]` | All songs × all levels for one genre; no pagination | capture, all eight genres |
-| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record. Also takes `mode` and `area`, both undocumented and both only ever seen as `0` | capture ×6 — played ×2, never played, **played-but-uncleared ×2**, and another player's |
+| Score detail | `score_detail.php?song_no=S&level=L[&genre=G][&taiko_no=T]` | One chart's full record — on another player's page, four counts fewer ([score detail](Reading-Score-Detail#another-players-page)). Also takes `mode` and `area`, both undocumented: `mode` has only ever been `0`, but `area` carries `0` or a prefecture id on the 24 「自己成績へ」 links out of `rank_detail.php` — `0`, `13`, `19`, `21`, `24`, `26`, `27`, `29` and `47` (*recounted 2026-09-26*; this cell used to say both were only ever `0`) | capture ×8 — played ×2, never played, **played-but-uncleared ×2**, logged out, another player's, and a closed player's error shell |
 | Rankings | `rank_list.php?genre=G&taiko_no=T&rank=1\|2\|3` | Japan / prefecture / world. **`taiko_no` is required**. At `rank=2` it carries no banner at all and lists the same 181 songs as `rank=1` | capture ×2 (`rank=1`, `rank=2`; the bare-parameter error too) |
 | Ranking of one chart | `rank_detail.php?song_no=S&level=L&genre=G&taiko_no=T&rank=1\|2\|3` — and, once you are on it, `&area=<1-47>` and `&page=N` | The actual table: position, name, score. The three inbound and outbound shapes differ and none is a superset: `rank_list.php`'s links carry `taiko_no` and **no** `area`; `score_detail.php`'s link carries `taiko_no` **and** `area=0`; the page's own tab and paging links carry `area` and **drop** `taiko_no`. *Captured*, counted across the ranking captures and the score-detail ones | capture ×16 — all three `rank` values, a last page, an over-range `page`, an over-range `area`, and a chart with no table |
 | Dan board | `dan_top.php` | 19 dan panels; only the first 15 link onward — the capture holds exactly 15 `dan_detail.php` links | capture |
@@ -422,15 +422,25 @@ than to annotate**: it is an exception list, so a growing corpus does not merely
   travels with that template rather than with whose data it is. A client must not read it as an
   ownership flag. **The server does not need it** — *executed 2026-08-09, and on disk*: two
   `score_detail.php?taiko_no=<other player>&song_no=1061&level=5&genre=1` requests carrying **neither
-  `other=1` nor `mode=0`** returned a full detail page for the open player (9,599 B, `crown_large_3`,
-  `best_score_rank_8`, 1014560点) and the closed-profile shell for the private one — the same two
+  `other=1` nor `mode=0`** returned a detail page for the open player (`crown_large_3`,
+  `best_score_rank_8`, 1014560点; 9,883 bytes — this line used to say "9,599 B", which is its length
+  in characters; and a reduced page, four counts short of mine, see
+  [score detail](Reading-Score-Detail#another-players-page)) and the closed-profile shell for the
+  private one (2,343 bytes) — the same two
   branches the decorated links reach. So `other=1` is link-template decoration. *(Proved for
   `score_detail.php` only; `score_list.php?taiko_no=` and `dan_top.php?taiko_no=` without it are
-  untried.)* See
+  untried. Proved for getting an answer, not for its content: another player's page has only been
+  captured without `other=1`, so whether the parameter changes what that reduced page prints is
+  untried too.)* See
   [Friends and players](Friends-and-Players).
-- `mode=0` — rides alongside `other=1` on every one of those `score_detail.php` links (11 across the
-  two pages), and alongside `area=0` on the three `.rankingDetailMore` links out of `rank_detail.php`.
-  `0` is the only value in any capture and no other value has been requested.
+- `mode=0` — rides alongside `other=1` on every one of those `score_detail.php` links (*recounted
+  2026-09-26*: 30 across the four `history_mynews.php` captures and 14 across six other-player
+  profiles), and alongside `area=` — `0` on four, a prefecture id on the other twenty — on the 24
+  「自己成績へ」 links out of `rank_detail.php`, which carry no `taiko_no`. It is **not** on the
+  `.rankingDetailMore` links: all 92 of those, across the ranking captures, are
+  `./score_detail.php?taiko_no=<T>&song_no=S&level=L&genre=G` with no `mode`, no `area` and no
+  `other`. This line used to put `mode=0` and `area=0` on them.
+  `0` is the only value of `mode` in any capture, and no other value has been requested.
 
 ## Not covered here
 
