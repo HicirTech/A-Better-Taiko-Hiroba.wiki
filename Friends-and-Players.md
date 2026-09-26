@@ -417,10 +417,14 @@ missing the block entirely — that simply has not occurred in 19 captures.
 Outbound links from this page carry **`&other=1`** — all five of them:
 `score_list.php?taiko_no=<T>&other=1`, `dan_top.php?taiko_no=<T>&other=1`, and the three
 score-detail links in the news block. **The server does not require it** (*executed 2026-08-09*: a
-`score_detail.php?taiko_no=…` with neither `other=1` nor `mode=0` renders another player's page in
-full, and a closed profile still reaches its 非公開 shell — see [page map](Page-Map)); the page always
-sends it. **Do not read it as "this is someone else's data"** — your own `history_mynews.php` emits
-the same parameter on links to your own charts ([page map](Page-Map#query-parameters-that-matter)).
+`score_detail.php?taiko_no=…` with neither `other=1` nor `mode=0` still renders another player's
+detail page, and a closed profile still reaches its 非公開 shell — see [page map](Page-Map)); the page
+always sends it. That detail page is a **reduced** one, four play counts short of mine, and no
+capture of it with `other=1` exists, so whether the parameter changes what the page prints is
+untried ([score detail](Reading-Score-Detail#another-players-page); *corrected 2026-09-26* — this
+said the page rendered "in full"). **Do not read it as "this is someone else's data"** — your own
+`history_mynews.php` emits the same parameter on links to your own charts
+([page map](Page-Map#query-parameters-that-matter)).
 
 There is also an undocumented **`div#news` block**: **zero to three rows** — *recounted 2026-08-09
 over the widened corpus*, five of the eleven open profiles carry three rows, two carry one, and
@@ -465,7 +469,8 @@ for nineteen** on the open/closed split; the one exception is the panel, and it 
 **It closes their score pages too.** `score_detail.php?taiko_no=<a closed player>&song_no=…&level=…`
 answers the site's error shell reading **`※プロフィール非公開のため閲覧できません`** — a *fourth*
 message body for that shell ([page map](Page-Map)), at status 200 like the rest. The same request for
-an open player returns a real detail page.
+an open player returns a real detail page — a **reduced** one on the one capture, without the four
+play counts my page carries ([score detail](Reading-Score-Detail#another-players-page)).
 
 **And that is what the ranking tables' `.rankingDetailMore` anchor tracks.** The anchor is emitted
 exactly for the open players and omitted for the closed ones, on six of six, and the omission is not
@@ -477,6 +482,12 @@ the player, not the row or the table. Full working on
 open players has a readable profile *and* a readable score detail *and* **no `best_rank_score_*`
 panel at all**. So the profile can be open with the achievement display off; the anchor follows
 `open_status` and ignores `disp_achievement`. Still exactly one such player in nineteen.
+
+**And that player's score detail is the only other-player detail page on disk** (*checked
+2026-09-26*: the capture's subject is the one profile that reads as open with no panel). It lacks the
+four play counts and the ↻ button my page carries. So whether `disp_achievement` is what strips a
+detail page, or every other player's page is stripped the same way, is exactly what the one sample
+cannot say — see [score detail](Reading-Score-Detail#another-players-page).
 
 **`open_status` has two values, and they were on disk all along.** *Captured* from this project's own
 `settings.html`: `<select name="open_status">` offers exactly `0` 設定しない (default) and `1`

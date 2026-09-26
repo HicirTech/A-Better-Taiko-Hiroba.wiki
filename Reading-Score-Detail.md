@@ -10,13 +10,16 @@
 | `score-detail-not-played.html` | song 1515, level 4, genre 1 — never played |
 | `score-detail-1209-lvl3-uncleared.html` | song 1209, level 3, genre 1 — **played, never cleared** (2026-08-09) |
 | `score-detail-1465-lvl5-uncleared.html` | song 1465, level 5, genre 6 — **played, never cleared** (2026-08-09) |
-| one under `other-player/` | song 1061, level 5 — **another player's**, donderful (2026-08-09). Filenames there carry real taiko numbers, so they are not quoted here |
+| `score-detail-loggedout-1178-lvl4.html` | song 1178, level 4, requested with no session — the login page, see [logged out](#logged-out) (2026-08-09) |
+| one under `other-player/` | song 1061, level 5, genre 1 — **another player's**, donderful (2026-08-09). A reduced shape, see [another player's page](#another-players-page). Filenames there carry real taiko numbers, so they are not quoted here |
+| a second under `other-player/` | no chart at all — a **closed** player's answer, the site's error shell (2026-08-09), see [bad parameters](#bad-parameters--the-trap) |
 
 **Model:** `Score` at detail fidelity — see [Data model](Data-Model)
 
-One chart's full record: high score, rank, crown, note counts, and the play options that were on.
-Everything below is read off those captures unless it says otherwise — and where a claim was
-measured on the three that existed before 2026-08-09, it says so.
+One chart's record: high score, rank, crown, note counts, and the play options that were on — in
+full on my page. Another player's prints four counts fewer, and its options may not be theirs
+([below](#another-players-page)). Everything below is read off those captures unless it says
+otherwise — and where a claim was measured on the three that existed before 2026-08-09, it says so.
 
 ## The anchor example
 
@@ -67,16 +70,19 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 | 不可 | `.ng_cnt span` | misses |
 | 連打 | `.pound_cnt span` | drumroll hits |
 | max combo | `.combo_cnt span` | |
-| plays | `.stage_cnt span` | |
-| clears | `.clear_cnt span` | |
-| full combos | `.full_combo_cnt span` | |
-| donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful** |
+| plays | `.stage_cnt span` | **absent on another player's page** — see [below](#another-players-page) |
+| clears | `.clear_cnt span` | absent there too |
+| full combos | `.full_combo_cnt span` | absent there too |
+| donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful**. Absent there too |
 
-The song title is `h2.songNameFont<genre>`. Play options are `status_10_<code>_640` images inside
-`.optionImage`, padded with `blank_640.gif` in the unused slots — four slots, four images, on each
-of the three captures this was counted on (one option and three blanks on the two played charts,
-four blanks on the not-played one). Read the slots you are given rather than requiring four; the
-three 2026-08-09 captures were not recounted for this.
+The song title is `h2.songNameFont<genre>`, where `<genre>` is a word (`jpop`, `namco`), not a
+number. Play options are `status_10_<code>_640` images inside `.optionImage`, padded with
+`blank_640.gif` in the unused slots — **four slots, four images, on all six captures that render a
+detail page** (*recounted 2026-09-26*): one code and three blanks on each of the capture account's
+four played charts (`a3`, `a12`, `a3`, `a18`), four blanks on its not-played page, and four blanks
+on another player's page. This paragraph used to say the three 2026-08-09 captures had not been
+recounted; they have been now. Read the slots you are given rather than requiring four all the
+same — six pages is not a rule.
 
 ### How much of each vocabulary has actually been seen here
 
@@ -149,6 +155,93 @@ tracks the requested level. That the number *is* the level also comes
 from the same family on the [dan board](Reading-Dan-and-Rankings), where 五級's charts are
 `level_icon_2` and an ura chart is `level_icon_5`. Useful as a cross-check on the `#menu` link,
 not as an independent source.
+
+Both hold on another player's page too (*recounted 2026-09-26*): its `#menu` link names song 1061,
+level 5, genre 1 with that player's `taiko_no`, and its `img.level` is `level_icon_5`. The ura
+badge beside the title (`li.songNameTable` → `icon_ura_640.png`) is on that page and on the capture
+account's level-5 page alike, so it marks the chart, not whose page it is.
+
+## Another player's page
+
+**One capture, of one player, on one date — and that player is the one open profile in the 19
+sampled whose profile hides its score panel.** Everything below is measured on that page, and none of
+it can yet be called the site's rule. *Captured 2026-08-09*; recounted marker by marker on
+2026-09-26, writing the reader for [#72](https://github.com/HicirTech/A-Better-Taiko-Hiroba/issues/72).
+
+`score_detail.php?taiko_no=T&song_no=S&level=L&genre=G` — what a ranking row's `.rankingDetailMore`
+link opens — is the same template as my page with less in it:
+
+| | my page (5 captures) | another player's (1 capture) |
+|---|---|---|
+| `img.crown`, `img.best_score_icon`, `img.level` | present, the first two where the state has them | present: `crown_large_3`, `best_score_rank_8`, `level_icon_5` |
+| `.high_score`, `.good_cnt`, `.ok_cnt`, `.ng_cnt`, `.pound_cnt` | 4 / 6 / 1 / 1 / 1 of each, sections included | 1 of each |
+| `.combo_cnt` | 1 | 1 |
+| `div.ranking` | `---位` | `16位` |
+| `.optionImage` | four slots | four slots, **all blank** |
+| `.stage_cnt`, `.clear_cnt`, `.full_combo_cnt`, `.dondaful_combo_cnt` | 1 of each | **none of the four** |
+| 区間毎詳細成績 sections | 3 / 5 / 0 / 0 / 0 | 0 |
+| the ↻ button, `ul.right > li#renew > a#ScoreUpdate` | 1 | **0** |
+
+**Four counts are missing, not two.** An earlier version of this page, and ticket #72, named only
+`.stage_cnt` and `.clear_cnt`; the full-combo and donderful-combo blocks are gone as well. A reader
+that required them would fail on the real page, and one that wrote `0` would store a claim about
+the player. `parsePublicScoreDetailPage` requires the six record counts exactly as
+`parseScoreDetailPage` does, and **records the four as null**. Where a page does print them it
+reads them, all four or a refusal — so a second player whose page carries them loses nothing.
+
+**Why they are missing is not known, and this sample cannot tell.** Its subject is the one open
+player whose profile serves no `best_rank_score_*` panel ([friends and players](Friends-and-Players)),
+the player whose ◆成績表示 (`disp_achievement`) is presumably off. So the reduced shape may be the
+page's rule for anyone else's chart, or it may be that one player's setting. The setting's own help
+text in `settings.html` names the 総合成績パネル and the song-select crowns, ranks and best scores, not
+play counts, and this page still shows the crown, the rank and the score — which leans towards "the
+page's rule" and does not settle it. The request is a third variable: it carried neither `other=1`
+nor `mode=0`, the form a ranking row's link takes, while the profile's news links add both, and no
+capture of this page with them exists. One detail capture of any player whose profile reads as fully
+open would settle the setting question, and this chart fetched again with `&other=1&mode=0` would
+settle the request one — each with the user's consent, since it is another player's data.
+
+**The sections tell you nothing either way.** This page has none, but three of the capture
+account's five have none too, and the site's own FAQ (`other-faq.html`) says the 区間毎の詳細成績
+item appears on the スコア詳細 page once you play **AIバトル演奏モード** — the site's statement, not
+an observation. So their absence here may only mean this player never played this chart in that
+mode.
+
+**Crown 0 has no play count to ask here.** My page's reader separates played-uncleared from
+never-played with `.stage_cnt`; this page has none. The reader takes `crown_large_0` here as
+`played`, because on this template a never-played chart serves **no crown image at all** (one
+capture, my page) and `crown_large_0` has only ever been served for played charts (two, my page).
+**That is an inference for this page**: only `crown_large_3` has been seen on it. What another
+player's never-played chart answers has never been captured, and the reader refuses a page with no
+crown image rather than guessing.
+
+**The options may not be the player's.** Four `blank_640.gif` slots decode as 1× with nothing on.
+No played chart of the capture account has ever shown that — all 65 recent-play rows on disk carry a
+speed code, and `a10` (1×) has never been served — so this one page cannot tell "played at 1× with
+nothing on" from "options hidden from other viewers". The reader stores the decoded value; treat it
+as unconfirmed.
+
+**The page names whose chart it is, and nothing names the viewer.** The subject's taiko number is
+printed three times — the My Don's
+`div.scoreDetailMydonImage > a[href="user_profile.php?taiko_no=…"]`, the My Don image's
+`fn=mydon_…`, and `#menu`'s `rank_detail.php` link — and their nickname once, in `div.mydon_name`.
+The same four spots carry the capture account's own on my page. The reader checks the first against
+the requested number and refuses a mismatch.
+
+**Telling my page from theirs has one clean marker, and it is confounded.** The only marker present
+on both with a different value is the page's inline binding for the ↻ button:
+`$( '#renew' ).find( 'a[id="ScoreUpdate"]' )` on mine, `a[id=""]` on theirs. It holds on all 17
+score pages on disk that render one: 14 of mine, and on the other side this page and two genre
+lists of another player. But **every one of the capture account's score captures was requested
+without `taiko_no`, as the capture notes record them, and every one of theirs with it**, so the
+corpus cannot say whether the button follows whose data it is or whether the request named a
+player. `score_detail.php?taiko_no=<your own>&other=1&mode=0` — the form your own
+`history_mynews.php` links 30 times — has never been fetched. The body background differs too
+(`#FF7F00` on mine, `#9fdfdf` on theirs), but `#9fdfdf` is the friends-section theme your own friend
+lists and search pages use: styling, not ownership. Neither reader keys on either.
+
+A **closed** player's answer is not this page at all: it is the site's error shell, see
+[bad parameters](#bad-parameters--the-trap).
 
 ## Option flags
 
@@ -238,7 +331,12 @@ some other build.
 
 The two uncleared pages also have **zero** `.section_crown` blocks. That is consistent with sections
 appearing only where there is section data, but an uncleared chart has no cleared sections, so these
-captures cannot separate that from "sections need a clear".
+captures cannot separate that from "sections need a clear" — and both of the capture account's
+cleared charts do have them. Another player's **donderful** chart has none (*recounted 2026-09-26*),
+but that page may be reduced for reasons of its own ([above](#another-players-page)), so it does not
+settle whether a clear brings them. The site's FAQ ties them to AIバトル演奏モード instead — the
+site's statement, not an observation — see
+[the per-section results](#the-per-section-results--on-the-page-not-yet-parsed).
 
 ### Logged out
 
@@ -302,14 +400,24 @@ whatever it asked for, which is true but useless — the real cause is the reque
 Recognise the error page explicitly, before asking for fields.
 
 `dan-detail-noparam.html` and `rank-list-noparam.html` are byte-identical apart from the Google Tag
-Manager nonce, which is what makes it site-wide rather than per-page. No `score_detail.php`
-parameter-error capture exists yet; the page is generic enough that it is very likely the same, but
-that is an inference, not an observation.
+Manager nonce, which is what makes it site-wide rather than per-page. **The one `score_detail.php`
+error shell on disk is the closed-profile answer** under `other-player/`, and it is the same shell:
+with the nonce and the `dt=` stamp normalised it matches `dan-detail-16.html` line for line
+except the message line (*recounted 2026-09-26*, 49 lines each). It carries no taiko number, no song
+number and no level, so the response cannot say which player or chart was refused — the caller has
+to carry the request. Both detail readers return it as `siteError`, with the message. No
+`score_detail.php` **parameter**-error capture exists yet; that it would be the same shell is an
+inference, a strong one now, not an observation.
 
 ## The per-section results — on the page, not yet parsed
 
-Below the count block a played chart carries **区間毎詳細成績** — the chart split into sections,
-each with its own crown and counts:
+Below the count block **some** charts carry **区間毎詳細成績** — the chart split into sections, each
+with its own crown and counts. Two of the capture account's five detail pages have them (1178 and
+1370, both cleared); its two uncleared charts, its not-played chart and another player's donderful
+chart have none (*recounted 2026-09-26*). An earlier version of this line said every played chart
+carries them. The site's FAQ (`other-faq.html`) says the 区間毎の詳細成績 item appears once you play
+**AIバトル演奏モード** — the site's statement, not an observation, but nothing on disk contradicts it.
+Neither reader asks for them. Where they are present, each section carries:
 
 | Per section | Marker |
 |---|---|
@@ -341,7 +449,9 @@ block, never globally.
 
 ## Not yet parsed
 
-The parser reads crown, rank, high score, all counts and the play options. Deliberately left for
+Two readers share this page: `parseScoreDetailPage` for my page and `parsePublicScoreDetailPage` for
+another player's ([above](#another-players-page)). Both read crown, rank, high score, the counts the
+page prints and the play options. Deliberately left for
 when something needs them: the per-section results above, `div.ranking`, and **when the score was
 set** — the page has no visible datetime on a played chart, and neither does any other score page:
 strip the tags from the two played captures and no date or clock time survives. Dates do exist
@@ -358,14 +468,24 @@ only in [settings](Writing-Settings) (`default_tone_setting`) and the
 
 ## Still open
 
-- What a logged-out `score_detail.php` request returns. Settled by fetching one without a session.
 - What `score_detail.php` returns with a missing or malformed parameter. Settled by fetching one.
 - **Which** table `div.ranking`'s position belongs to. It is populated once, at `16位`, on another
   player's page; that it is the Japan table is read off the backing image's filename.
-- What a **reduced** detail page is missing, and why. *Captured 2026-08-09*: another player's
-  `score_detail.php?taiko_no=…` keeps `div.ranking`, `.high_score` and the count classes but ships
-  **no `.stage_cnt` and no `.clear_cnt`** and **no `.section_crown`** blocks. One page, one player —
-  enough to say a parser must not require those, not enough to say what governs them.
+- **Why another player's page lacks the four play counts** — the page's rule for anyone else's
+  chart, the one sampled player's setting, or the request carrying no `other=1&mode=0`. That player
+  is the one open profile in 19 with no score panel, so this is the worst sample for the question.
+  Settled by one detail capture of a player whose profile reads as fully open, and by the same chart
+  fetched with `&other=1&mode=0`. What the page lacks is no longer open: it is tabulated
+  [above](#another-players-page).
+- Whether another player's four blank option slots mean 1× with nothing on, or options hidden from
+  other viewers. Settled by any other player's page showing a non-blank slot, or by one of the
+  capture account's own charts — which always carry a speed code — fetched with `taiko_no=`.
+- What another player's **never-played** and **played-uncleared** charts answer. Neither has been
+  captured; the reader refuses the first and reads `crown_large_0` as played on inference.
+- Whether the ↻ button's absence follows whose data it is or `taiko_no` in the request. Settled by
+  fetching `score_detail.php?taiko_no=<your own>&other=1&mode=0`, the form your own news feed links.
+- What a **friend** of a closed player receives here. The site's FAQ says friends are exempt from the
+  closed-profile restrictions; the account follows none of the sampled players, so it is untested.
 - Whether the `a`-code probe still returns exactly 19 files.
 
 ## Screenshots

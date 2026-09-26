@@ -170,7 +170,7 @@ two the wiki had said could only be settled by walking or fetching:
 |---|---|
 | "**How deep `history_mynews.php` goes** … it has to be walked, and nobody has" | Every autopager page renders its own depth: `if (current.page >= N)`, `N` = page count capped at 10. All four mynews captures say **3**. Data-driven, not a template constant — `user_search.php` emits `10` and `1` from the same template ([reading: history](Reading-History#the-page-tells-you-its-own-depth-and-this-one-says-three)) |
 | "**Where `user_search.php`'s results end** … whether it mimics the ranking pager's empty arrow … is unobserved" | The arrow branch is **impossible**: `class="arrow"` is in **0 of 14** `user_search.php` captures. Half the question was never open |
-| "Whether the server needs **`other=1`**" | Two executed GETs on disk carry neither `other=1` nor `mode=0` and render another player's detail page in full |
+| "Whether the server needs **`other=1`**" | Two executed GETs on disk carry neither `other=1` nor `mode=0` and are still answered: the open player's with their detail page, the closed player's with its 非公開 shell. That detail page is a **reduced** one, four play counts short of mine, and no capture of it with `other=1` exists, so whether the parameter changes what it prints is untried *(this cell said both GETs "render another player's detail page in full"; corrected 2026-09-26, see [score detail](Reading-Score-Detail#another-players-page))* |
 | "`ajax/compe_create.php` **fields** and `challenge_respond`'s `status` values" | Both tabulated in full on [competitions](Competitions-and-Challenges), the page the entry links to |
 
 Plus three sentences that contradicted another page: [score detail](Reading-Score-Detail) said a

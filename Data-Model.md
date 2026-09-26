@@ -81,8 +81,11 @@ So the question is now worth answering rather than assumed away.
 each carry a `taikoNo` field, so a second player's rows have somewhere to sit and would not collide
 with the first's. Nothing keys on "the current account".
 
-**Practically nothing reads another player yet, and that is deliberate.** Two things stand in the
-way, both captured:
+**Readers for another player's pages exist now; this section said "nothing yet" and went stale when
+the first one landed** (*corrected 2026-09-26*). Another player's profile has its own reader and its
+own `PublicProfile` (#63), the friend-list and search rows are read (#62), so are the ranking tables
+(#64), and since #72 so is their score detail page. The two obstacles below were real, and they are
+why those readers are shaped as they are:
 
 - **`user_profile.php` needs its own reader.** Its markup diverges from my page's in ways that make
   the my-page parser refuse it outright. It renders the silver crown count as
@@ -99,21 +102,29 @@ way, both captured:
   detail link's query string reorders (`song_no & level & taiko_no & genre` instead of
   `song_no & level & genre`), which is why that parser reads parameters by name.
 
-So: **nothing yet, on purpose.** Another player's data is other people's data
-([fetch safety](Fetch-Safety)), the reader does not exist, and the model does not need changing to
-gain one — it needs a `parseUserProfilePage` that does not assume my page's spelling. Recording it
-here so that the absence is a decision with a reason attached rather than a gap nobody noticed.
+**Reading them is still the user's choice, never a default**: another player's data is other
+people's data ([fetch safety](Fetch-Safety)). And the model did have to change, twice, where this
+section once said it would not: the profile got its own `PublicProfile` rather than a `Profile` full
+of nulls my page never produces, and the score record's four play counts became nullable, because
+another player's detail page does not print them ([below](#score-one-entity-three-viewports)).
 
 ## Score: one entity, three viewports
 
 | Viewport | Page | Fills |
 |---|---|---|
 | List | `score_list.php?genre=N` | crown state, and the score rank where the chart carries one — the same image name holds both |
-| Detail | `score_detail.php?song_no=S&level=L` | everything: crown, rank, high score, hit counts, play options |
+| Detail | `score_detail.php?song_no=S&level=L[&taiko_no=T]` | on my page, everything: crown, rank, high score, hit counts, play options. **On another player's, four counts fewer** — see below |
 | Recent | `history_recent_score.php[?page=N]` | everything the detail has, five rows to a page — plus サポート譜面, which **only this page exposes**; but it names no `song_no` |
 
 Consequences the model must carry:
 
+- **`detail` is not "every field known".** Another player's detail page printed no play, clear,
+  full-combo or donderful-combo count on the one capture there is (*captured 2026-08-09, one player*;
+  recounted for #72 on 2026-09-26), so a `Score` read from it carries those four as **null** — never
+  0, which would be stored as a fact about the player. The rest of the record is the same shape as
+  mine. Whether the page always drops them for other players or that player's settings did is not
+  known ([score detail](Reading-Score-Detail#another-players-page)). A sync asking "is this chart
+  complete?" reads the nulls, not the fidelity.
 - A score known only from the list is **legitimately partial** — crown and score rank present, the
   rest unknown. Partial is a normal state, not an error.
 - So the score rank sits on the score beside the crown, **not inside the record** the detail page
@@ -225,7 +236,7 @@ One enum: `none · played · silver · gold · donderful`. Three pages encode it
 | Page | Markers | Note |
 |---|---|---|
 | List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared. The suffix is the score rank, except `0`, which means **no rank**: *captured*, `played_0` occurs **18 times** across the eight genre lists on disk. `none` carries no suffix at all |
-| Detail | `crown_large_<N>` with N = 0 none · 1 silver · 2 gold · 3 donderful | **has no `played`**: N=0 covers both never-played and played-uncleared; a non-zero play count is what tells them apart — `.stage_cnt` on the page, `stageCount` in the model. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
+| Detail | `crown_large_<N>` with N = 0 not cleared · 1 silver · 2 gold · 3 donderful | **has no `played`** marker of its own. N=0 has only been served for played-uncleared charts (two captures); a never-played chart's page carries **no crown image at all** (one capture). So the image's presence separates the two, and on my page the play count agrees — `.stage_cnt` on the page, `stageCount` in the model — which my page's reader still asks. *Recounted 2026-09-26*: this cell used to say N=0 covers both never-played and played-uncleared, which no capture shows. **Another player's page has no play count**, so there N=0 reads as `played` on the crown image being present at all — an inference, since only N=3 has been served there. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
 | Recent | `crown_0<N>` with N = 1 none · **2 gold · 3 silver** · 4 donderful | its own numbering, the middle two swapped against the detail page |
 
 The asymmetries are facts about the pages, spelling included — the model keeps one vocabulary and
@@ -242,9 +253,10 @@ and `crown_large_1` = silver and `crown_large_2` = gold on the detail page.
 **Newly served, 2026-08-09** — the whole `crown_large_0..3` vocabulary is now observed:
 
 - **`crown_large_0`**, on two played-but-never-cleared charts of the capture account. That matters
-  more than it looks, because the `played` argument below — that `crown_large_0` covers both
-  never-played and played-uncleared, and `stageCount > 0` separates them — used to rest on a marker
-  no page had served. It now rests on served markup. Better still, the *never*-played capture carries
+  more than it looks, because the `played` rule in the table above — `crown_large_0` with
+  `stageCount > 0` is played — used to rest on a marker no page had served. It now rests on served
+  markup. (This bullet used to state the rule as `crown_large_0` covering never-played too, which
+  no capture shows; *corrected 2026-09-26*.) Better still, the *never*-played capture carries
   **no `img.crown` element at all** plus a `div#error.errorArea` reading 未プレイまたは同期中です。, so
   on the detail page the two states also separate by the crown's **presence**, without consulting the
   play count ([score detail](Reading-Score-Detail)).
