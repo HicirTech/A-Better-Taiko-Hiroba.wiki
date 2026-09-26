@@ -237,7 +237,7 @@ One enum: `none · played · silver · gold · donderful`. Three pages encode it
 | Page | Markers | Note |
 |---|---|---|
 | List | `crown_button_<state>[_<rank>]` — states `none / played / silver / gold / donderfull` (**two l's**) | `played` is its own state — played but never cleared. The suffix is the score rank, except `0`, which means **no rank**: *captured*, `played_0` occurs **18 times** across the eight genre lists on disk. `none` carries no suffix at all |
-| Detail | `crown_large_<N>` with N = 0 not cleared · 1 silver · 2 gold · 3 donderful | **has no `played`** marker of its own. N=0 has only been served for played-uncleared charts (two captures); a never-played chart's page carries **no crown image at all** (one capture). So the image's presence separates the two, and on my page the play count agrees — `.stage_cnt` on the page, `stageCount` in the model — which my page's reader still asks. *Recounted 2026-09-26*: this cell used to say N=0 covers both never-played and played-uncleared, which no capture shows. **Another player's page has no play count**, so there N=0 reads as `played` on the crown image being present at all — an inference, since only N=3 has been served there. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
+| Detail | `crown_large_<N>` with N = 0 not cleared · 1 silver · 2 gold · 3 donderful | **has no `played`** marker of its own. N=0 has only been served for played-uncleared charts (two captures); a never-played chart's page carries **no crown image at all** (one capture). So the image's presence separates the two, and on my page the play count agrees — `.stage_cnt` on the page, `stageCount` in the model — which my page's reader still asks. *Recounted 2026-09-26*: this cell used to say N=0 covers both never-played and played-uncleared, which no capture shows. **Another player's page printed no play count on the one capture there is** (one player, 2026-08-09). Its reader asks the count wherever that page prints one, as my page's reader does; where none is printed, N=0 reads as `played` on the crown image being present at all — an inference, since only N=3 has been served there. The per-section blocks repeat `crown_large_*` below the main one — first in document order is the record |
 | Recent | `crown_0<N>` with N = 1 none · **2 gold · 3 silver** · 4 donderful | its own numbering, the middle two swapped against the detail page |
 
 The asymmetries are facts about the pages, spelling included — the model keeps one vocabulary and
@@ -466,7 +466,8 @@ only, so that shaping them later is an addition, not a rework.
 
 **Other players are off this list** (*corrected 2026-09-26*: it named them until now, which went
 stale when #63 landed). Their profile has its own `PublicProfile` (#63), and their score detail
-reads into `Score` with null for the four play counts that page does not print (#72) — see
+reads into `Score` with null for any play count the page does not print, which on the one capture
+was all four (#72) — see
 [one player, and the others](#one-player-and-the-others). Friend rows (#62) and ranking tables
 (#64) are read too, but into the parsers' own row types, `PlayerRow` and `RankingEntry`, not into an
 entity here, so friends and rankings stay. That is the list's other way to fail: a name left behind

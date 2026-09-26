@@ -62,7 +62,9 @@ means *not cleared*, and it has only been served for played charts: the capture 
 played-but-uncleared pages. A never-played chart serves **no crown image at all** (one capture), and
 its `none` comes from the 未プレイ message, never from `crown_large_0`. My page's reader still asks
 `.stage_cnt`, and would read `crown_large_0` with a zero count as `none` — a page no capture shows.
-Another player's page has no count to ask, and its reader takes `crown_large_0` as `played`. See
+Another player's reader asks it the same way wherever that page prints it. The one capture of that
+page (one player, 2026-08-09) printed no count at all, and where none is printed the reader takes
+`crown_large_0` as `played` — an inference, since that capture served `crown_large_3`. See
 [three states](#three-states-and-how-they-separate) and
 [another player's page](#another-players-page).
 
@@ -82,10 +84,10 @@ bookmarklet's label-text fallbacks and crown-based derivations came from not kno
 | 不可 | `.ng_cnt span` | misses |
 | 連打 | `.pound_cnt span` | drumroll hits |
 | max combo | `.combo_cnt span` | |
-| plays | `.stage_cnt span` | **absent on another player's page** — see [below](#another-players-page) |
-| clears | `.clear_cnt span` | absent there too |
-| full combos | `.full_combo_cnt span` | absent there too |
-| donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful**. Absent there too |
+| plays | `.stage_cnt span` | **absent on the one capture of another player's page** (one player, 2026-08-09) — see [below](#another-players-page) |
+| clears | `.clear_cnt span` | absent on that capture too |
+| full combos | `.full_combo_cnt span` | absent on that capture too |
+| donderful combos | `.dondaful_combo_cnt span` | the site's own spelling: **dondaful**. Absent on that capture too |
 
 The song title is `h2.songNameFont<genre>`, where `<genre>` is a word (`jpop`, `namco`), not a
 number. Play options are `status_10_<code>_640` images inside `.optionImage`, padded with
@@ -194,10 +196,10 @@ link opens — is the same template as my page with less in it:
 | 区間毎詳細成績 sections | 3 / 5 / 0 / 0 / 0 | 0 |
 | the ↻ button, `ul.right > li#renew > a#ScoreUpdate` | 1 | **0** |
 
-**Four counts are missing, not two.** An earlier version of this page, and ticket #72, named only
-`.stage_cnt` and `.clear_cnt`; the full-combo and donderful-combo blocks are gone as well. A reader
-that required them would fail on the real page, and one that wrote `0` would store a claim about
-the player. `parsePublicScoreDetailPage` requires the six record counts exactly as
+**That capture is missing four counts, not two.** An earlier version of this page, and ticket #72,
+named only `.stage_cnt` and `.clear_cnt`; the full-combo and donderful-combo blocks are gone from it
+as well. A reader that required them would fail on that page, and one that wrote `0` would store a
+claim about the player. `parsePublicScoreDetailPage` requires the six record counts exactly as
 `parseScoreDetailPage` does, and **records the four as null**. Where a page does print them it
 reads them, all four or a refusal — so a second player whose page carries them loses nothing.
 
@@ -219,8 +221,9 @@ item appears on the スコア詳細 page once you play **AIバトル演奏モー
 an observation. So their absence here may only mean this player never played this chart in that
 mode.
 
-**Crown 0 has no play count to ask here.** My page's reader separates played-uncleared from
-never-played with `.stage_cnt`; this page has none. The reader takes `crown_large_0` here as
+**Where the page prints no play count, crown 0 has nothing to ask.** My page's reader separates
+played-uncleared from never-played with `.stage_cnt`, and this page's reader does the same wherever
+the page prints it. Where it prints none, as on the one capture, the reader takes `crown_large_0` as
 `played`, because on this template a never-played chart serves **no crown image at all** (one
 capture, my page) and `crown_large_0` has only ever been served for played charts (two, my page).
 **That is an inference for this page**: only `crown_large_3` has been seen on it. What another
