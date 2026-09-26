@@ -247,13 +247,17 @@ the requested number and refuses a mismatch.
 on both with a different value is the page's inline binding for the ↻ button:
 `$( '#renew' ).find( 'a[id="ScoreUpdate"]' )` on mine, `a[id=""]` on theirs. It holds on all 17
 score pages on disk that render one: 14 of mine, and on the other side this page and two genre
-lists of another player. But **every one of the capture account's score captures was requested
-without `taiko_no`, as the capture notes record them, and every one of theirs with it**, so the
+lists of another player. But **every one of theirs was asked for with `taiko_no`, as another
+player's page has to be, and 13 of my 14 without it, as the capture notes record them**, so the
 corpus cannot say whether the button follows whose data it is or whether the request named a
-player. `score_detail.php?taiko_no=<your own>&other=1&mode=0` — the form your own
-`history_mynews.php` links 30 times — has never been fetched. The body background differs too
-(`#FF7F00` on mine, `#9fdfdf` on theirs), but `#9fdfdf` is the friends-section theme your own friend
-lists and search pages use: styling, not ownership. Neither reader keys on either.
+player. The fourteenth, `score-detail-1370-lvl4.html`, has no recorded request (*checked
+2026-09-26*: not in `META.json`, the capture README or the exploration notes), and that gap sits on
+this exact question: 1370 level 4 is one of the charts your own `history_mynews.php` links in the
+form that would separate the two, `score_detail.php?taiko_no=<your own>&other=1&mode=0` (30 such
+links across its captures). No recorded request has that form, so it has never been fetched unless
+1370 was, and the notes cannot say. The body background differs too (`#FF7F00` on mine, `#9fdfdf`
+on theirs), but `#9fdfdf` is the friends-section theme your own friend lists and search pages use:
+styling, not ownership. Neither reader keys on either.
 
 A **closed** player's answer is not this page at all: it is the site's error shell, see
 [bad parameters](#bad-parameters--the-trap).
@@ -499,6 +503,8 @@ only in [settings](Writing-Settings) (`default_tone_setting`) and the
   captured; the reader refuses the first and reads `crown_large_0` as played on inference.
 - Whether the ↻ button's absence follows whose data it is or `taiko_no` in the request. Settled by
   fetching `score_detail.php?taiko_no=<your own>&other=1&mode=0`, the form your own news feed links.
+  The 1370 capture may already be that fetch — it carries the button — but its request was never
+  written down, so it cannot count.
 - What a **friend** of a closed player receives here. The site's FAQ says friends are exempt from the
   closed-profile restrictions; the account follows none of the sampled players, so it is untested.
 - Whether the `a`-code probe still returns exactly 19 files.
