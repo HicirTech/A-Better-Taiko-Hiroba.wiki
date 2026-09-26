@@ -485,9 +485,16 @@ panel at all**. So the profile can be open with the achievement display off; the
 
 **And that player's score detail is the only other-player detail page on disk** (*checked
 2026-09-26*: the capture's subject is the one profile that reads as open with no panel). It lacks the
-four play counts and the ↻ button my page carries. So whether `disp_achievement` is what strips a
-detail page, or every other player's page is stripped the same way, is exactly what the one sample
-cannot say — see [score detail](Reading-Score-Detail#another-players-page).
+four play counts my page carries. So whether `disp_achievement` is what strips them, or every other
+player's page drops them the same way, is exactly what the one sample cannot say — see
+[score detail](Reading-Score-Detail#another-players-page).
+
+It lacks the ↻ button too, but that is not this sample's question. A second open player, the one
+behind `other-player/user-profile-p308.html`, shows its score panel, and that player's two genre
+score lists on disk lack the button as well: no `ScoreUpdate` anchor, and the same `a[id=""]`
+binding (*checked 2026-09-26*). So the button goes missing whether the panel shows or not. What it
+does follow — whose data it is, or a request that names a player — is a separate question, kept open
+on [score detail](Reading-Score-Detail#another-players-page).
 
 **`open_status` has two values, and they were on disk all along.** *Captured* from this project's own
 `settings.html`: `<select name="open_status">` offers exactly `0` 設定しない (default) and `1`
