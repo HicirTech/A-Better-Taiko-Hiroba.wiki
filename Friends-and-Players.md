@@ -485,8 +485,9 @@ panel at all**. So the profile can be open with the achievement display off; the
 
 **And that player's score detail is the only other-player detail page on disk** (*checked
 2026-09-26*: the capture's subject is the one profile that reads as open with no panel). It lacks the
-four play counts my page carries. So whether `disp_achievement` is what strips them, or every other
-player's page drops them the same way, is exactly what the one sample cannot say — see
+four play counts my page carries. So whether `disp_achievement` is what strips them, every other
+player's page drops them the same way, or the request did — it carried no `other=1&mode=0` — is
+exactly what the one sample cannot say; see
 [score detail](Reading-Score-Detail#another-players-page).
 
 It lacks the ↻ button too, but that is not this sample's question. A second open player, the one

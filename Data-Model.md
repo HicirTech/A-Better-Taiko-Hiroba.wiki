@@ -123,8 +123,11 @@ Consequences the model must carry:
   full-combo or donderful-combo count on the one capture there is (*captured 2026-08-09, one player*;
   recounted for #72 on 2026-09-26), so a `Score` read from it carries those four as **null** — never
   0, which would be stored as a fact about the player. The rest of the record is the same shape as
-  mine. Whether the page always drops them for other players or that player's settings did is not
-  known ([score detail](Reading-Score-Detail#another-players-page)). A sync asking "is this chart
+  mine. Why they are missing is not known, and there are three candidates: the page's rule for
+  other players, that player's settings, or the request, which carried no `other=1&mode=0`. A
+  capture of a player whose profile reads as fully open would settle the settings, and the same
+  chart fetched again with `&other=1&mode=0` the request
+  ([score detail](Reading-Score-Detail#another-players-page)). A sync asking "is this chart
   complete?" reads the nulls, not the fidelity.
 - A score known only from the list is **legitimately partial** — crown and score rank present, the
   rest unknown. Partial is a normal state, not an error.
