@@ -497,8 +497,12 @@ only in [settings](Writing-Settings) (`default_tone_setting`) and the
   fetched with `&other=1&mode=0`. What the page lacks is no longer open: it is tabulated
   [above](#another-players-page).
 - Whether another player's four blank option slots mean 1× with nothing on, or options hidden from
-  other viewers. Settled by any other player's page showing a non-blank slot, or by one of the
-  capture account's own charts — which always carry a speed code — fetched with `taiko_no=`.
+  other viewers. Settled by any other player's page showing a non-blank slot. One of the capture
+  account's own played charts fetched again with `taiko_no=` tests something narrower. The
+  account's plays show a speed code on all 69 rows and pages on disk (65 recent-play rows, four
+  played detail pages), so a blank there would show the page hides options whenever the request
+  names a player.
+  A speed code would settle nothing: the viewer is the subject, so both readings predict it.
 - What another player's **never-played** and **played-uncleared** charts answer. Neither has been
   captured; the reader refuses the first and reads `crown_large_0` as played on inference.
 - Whether the ↻ button's absence follows whose data it is or `taiko_no` in the request. Settled by
