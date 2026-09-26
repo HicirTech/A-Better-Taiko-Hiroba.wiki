@@ -458,10 +458,18 @@ until a second value exists.
 
 ## Named but not shaped
 
-Rewards and unlocks, friends and other players, **rankings**, competitions and challenges, news and
-title history, the settings surface, **the login and card layer**, and **a written composition's
-part ids** are mapped in their own pages but get no model until something consumes them. They exist
-here as names only, so that shaping them later is an addition, not a rework.
+Rewards and unlocks, friends, **rankings**, competitions and challenges, news and title history,
+the settings surface, **the login and card layer**, and **a written composition's part ids** are
+mapped in their own pages but get no model until something consumes them. They exist here as names
+only, so that shaping them later is an addition, not a rework.
+
+**Other players are off this list** (*corrected 2026-09-26*: it named them until now, which went
+stale when #63 landed). Their profile has its own `PublicProfile` (#63), and their score detail
+reads into `Score` with null for the four play counts that page does not print (#72) — see
+[one player, and the others](#one-player-and-the-others). Friend rows (#62) and ranking tables
+(#64) are read too, but into the parsers' own row types, `PlayerRow` and `RankingEntry`, not into an
+entity here, so friends and rankings stay. That is the list's other way to fail: a name left behind
+after the thing got a shape.
 
 This list is meant to be the **complete inventory of what is deliberately deferred**, and the way it
 fails is always the same: a section of this page argues for a deferral and then does not add the
