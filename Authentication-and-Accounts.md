@@ -5,8 +5,9 @@ This is the part a WebView-based login depends on, so it is worth getting exactl
 
 ## The login flow
 
-*Executed end to end on 2026-08-09, on a machine that had never logged in before. Every hop below
-was walked, not inferred.*
+*Executed end to end on 2026-08-09, on a machine that had never logged in before. Every page below
+was walked, not inferred — but the walk recorded pages, not every redirect between them: the
+`www.bandainamcoid.com` hop was only seen on 2026-09-27 (see below).*
 
 ```
 donderhiroba.jp (logged out)
@@ -14,6 +15,8 @@ donderhiroba.jp (logged out)
       ▼
 login.php
       │  GET login_process.php  →  redirects out
+      ▼
+www.bandainamcoid.com/v2/oauth2/auth?…          ← OAuth hop on a SECOND host; redirects on
       ▼
 account.bandainamcoid.com/login.html?client_id=nbgi_taiko&…&prompt=login
       │  #mail + #pass, optional #retention-c ("keep me signed in"), submit #btn-idpw-login
@@ -27,14 +30,25 @@ login_select.php   ← the card-select page (family group)
 index.php  (logged-in home)  ──▶  every feature page
 ```
 
-Four things this diagram exists to stop you getting wrong:
+Five things this diagram exists to stop you getting wrong:
 
 - **`login.php` does not hold the credential form.** It holds one button, and the hop out is a
-  **GET** to `login_process.php`.
+  **GET** to `login_process.php`. The button is an `<img onClick="…submit()">`, and the page's own
+  CSP (`script-src 'self' 'nonce-…' …`) **blocks that inline handler** — Chromium logs the
+  violation — yet the form still submits on a click. So "the inline handler is blocked" does not mean
+  "the button is dead". (Seen 2026-09-27 in Electron 44 / Chromium 152.)
+- **The walk crosses two Bandai Namco ID hosts, not one.** `login_process.php` redirects to
+  `www.bandainamcoid.com/v2/oauth2/auth` first, and only that redirects to the form on
+  `account.bandainamcoid.com`. A client that allow-lists only the form's host stops dead at the
+  first hop: in our desktop app the sign-in button appeared to do nothing. Allow the
+  `bandainamcoid.com` domain on https instead. *Settled 2026-09-27 by a probe that clicked the
+  button in a fresh Electron window and logged every navigation up to `login.html`, entering no
+  credentials. The hops **after** the ID form have still not been logged hop by hop.* The 2026-08-09
+  walk above recorded where each step landed, not every redirect in between.
 - **The ID form's fields are `#mail` and `#pass`.** An earlier version of this page said
   `login_id` / `password`; nothing on disk supports those names.
-- **The host is `account.bandainamcoid.com`.** `account-api.bandainamcoid.com`, also named earlier,
-  appears in no capture and in no executed hop.
+- **The form's host is `account.bandainamcoid.com`.** `account-api.bandainamcoid.com`, also named
+  earlier, appears in no capture and in no executed hop.
 - **The return path has an interstitial.** A WebView login built without handling `passkeyInfo.html`
   stalls there looking like a hang. Decline it; creating a passkey is a change to the user's Bandai
   Namco account and is never ours to make.
