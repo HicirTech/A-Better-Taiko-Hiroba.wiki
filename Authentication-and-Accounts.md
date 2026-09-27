@@ -33,10 +33,13 @@ index.php  (logged-in home)  ──▶  every feature page
 Five things this diagram exists to stop you getting wrong:
 
 - **`login.php` does not hold the credential form.** It holds one button, and the hop out is a
-  **GET** to `login_process.php`. The button is an `<img onClick="…submit()">`, and the page's own
-  CSP (`script-src 'self' 'nonce-…' …`) **blocks that inline handler** — Chromium logs the
-  violation — yet the form still submits on a click. So "the inline handler is blocked" does not mean
-  "the button is dead". (Seen 2026-09-27 in Electron 44 / Chromium 152.)
+  **GET** to `login_process.php`. The button is an `<img onClick="…submit()">`, and card select's
+  is an `<a onClick="…submit(); return false;">`. Both run: the site's CSP
+  (`script-src 'self' 'nonce-…' …`) is sent as **`Content-Security-Policy-Report-Only`**, so
+  Chromium logs every inline handler as a violation and reports it to `csp_report.php`, but blocks
+  nothing. A console full of CSP violations on these pages is not the reason a button is dead.
+  (Header read 2026-09-27; an earlier edit of this bullet, the same day, wrongly said the handler
+  was blocked — it read the console line and not the header.)
 - **The walk crosses two Bandai Namco ID hosts, not one.** `login_process.php` redirects to
   `www.bandainamcoid.com/v2/oauth2/auth` first, and only that redirects to the form on
   `account.bandainamcoid.com`. A client that allow-lists only the form's host stops dead at the
