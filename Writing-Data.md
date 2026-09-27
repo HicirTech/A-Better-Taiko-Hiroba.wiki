@@ -744,7 +744,13 @@ to a save that wrote nothing.
 **Costume — `changeMydon` in `mydon.js`.** `0` navigates; **any** value in `1`–`999` alerts
 `errmsg` and re-seeds the page's `#_tckt` from `data._tckt`. So the handler *expects* a fresh token
 on failure — that is the client's assumption, not an observed response, because no costume write has
-ever failed. The one thing observed is the success shape, which carries `"_tckt":""`. Treat an empty
+ever failed. **Update 2026-09-28 — one has now:** the app's first own save (a single colour, from the desktop
+app's Node fetch) answered `705` with `更新に失敗しました。再度画面の読み込みを行ってください。` and
+changed nothing, although its pre-check had answered `{"result":false}`. The token had come from
+`mypage_kisekae.php`, and **`mypage_top.php` was read in between**. *Inferred, not yet proved:* rendering
+a page with a `_tckt` form issues the session a new token and voids the earlier one, so the token must
+come from the **last page read before the posts**. Every browser-executed write had nothing in between.
+The app now reads any cross-check page before the editor (the retry will settle it). The one thing observed is the success shape, which carries `"_tckt":""`. Treat an empty
 `_tckt` as "go and get a new one".
 
 **Refresh — `UpdateScore` in `update.js`:** `0` (navigate to `data.back_url`), `705`, `901`.
