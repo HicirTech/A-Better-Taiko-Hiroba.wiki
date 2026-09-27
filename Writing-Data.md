@@ -750,10 +750,10 @@ changed nothing, although its pre-check had answered `{"result":false}`. The tok
 `mypage_kisekae.php`, and **`mypage_top.php` was read in between**. *Inferred, not yet proved:* rendering
 a page with a `_tckt` form issues the session a new token and voids the earlier one, so the token must
 come from the **last page read before the posts**. Every browser-executed write had nothing in between.
-The app now reads any cross-check page before the editor. **Then, 2026-09-28 01:11 JST+3:** in that order
+The app now reads any cross-check page before the editor. **Then, 2026-09-27 12:11 UTC (21:11 JST):** in that order
 (my page, editor, pre-check, save, read-back) two app-sent saves applied — `color_limb` 8→17 and back —
 each read back with only that field moved; so a POST from a non-browser client **is** honoured when its
-token came from the last page read. One attempt in between (00:54) answered `0`/更新しました。 and
+token came from the last page read. One attempt in between (11:54 UTC) answered `0`/更新しました。 and
 moved nothing, with the fixed order already in place; it was not recorded request by request, and
 **its cause is unknown** — keep reading back. The one thing observed is the success shape, which carries `"_tckt":""`. Treat an empty
 `_tckt` as "go and get a new one".
