@@ -35,7 +35,7 @@ mypage_top.php
 │    │    ├─ total_score_image_<N>.png             → summary.countLevel
 │    │    ├─ silver/gold/donderful_crown_count     → summary.crownCounts
 │    │    └─ best_rank_score_2 .. _8               → summary.rankCounts (per rank grade)
-│    └─ token plate  (.token_name + .token_count — どんメダル, optional)
+│    └─ token plate  (.token_name + .token_count OR .token_complete — どんメダル, optional)
 ├─ div.mypage_menu                (rename / きせかえ / 称号編集 / ごほうび一覧)
 ├─ div.favoriteSong  №1           (大好きな曲)      ← the only blocks outside #mydon_area
 └─ div.favoriteSong  №2           (お気に入りの曲)
@@ -59,7 +59,7 @@ Read off the captured page, which is more precise than the line heuristics above
 | My Don art | `img.customd_mydon` — `https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_<taikoNo>` |
 | Rank counts | `.best_rank_score_2` … `_8` |
 | Crown counts | `.silver_crown_count`, `.gold_crown_count`, `.donderful_crown_count` |
-| Medal | `.token_name` + `.token_count` (どんメダル<season>, and its count) |
+| Medal | `.token_name` + **either** `.token_count` (collecting: the count) **or** `.token_complete` (the set is done: the text `COMPLETE`, and no count anywhere) |
 
 Two things to correct against the older notes:
 
@@ -68,8 +68,13 @@ Two things to correct against the older notes:
   art. The bookmarklet's dan regex expects text that this layout does not contain.
 - **Dan is optional** — many players never take an exam, and their profile simply has none. The
   field is nullable; its absence says nothing about whether the page parsed correctly.
-- The どんメダル (token) block parses into `Profile.medal` (`.token_name` + `.token_count`), and it
-  too is optional — another player's profile does not expose it at all.
+- The どんメダル (token) block parses into `Profile.medal`, and it too is optional — another
+  player's profile does not expose it at all. **When the season's set is complete, `.token_count` is
+  gone**: `.token_complete` holds the word `COMPLETE` in its place, and the page prints no count at
+  all. A reader that requires `.token_count` refuses a complete player's whole my page. *Seen on a
+  live my page on 2026-09-27, read by the desktop app; every earlier capture was mid-collection,
+  which is why the parser required the count and the first real sign-in failed on it.* The model
+  carries it as `progress: { kind: "complete" }` with no count — absent, not a guessed total.
 
 ### `#mydon_area` does not identify my page
 
