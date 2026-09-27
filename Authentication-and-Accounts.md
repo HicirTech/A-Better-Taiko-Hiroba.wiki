@@ -133,22 +133,20 @@ There is also a way to end a session early by accident: **opening `login_select.
 without picking a card** drops the card session, and the next page redirects to `login.php`. If you
 navigate there to read the card list, submit the form afterwards.
 
-Never log or persist `_token_v2` in plaintext. The intended handling is a `SecureCredentials` holder
-with the database storing only a reference and an expiry — **written as a decision, not a
-description: no such type exists in `packages/` yet**, and neither does anything else in this
-section's model ([data model](Data-Model#named-but-not-shaped) carries the whole login and card
-layer as deferred). Read it as the rule the first implementation has to satisfy.
+Never log `_token_v2`, and never let it reach an error message, a serialized result or git. That
+rule has no exception.
 
-**One recorded exception to the "persist" half** — *a project decision of 2026-09-27, not a fact
-about the site.* The first GUI slice's Android build leaves `_token_v2` in plaintext in the app's
-WebView cookie store, which is app-private and excluded from backup, from sign-in until sign-out or
-the next launch. The reason is the stack, not Hiroba: that build is pure TypeScript, the session stays
-in the WebView's cookie store and is attached natively, and TypeScript there can never read the value
-— so it cannot move it anywhere safer either. The app clears the store at every launch, at sign-in
-start, on cancel, on sign-out and when it finds the session gone. The desktop build keeps the cookie
-in memory only and persists nothing. The "never log" half has no exception. Whether Android ever
-stores a session properly is open: it would take a third-party native cookie reader, or Android stays
-sign-in-per-launch.
+**Persisting it locally is allowed** — *a project decision of 2026-09-27, not a fact about the site.*
+It replaced an earlier rule, "never persist `_token_v2` in plaintext; hold it in a `SecureCredentials`
+holder". The user judged that a personal app keeping a player signed in across launches is worth
+more than keeping the cookie off the disk. So the desktop app keeps it in a JSON file in its own
+profile folder until sign-out, or until Hiroba ends the session. The Android app leaves it in the
+WebView cookie store, which is app-private and excluded from backup, and no longer clears that store
+at launch. Encrypting the desktop copy with Electron `safeStorage` was tried and dropped: its key
+reaches the disk only when Chromium next saves Local State, so an app killed soon after a sign-in
+left a session nothing could decrypt. On Android, TypeScript can check whether the cookie is there
+but never reads its value. So moving an Android session anywhere else, for account switching or a
+CLI export, would take a third-party native cookie reader.
 
 ### The site sniffs the User-Agent
 
